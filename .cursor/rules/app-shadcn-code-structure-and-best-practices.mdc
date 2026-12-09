@@ -246,7 +246,7 @@ Badge/chip color maps (`Record<Enum, string>` of Tailwind classes) may stay in t
 
 ### Shared UI reuse (`components/ui/`)
 
-**Before creating any new UI primitive**, list and read what already exists under `src/components/ui/`. Reuse or extend an existing component instead of duplicating markup in a page. Visual tokens and patterns live in the project's design doc (`nextjs-app/DESIGN.md`, or the repo-root `DESIGN.MD`), mapped to CSS variables in the global stylesheet.
+**Before creating any new UI primitive**, list and read what already exists under `src/components/ui/`. Reuse or extend an existing component instead of duplicating markup in a page. Visual tokens and patterns live in the repo-root `DESIGN.MD`, mapped to CSS variables in the global stylesheet.
 
 Current shared primitives (extend this list as new ones land). Standard shadcn primitives (`button`, `dialog`, `select`, `dropdown-menu`, `command`, `popover`, `tabs`, `checkbox`, `switch`, `sheet`, `tooltip`, `skeleton`, `table`, …) live in `src/components/ui/` — add missing ones with `npx shadcn@latest add <component>`. Check which starter you are in: not every file exists in both.
 
@@ -517,7 +517,7 @@ When adding a new route, **always add it to `routes.ts` first**, then reference 
 
 ## 10. Styling Guidelines
 
-- Follow the project's design doc (`nextjs-app/DESIGN.md` or the repo-root `DESIGN.MD`) for colors, typography, status tokens, and component patterns
+- Follow the repo-root `DESIGN.MD` for colors, typography, status tokens, and component patterns
 - Use Tailwind CSS utility classes — no CSS modules, no inline `style` objects
 - Theme tokens (colors, radius, etc.) defined as CSS variables in `index.css`
 - Dark mode: `data-theme="light|dark"` on `<html>` (see `use-theme.ts`)

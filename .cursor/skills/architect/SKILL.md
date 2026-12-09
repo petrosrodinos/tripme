@@ -94,7 +94,7 @@ Planning and task specs for any frontend page **must** enforce these rules
 Before specifying a new button, form wrapper, skeleton, or confirm modal in a
 task file, require the coding agent to **list and read**
 `app/src/components/ui/` and reuse what exists. Visual tokens and layout
-patterns live in `app/DESIGN.md` — read before planning new UI.
+patterns live in the repo-root `DESIGN.MD` — read before planning new UI.
 
 Current shared inventory (extend in plans when new atoms land):
 

@@ -1,589 +1,766 @@
 ---
-version: alpha
-name: Claude-design-analysis
-description: A warm-canvas editorial interface for Anthropic's Claude product. The system anchors on a tinted cream canvas with serif display headlines, warm coral CTAs, and dark navy product surfaces (code editor mockups, model showcase cards). Brand voltage comes from the cream/coral pairing — deliberately warm and humanist where most AI brands use cool blue + slate. Type voice runs a slab-serif display ("Copernicus" / Tiempos Headline) for h1/h2 and a humanist sans for body. The signature Anthropic black-radial-spike mark anchors the wordmark.
+version: 1.0
+name: TripMe
+description: Design system for TripMe, a mobile-first PWA that shows sights around the user's live position on a map and explains each place in a short AI summary. Warm, editorial and calm: a cream canvas, a terracotta/coral brand accent, a readable serif for place names and summaries, and a humanist sans for UI. Map-first on every screen; the map is the hero, chrome stays out of its way. Full light and dark themes.
 
 colors:
-  primary: "#cc785c"
-  primary-active: "#a9583e"
+  # Brand
+  primary: "#a9583e"            # terracotta — buttons, active states, text links (5.0:1 on white)
+  primary-pressed: "#8c4630"
+  primary-bright: "#cc785c"     # coral — non-text brand fills: route polyline, logo, radius ring, selected marker halo
+  primary-soft: "#f6e4dc"       # tinted background for selected chips / active nav item
   primary-disabled: "#e6dfd8"
-  ink: "#141413"
-  body: "#3d3d3a"
-  body-strong: "#252523"
-  muted: "#6c6a64"
-  muted-soft: "#8e8b82"
+  on-primary: "#ffffff"
+
+  # Light surfaces
+  canvas: "#faf9f5"             # app background, side panel, sheets
+  surface-soft: "#f5f0e8"       # section bands inside panels, list hover
+  surface-card: "#efe9de"       # cards, AI summary block, chips (inactive)
+  surface-strong: "#e8e0d2"     # pressed rows, skeleton base
+  surface-raised: "#ffffff"     # floating controls over the map (FAB, search bar) for max contrast in sunlight
   hairline: "#e6dfd8"
   hairline-soft: "#ebe6df"
-  canvas: "#faf9f5"
-  surface-soft: "#f5f0e8"
-  surface-card: "#efe9de"
-  surface-cream-strong: "#e8e0d2"
-  surface-dark: "#181715"
-  surface-dark-elevated: "#252320"
-  surface-dark-soft: "#1f1e1b"
-  on-primary: "#ffffff"
-  on-dark: "#faf9f5"
-  on-dark-soft: "#a09d96"
-  accent-teal: "#5db8a6"
-  accent-amber: "#e8a55a"
-  success: "#5db872"
-  warning: "#d4a017"
-  error: "#c64545"
+  scrim: "rgba(20,20,19,0.40)"
+
+  # Light text
+  ink: "#141413"
+  body: "#3d3d3a"
+  muted: "#6c6a64"              # secondary text (5.1:1 on canvas)
+  muted-soft: "#8e8b82"         # decorative / non-essential only (3.2:1) — never for information
+
+  # Dark surfaces (theme: dark)
+  dark-canvas: "#181715"
+  dark-surface: "#1f1e1b"
+  dark-card: "#252320"
+  dark-raised: "#2e2c28"
+  dark-hairline: "#3a3833"
+  dark-ink: "#faf9f5"
+  dark-body: "#e3e0d8"
+  dark-muted: "#a09d96"
+  dark-primary: "#d98a6e"       # brand accent in dark mode
+  dark-on-primary: "#141413"
+
+  # Semantic
+  success: "#2f7d4a"            # "Open now", visited, saved confirmation
+  warning: "#a86b00"            # "Closes soon", stale data, budget notices
+  error: "#b93a3a"              # "Closed", validation, failures
+  info: "#2b6cb0"               # neutral notices (offline banner icon, tips)
+  favorite: "#d64561"           # heart icon and favorite badge
+
+  # Map-specific
+  user-location: "#1a73e8"      # blue dot — the one deliberate blue, follows platform convention
+  user-accuracy: "rgba(26,115,232,0.15)"
+  route-alternative: "#9a978f"
+  route-corridor: "rgba(204,120,92,0.14)"
+  visited-marker: "#b9b5ab"
+
+  # POI categories (marker fill; white icon on top, all ≥ 3:1)
+  cat-landmark: "#b4532a"       # Landmarks & monuments
+  cat-museum: "#6b4fa3"         # Museums & galleries
+  cat-religious: "#8a6d1f"      # Religious sites
+  cat-nature: "#3f7d4e"         # Parks & nature
+  cat-viewpoint: "#2f7c8a"      # Viewpoints
+  cat-historic: "#8a5a3c"       # Historic sites & ruins
+  cat-culture: "#b23a6b"        # Culture & entertainment
+  cat-food: "#c77700"           # Food & drink (opt-in)
 
 typography:
-  display-xl:
-    fontFamily: "Copernicus, Tiempos Headline, serif"
-    fontSize: 64px
-    fontWeight: 400
-    lineHeight: 1.05
-    letterSpacing: -1.5px
   display-lg:
-    fontFamily: "Copernicus, Tiempos Headline, serif"
-    fontSize: 48px
-    fontWeight: 400
-    lineHeight: 1.1
-    letterSpacing: -1px
-  display-md:
-    fontFamily: "Copernicus, Tiempos Headline, serif"
-    fontSize: 36px
-    fontWeight: 400
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: 32px
+    fontWeight: 500
     lineHeight: 1.15
     letterSpacing: -0.5px
-  display-sm:
-    fontFamily: "Copernicus, Tiempos Headline, serif"
-    fontSize: 28px
-    fontWeight: 400
+  display-md:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: 26px
+    fontWeight: 500
     lineHeight: 1.2
     letterSpacing: -0.3px
-  title-lg:
-    fontFamily: "StyreneB, Inter, sans-serif"
+  place-title:
+    fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: 22px
-    fontWeight: 500
-    lineHeight: 1.3
-    letterSpacing: 0
-  title-md:
-    fontFamily: "StyreneB, Inter, sans-serif"
-    fontSize: 18px
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: 0
-  title-sm:
-    fontFamily: "StyreneB, Inter, sans-serif"
-    fontSize: 16px
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: 0
-  body-md:
-    fontFamily: "StyreneB, Inter, sans-serif"
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 1.55
-    letterSpacing: 0
-  body-sm:
-    fontFamily: "StyreneB, Inter, sans-serif"
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.55
-    letterSpacing: 0
-  caption:
-    fontFamily: "StyreneB, Inter, sans-serif"
-    fontSize: 13px
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: 0
-  caption-uppercase:
-    fontFamily: "StyreneB, Inter, sans-serif"
-    fontSize: 12px
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: 1.5px
-  code:
-    fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: -0.2px
+  summary:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: 17px
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: 0
-  button:
-    fontFamily: "StyreneB, Inter, sans-serif"
+  title-md:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 18px
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: 0
+  title-sm:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 16px
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: 0
+  body-md:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: 0
+  body-sm:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: 0
+  label:
+    fontFamily: "Inter, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: 0
+  caption:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 1.35
+    letterSpacing: 0
+  overline:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: 0.8px
+  tab-label:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: 0
+  marker-number:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 13px
+    fontWeight: 700
     lineHeight: 1
     letterSpacing: 0
-  nav-link:
-    fontFamily: "StyreneB, Inter, sans-serif"
-    fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1.4
+  mono:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.5
     letterSpacing: 0
 
 rounded:
   xs: 4px
   sm: 6px
-  md: 8px
-  lg: 12px
-  xl: 16px
-  pill: 9999px
-  full: 9999px
+  md: 10px      # buttons, inputs (shadcn --radius = 0.625rem)
+  lg: 14px      # cards, list rows when boxed, dialogs
+  xl: 20px      # bottom sheet top corners, floating search bar
+  pill: 9999px  # chips, badges, segmented controls
+  full: 50%     # FABs, avatars, markers
 
 spacing:
   xxs: 4px
   xs: 8px
   sm: 12px
-  md: 16px
-  lg: 24px
+  md: 16px      # default screen gutter on mobile
+  lg: 24px      # side panel gutter on desktop
   xl: 32px
   xxl: 48px
-  section: 96px
+
+size:
+  tap-target: 44px
+  fab: 48px
+  bottom-nav: 64px              # + env(safe-area-inset-bottom)
+  top-search: 48px
+  side-panel: 400px
+  nav-rail: 72px
+  sheet-peek: 136px             # handle + title + first row hint
+  sheet-half: 50dvh
+  sheet-full: "calc(100dvh - 56px)"
+  list-thumb: 64px
+  marker: 36px
+  marker-selected: 48px
+
+elevation:
+  flat: "none"
+  raised: "0 1px 2px rgba(20,20,19,0.06), 0 2px 8px rgba(20,20,19,0.08)"      # FABs, search bar, chips over map
+  sheet: "0 -4px 24px rgba(20,20,19,0.12)"                                     # bottom sheet
+  panel: "4px 0 24px rgba(20,20,19,0.08)"                                      # desktop side panel edge
+  marker: "0 2px 4px rgba(20,20,19,0.30)"
+  dialog: "0 12px 40px rgba(20,20,19,0.20)"
+
+motion:
+  fast: 120ms
+  base: 200ms
+  sheet: 280ms
+  easing: "cubic-bezier(0.2, 0, 0, 1)"
+  marker-pop: "scale 0.6 → 1, 160ms"
+  location-pulse: "2s ease-out infinite"
 
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.button}"
+    typography: "{typography.label}"
     rounded: "{rounded.md}"
-    padding: 12px 20px
-    height: 40px
-  button-primary-active:
-    backgroundColor: "{colors.primary-active}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
-  button-primary-disabled:
-    backgroundColor: "{colors.primary-disabled}"
-    textColor: "{colors.muted}"
-    rounded: "{rounded.md}"
+    height: 44px
+    padding: 0 20px
+  button-primary-pressed:
+    backgroundColor: "{colors.primary-pressed}"
   button-secondary:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.button}"
+    border: "1px {colors.hairline}"
+    typography: "{typography.label}"
     rounded: "{rounded.md}"
-    padding: 12px 20px
-    height: 40px
-  button-secondary-on-dark:
-    backgroundColor: "{colors.surface-dark-elevated}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.button}"
-    rounded: "{rounded.md}"
-    padding: 12px 20px
-  button-text-link:
+    height: 44px
+  button-ghost:
     backgroundColor: transparent
     textColor: "{colors.ink}"
-    typography: "{typography.button}"
-  button-icon-circular:
-    backgroundColor: "{colors.canvas}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: 44px
+  button-destructive:
+    backgroundColor: "{colors.error}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.md}"
+    height: 44px
+  icon-button:
+    backgroundColor: transparent
     textColor: "{colors.ink}"
     rounded: "{rounded.full}"
-    size: 36px
-  text-link:
-    backgroundColor: transparent
-    textColor: "{colors.primary}"
+    size: 44px
+  map-fab:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    size: "{size.fab}"
+    shadow: "{elevation.raised}"
+  map-fab-active:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.user-location}"
+  search-bar:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
     typography: "{typography.body-md}"
-  top-nav:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.nav-link}"
-    height: 64px
-  hero-band:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.display-xl}"
-    padding: 96px
-  hero-illustration-card:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
     rounded: "{rounded.xl}"
-  feature-card:
+    height: "{size.top-search}"
+    shadow: "{elevation.raised}"
+  search-this-area:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.canvas}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    height: 40px
+    padding: 0 16px
+  bottom-nav:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.muted}"
+    typography: "{typography.tab-label}"
+    height: "{size.bottom-nav}"
+    border: "1px top {colors.hairline}"
+  bottom-nav-item-active:
+    textColor: "{colors.primary}"
+    indicator: "{colors.primary-soft} pill behind icon, 56×32"
+  nav-rail:
+    backgroundColor: "{colors.canvas}"
+    width: "{size.nav-rail}"
+    border: "1px right {colors.hairline}"
+  side-panel:
+    backgroundColor: "{colors.canvas}"
+    width: "{size.side-panel}"
+    shadow: "{elevation.panel}"
+    padding: "{spacing.lg}"
+  bottom-sheet:
+    backgroundColor: "{colors.canvas}"
+    rounded: "{rounded.xl} {rounded.xl} 0 0"
+    shadow: "{elevation.sheet}"
+    handle: "36×4, {colors.hairline}, 8px from top"
+  filter-chip:
     backgroundColor: "{colors.surface-card}"
     textColor: "{colors.ink}"
-    typography: "{typography.title-md}"
-    rounded: "{rounded.lg}"
-    padding: 32px
-  product-mockup-card-dark:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.title-md}"
-    rounded: "{rounded.lg}"
-    padding: 32px
-  code-window-card:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.code}"
-    rounded: "{rounded.lg}"
-    padding: 24px
-  model-comparison-card:
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    height: 36px            # 44px hit area via padding
+    padding: 0 14px
+  filter-chip-selected:
+    backgroundColor: "{colors.primary-soft}"
+    textColor: "{colors.primary-pressed}"
+    border: "1px {colors.primary}"
+  segmented-control:
+    backgroundColor: "{colors.surface-card}"
+    rounded: "{rounded.pill}"
+    segmentActive: "{colors.canvas} + {elevation.raised}"
+    height: 40px
+  poi-list-row:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.title-md}"
-    rounded: "{rounded.lg}"
-    padding: 32px
-  pricing-tier-card:
-    backgroundColor: "{colors.canvas}"
+    minHeight: 88px
+    padding: "{spacing.sm} {spacing.md}"
+    divider: "1px {colors.hairline-soft}"
+  poi-list-row-highlighted:
+    backgroundColor: "{colors.surface-soft}"
+  place-header:
+    typography: "{typography.place-title}"
     textColor: "{colors.ink}"
-    typography: "{typography.title-lg}"
+  photo-carousel:
     rounded: "{rounded.lg}"
-    padding: 32px
-  pricing-tier-card-featured:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.title-lg}"
+    aspectRatio: "16 / 10"
+    attribution: "{typography.caption} on bottom gradient"
+  ai-summary-card:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.body}"
+    typography: "{typography.summary}"
     rounded: "{rounded.lg}"
-    padding: 32px
-  callout-card-coral:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.title-md}"
+    padding: "{spacing.md}"
+  info-row:
+    typography: "{typography.body-md}"
+    iconColor: "{colors.muted}"
+    minHeight: 44px
+  fact-tile:
+    backgroundColor: "{colors.surface-soft}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.sm}"
+  status-badge:
+    typography: "{typography.caption}"
+    rounded: "{rounded.pill}"
+    padding: 2px 8px
+  source-badge:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.muted}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.xs}"
+  route-field:
+    backgroundColor: "{colors.surface-soft}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.md}"
+    height: 44px
+  route-timeline-item:
+    rail: "2px {colors.hairline}, numbered node {colors.primary-bright}"
+    typography: "{typography.body-md}"
+    meta: "{typography.caption} {colors.muted}"
+  next-poi-banner:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.canvas}"
     rounded: "{rounded.lg}"
-    padding: 32px
-  connector-tile:
-    backgroundColor: "{colors.canvas}"
+    padding: "{spacing.sm} {spacing.md}"
+  banner:
+    backgroundColor: "{colors.surface-card}"
     textColor: "{colors.ink}"
-    typography: "{typography.title-sm}"
-    rounded: "{rounded.lg}"
-    padding: 20px
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.md}"
+  toast:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.canvas}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.md}"
   text-input:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
     typography: "{typography.body-md}"
+    border: "1px {colors.hairline}"
     rounded: "{rounded.md}"
-    padding: 10px 14px
-    height: 40px
+    height: 44px
+    padding: 0 14px
   text-input-focused:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-  cookie-consent-card:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.body-sm}"
-    rounded: "{rounded.lg}"
-    padding: 24px
-  category-tab:
-    backgroundColor: transparent
-    textColor: "{colors.muted}"
-    typography: "{typography.nav-link}"
-    padding: 8px 14px
-    rounded: "{rounded.md}"
-  category-tab-active:
-    backgroundColor: "{colors.surface-card}"
-    textColor: "{colors.ink}"
-    typography: "{typography.nav-link}"
-    rounded: "{rounded.md}"
-  badge-pill:
-    backgroundColor: "{colors.surface-card}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.pill}"
-    padding: 4px 12px
-  badge-coral:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.caption-uppercase}"
-    rounded: "{rounded.pill}"
-    padding: 4px 12px
-  cta-band-coral:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.display-sm}"
-    rounded: "{rounded.lg}"
-    padding: 64px
-  cta-band-dark:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.display-sm}"
-    rounded: "{rounded.lg}"
-    padding: 64px
-  footer:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark-soft}"
-    typography: "{typography.body-sm}"
-    padding: 64px
+    border: "1px {colors.primary}"
+    ring: "3px rgba(169,88,62,0.18)"
+  skeleton:
+    backgroundColor: "{colors.surface-strong}"
+    rounded: "{rounded.sm}"
 ---
+
+# TripMe Design System
+
+Source of truth for TripMe's look and feel. Product behaviour is defined in `docs/Product_Specification.md`; this file defines **how it looks**. Tokens above map to CSS variables in `app/src/index.css` (see [Implementation mapping](#implementation-mapping-shadcnui--tailwind-v4)).
 
 ## Overview
 
-Claude.com is the warmest, most editorial interface in the AI-product category. The base atmosphere is a **tinted cream canvas** (`{colors.canvas}` — #faf9f5) — distinctly warm, deliberately not the cool gray-white that every other AI brand uses. Headlines run a **slab-serif display** ("Copernicus" / Tiempos Headline) at weight 400 with negative letter-spacing, paired with **StyreneB / Inter** body sans. The combination feels like a literary publication, not a SaaS marketing page.
+TripMe is a **map-first travel companion**. On every main screen the map is the hero and the UI is a thin, calm layer on top of it. The tone is **warm and editorial**, like a good guidebook, not a dashboard:
 
-Brand voltage comes from the **cream + coral pairing** — coral (`{colors.primary}` — #cc785c) is the signature Anthropic accent, used on every primary CTA, on the brand wordmark, and on full-bleed callout cards. The coral is warm, slightly muted, never cyan/blue — a deliberate counter-positioning against OpenAI's cool slate, Google's saturated blue, and Microsoft's corporate cyan.
+- A **cream canvas** (`{colors.canvas}` #faf9f5) instead of pure white, so panels and sheets feel like paper sitting over the map.
+- A **terracotta/coral accent**: `{colors.primary}` (#a9583e) for interactive elements and `{colors.primary-bright}` (#cc785c) for brand fills on the map (route line, radius ring). It evokes sun-warmed stone and old maps, and contrasts with the blues and greens of the base map.
+- A **serif for content** (place names, AI summaries) and a **humanist sans for UI** (buttons, labels, lists). The serif signals "something worth reading"; the sans keeps controls quick to scan.
+- **Eight category colors** do the heavy lifting on the map. Everything else in the chrome stays neutral so markers stand out.
 
-The system has three surface modes that alternate page-by-page:
-1. **Cream canvas** (`{colors.canvas}`) — default body floor
-2. **Light cream cards** (`{colors.surface-card}`) — feature card backgrounds
-3. **Dark navy product surfaces** (`{colors.surface-dark}`) — code editor mockups, model showcase cards, pre-footer CTAs, footer itself
-
-The dark surfaces are where Claude shows its product chrome — code blocks, terminal output, model comparison tables, agentic-flow diagrams. The cream-to-dark contrast is the page's pacing rhythm.
-
-**Key Characteristics:**
-- Warm cream canvas (`{colors.canvas}` — #faf9f5) with dark warm-ink text (`{colors.ink}` — #141413). The brand's defining color choice.
-- Coral primary CTA (`{colors.primary}` — #cc785c). Used scarcely on individual buttons, generously on full-bleed coral callout cards.
-- Slab-serif display headlines via Copernicus / Tiempos Headline at weight 400 with negative letter-spacing. Pairs with humanist sans body for a literary editorial voice.
-- Dark navy product mockup cards (`{colors.surface-dark}` — #181715) carrying code blocks, terminal panels, model comparison data — the brand shows the product chrome at scale rather than abstract marketing illustrations.
-- Light cream feature cards (`{colors.surface-card}` — #efe9de) — slightly darker than canvas, used for content-driven feature explanations.
-- Anthropic radial-spike mark — a small black asterisk-like glyph (4-spoke radial) — appears as the brand wordmark prefix and as a content marker.
-- Border radius is hierarchical: `{rounded.md}` (8px) for buttons + inputs, `{rounded.lg}` (12px) for content + product cards, `{rounded.xl}` (16px) for the hero illustration container, `{rounded.pill}` for badges.
-- Section rhythm `{spacing.section}` (96px) — modern-SaaS standard. Internal card padding stays generous at `{spacing.xl}` (32px).
+Design priorities, in order:
+1. **Glanceable while walking:** big targets, high contrast, short text, one-handed use.
+2. **The map stays visible:** sheets and panels never fully hide it except at the sheet's full snap point.
+3. **Trust:** AI text is always labelled, sources and attributions are always visible.
+4. **Same features, layout per device:** bottom sheet and tab bar on phones, side panel and rail on desktop.
 
 ## Colors
 
-### Brand & Accent
-- **Coral / Primary** (`{colors.primary}` — #cc785c): The signature Anthropic warm coral. Used on every primary CTA background, on full-bleed coral callout cards, on the brand wordmark accent. The most-recognized Anthropic color outside of the spike-mark logo.
-- **Coral Active** (`{colors.primary-active}` — #a9583e): The press / hover-darker variant.
-- **Coral Disabled** (`{colors.primary-disabled}` — #e6dfd8): A desaturated cream-tinted disabled state.
-- **Accent Teal** (`{colors.accent-teal}` — #5db8a6): Used sparingly on secondary product surfaces (terminal status indicators, "active connection" dots in connectors page).
-- **Accent Amber** (`{colors.accent-amber}` — #e8a55a): A small companion warm-tone used on category badges and inline highlights.
+### Brand
+- **Primary** (`{colors.primary}` #a9583e): primary buttons, active tab, selected chip border, text links, focus ring. 5.0:1 against white, so it is safe for text and small UI.
+- **Primary Pressed** (`{colors.primary-pressed}` #8c4630): pressed state; text on `{colors.primary-soft}`.
+- **Primary Bright** (`{colors.primary-bright}` #cc785c): **non-text** brand fills only: route polyline, radius circle while adjusting, selected-marker halo, logo, PWA icon/splash. Fails text contrast, so never put white text on it.
+- **Primary Soft** (`{colors.primary-soft}` #f6e4dc): selected chip background, active nav pill, highlighted timeline item.
 
-### Surface
-- **Canvas** (`{colors.canvas}` — #faf9f5): The default page floor. Tinted cream — warm, deliberately not pure white.
-- **Surface Soft** (`{colors.surface-soft}` — #f5f0e8): Section dividers, very-soft band backgrounds.
-- **Surface Card** (`{colors.surface-card}` — #efe9de): Feature cards, content cards. One step darker than canvas.
-- **Surface Cream Strong** (`{colors.surface-cream-strong}` — #e8e0d2): A strongest-cream variant used on selected category tabs and emphasized section bands.
-- **Surface Dark** (`{colors.surface-dark}` — #181715): Code editor mockups, model showcase cards, footer. The dominant dark surface.
-- **Surface Dark Elevated** (`{colors.surface-dark-elevated}` — #252320): Elevated cards inside dark bands (settings panels in mockups).
-- **Surface Dark Soft** (`{colors.surface-dark-soft}` — #1f1e1b): Slightly lighter dark, used for code block backgrounds inside larger dark cards.
-- **Hairline** (`{colors.hairline}` — #e6dfd8): The 1px border tone on cream surfaces. Same hex as `{colors.primary-disabled}` — borders feel like one elevation step rather than ink lines.
-- **Hairline Soft** (`{colors.hairline-soft}` — #ebe6df): Barely-visible divider used inside the same band.
+### Surfaces (light)
+| Token | Hex | Use |
+|---|---|---|
+| `canvas` | #faf9f5 | App background, side panel, bottom sheet, auth pages |
+| `surface-soft` | #f5f0e8 | Hovered/highlighted list rows, fact tiles, route fields |
+| `surface-card` | #efe9de | AI summary block, inactive chips, banners, cards |
+| `surface-strong` | #e8e0d2 | Pressed rows, skeleton base |
+| `surface-raised` | #ffffff | Floating controls **over the map** (search bar, FABs, "Search this area"). Pure white is reserved for these, for maximum contrast in sunlight |
+| `hairline` / `hairline-soft` | #e6dfd8 / #ebe6df | Borders and list dividers |
+
+### Surfaces (dark)
+Dark theme is a full theme, not an afterthought (Settings → Theme: system / light / dark). The map switches to the matching dark Google map style.
+
+| Light token | Dark value |
+|---|---|
+| `canvas` | `{colors.dark-canvas}` #181715 |
+| `surface-soft` / `surface-card` | `{colors.dark-surface}` #1f1e1b / `{colors.dark-card}` #252320 |
+| `surface-raised` | `{colors.dark-raised}` #2e2c28 |
+| `hairline` | `{colors.dark-hairline}` #3a3833 |
+| `ink` / `body` / `muted` | #faf9f5 / #e3e0d8 / #a09d96 |
+| `primary` | `{colors.dark-primary}` #d98a6e with `{colors.dark-on-primary}` #141413 text |
+
+Category colors stay the same in dark mode. Markers carry a 2px white ring, which keeps them readable on dark map tiles.
 
 ### Text
-- **Ink** (`{colors.ink}` — #141413): All headlines and primary text. Warm dark, slightly off-pure-black.
-- **Body Strong** (`{colors.body-strong}` — #252523): Emphasized paragraphs, lead text.
-- **Body** (`{colors.body}` — #3d3d3a): Default running-text color.
-- **Muted** (`{colors.muted}` — #6c6a64): Sub-headings, breadcrumbs, footer-adjacent secondary text.
-- **Muted Soft** (`{colors.muted-soft}` — #8e8b82): Captions, fine-print, copyright lines.
-- **On Primary** (`{colors.on-primary}` — #ffffff): Text on coral buttons.
-- **On Dark** (`{colors.on-dark}` — #faf9f5): Cream-tinted white used on dark surfaces (echoes the canvas tone).
-- **On Dark Soft** (`{colors.on-dark-soft}` — #a09d96): Footer body text, secondary labels in dark mockups.
+- **Ink** #141413: titles, primary text, icons.
+- **Body** #3d3d3a: running text, AI summary.
+- **Muted** #6c6a64: secondary info (distance, "Closes at 18:00", captions). Lowest contrast allowed for information.
+- **Muted Soft** #8e8b82: decorative only (placeholder hints, disabled). Never use it for information you need to read.
 
 ### Semantic
-- **Success** (`{colors.success}` — #5db872): Green status dots, "available" indicators.
-- **Warning** (`{colors.warning}` — #d4a017): Warning callouts (rare on marketing surfaces).
-- **Error** (`{colors.error}` — #c64545): Validation errors.
+| Token | Hex | Use |
+|---|---|---|
+| `success` | #2f7d4a | "Open now", visited check, saved confirmation |
+| `warning` | #a86b00 | "Closes soon", stale-data labels, budget-degraded notice |
+| `error` | #b93a3a | "Closed", form errors, failed jobs (admin) |
+| `info` | #2b6cb0 | Offline / location-off banner icon, tips |
+| `favorite` | #d64561 | Heart icon (filled when saved) and the favorite marker badge |
+
+Status is never shown by color alone. Always pair it with text or an icon, e.g. "● Open now · Closes 18:00".
+
+### POI category palette
+Each category has one fill color plus one Lucide icon. The same pair is used on markers, list-row icons, filter chips (as a leading dot) and cluster badges.
+
+| Category | Token | Hex | Icon (lucide) |
+|---|---|---|---|
+| Landmarks & monuments | `cat-landmark` | #b4532a | `landmark` |
+| Museums & galleries | `cat-museum` | #6b4fa3 | `palette` |
+| Religious sites | `cat-religious` | #8a6d1f | `church` |
+| Parks & nature | `cat-nature` | #3f7d4e | `trees` |
+| Viewpoints | `cat-viewpoint` | #2f7c8a | `binoculars` |
+| Historic sites & ruins | `cat-historic` | #8a5a3c | `castle` |
+| Culture & entertainment | `cat-culture` | #b23a6b | `drama` |
+| Food & drink (opt-in) | `cat-food` | #c77700 | `utensils` |
+
+All fills reach ≥ 3:1 against a white icon (WCAG non-text contrast). Do not add a ninth category color without checking it against the others and against both map styles.
+
+### Map colors
+- **User location** `{colors.user-location}` #1a73e8: the only blue in the system. It follows the convention people know from Google and Apple Maps, so they find themselves at once. Accuracy circle is `{colors.user-accuracy}`.
+- **Route**: active polyline 6px `{colors.primary-bright}` with a 2px white casing. Alternatives are 5px `{colors.route-alternative}`. The corridor is a translucent `{colors.route-corridor}` band with no stroke.
+- **Base map style**: custom light and dark JSON styles that hide Google's own POI icons and business labels (`poi` → visibility off, except parks as soft green areas), so only TripMe markers carry meaning. Roads stay neutral grey; water is a muted blue-grey.
 
 ## Typography
 
-### Font Family
-The system runs **Copernicus** (or **Tiempos Headline** as substitute) as the slab-serif display face for headlines, and **StyreneB** (or **Inter** as substitute) as the humanist sans for body, navigation, and UI labels. **JetBrains Mono** handles code blocks. The fallback stack walks `Tiempos Headline, Garamond, "Times New Roman", serif` for display and `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` for body.
+### Families
+- **Source Serif 4** (open source, variable): place names, screen titles, AI summary. Gives content an editorial, guidebook voice.
+- **Inter** (open source, variable): all UI, including navigation, buttons, chips, lists, forms and metadata. Use tabular numbers (`font-variant-numeric: tabular-nums`) for distances, durations and ratings.
+- **JetBrains Mono**: admin area only (job payloads, error traces).
 
-The display/body split is editorial:
-- Copernicus serif (weight 400, negative tracking) → h1, h2, h3, hero display
-- StyreneB sans (weight 400-500) → body, navigation, buttons, captions, labels
-- JetBrains Mono → all code blocks and terminal text
+Load both via `@fontsource-variable/*` (self-hosted, so the service worker can cache them for offline use). Fallbacks: `Georgia, serif` and `system-ui, sans-serif`.
 
-### Hierarchy
+### Scale
+| Token | Font | Size / Weight / LH | Use |
+|---|---|---|---|
+| `display-lg` | Serif | 32 / 500 / 1.15 | Auth & onboarding headlines, empty-state titles |
+| `display-md` | Serif | 26 / 500 / 1.2 | Screen titles on desktop (Favorites, Routes, Profile) |
+| `place-title` | Serif | 22 / 600 / 1.25 | Place name in the place sheet header |
+| `summary` | Serif | 17 / 400 / 1.6 | AI "In short" text and "Read more" text |
+| `title-md` | Sans | 18 / 600 / 1.35 | Section headings inside panels, mobile screen titles |
+| `title-sm` | Sans | 16 / 600 / 1.4 | POI name in list rows, card titles |
+| `body-md` | Sans | 16 / 400 / 1.5 | Default text, inputs, info rows |
+| `body-sm` | Sans | 14 / 400 / 1.45 | Secondary text, banners, toasts |
+| `label` | Sans | 14 / 500 / 1.2 | Buttons, chips, segmented controls |
+| `caption` | Sans | 13 / 500 / 1.35 | Distance/time meta, attributions, badges |
+| `overline` | Sans | 12 / 600 / 1.3 / +0.8px, uppercase | Section labels ("IN SHORT", "KEY FACTS", "SOURCES") |
+| `tab-label` | Sans | 12 / 500 / 1.2 | Bottom-nav labels (only place text drops to 12px) |
+| `marker-number` | Sans | 13 / 700 | Numbers on route markers and cluster counts |
 
-| Token | Size | Weight | Line Height | Letter Spacing | Use |
-|---|---|---|---|---|---|
-| `{typography.display-xl}` | 64px | 400 | 1.05 | -1.5px | Homepage h1 ("Meet your thinking partner") — Copernicus serif |
-| `{typography.display-lg}` | 48px | 400 | 1.1 | -1px | Section heads — Copernicus |
-| `{typography.display-md}` | 36px | 400 | 1.15 | -0.5px | Sub-section heads, model names — Copernicus |
-| `{typography.display-sm}` | 28px | 400 | 1.2 | -0.3px | Pricing tier names, callout headlines — Copernicus |
-| `{typography.title-lg}` | 22px | 500 | 1.3 | 0 | Pricing plan size labels — StyreneB |
-| `{typography.title-md}` | 18px | 500 | 1.4 | 0 | Feature card titles, intro paragraphs |
-| `{typography.title-sm}` | 16px | 500 | 1.4 | 0 | Connector tile titles, list labels |
-| `{typography.body-md}` | 16px | 400 | 1.55 | 0 | Default running-text — StyreneB |
-| `{typography.body-sm}` | 14px | 400 | 1.55 | 0 | Footer body, fine-print |
-| `{typography.caption}` | 13px | 500 | 1.4 | 0 | Badge labels, captions |
-| `{typography.caption-uppercase}` | 12px | 500 | 1.4 | 1.5px | Category tags, "NEW" badges |
-| `{typography.code}` | 14px | 400 | 1.6 | 0 | Code blocks — JetBrains Mono |
-| `{typography.button}` | 14px | 500 | 1.0 | 0 | Standard button labels |
-| `{typography.nav-link}` | 14px | 500 | 1.4 | 0 | Top-nav menu items |
-
-### Principles
-Display sizes use weight 400 (regular), never bold. Negative letter-spacing (-0.3 to -1.5px) is essential — Copernicus without it reads as off-brand. The serif character is what gives Anthropic its literary, considered voice; switching to a sans-serif display would make Claude feel like every other AI tool.
-
-Body type stays at weight 400 for paragraphs, weight 500 for labels and emphasized phrases. The sans body is humanist (StyreneB) — never geometric. Inter is an acceptable substitute because of its similar humanist proportions; Helvetica or Arial would be too neutral and break the warm-editorial feel.
-
-### Note on Font Substitutes
-If Copernicus / Tiempos Headline is unavailable, **Cormorant Garamond** at weight 500 with -0.02em letter-spacing is the closest open-source approximation. **EB Garamond** is a fallback. For StyreneB, **Inter** is the closest match — both are humanist sans designed for screen reading. **Söhne** is another close alternative if licensed.
+Rules:
+- **Body text is never below 16px on mobile** (spec §5.1). 13–14px is for metadata only.
+- The serif is for **content, not controls**. Never set buttons, chips, tabs or inputs in the serif.
+- Truncate POI names to 2 lines in lists and 3 in the place header. Never truncate the AI summary.
 
 ## Layout
 
-### Spacing System
-- **Base unit:** 4px.
-- **Tokens:** `{spacing.xxs}` 4px · `{spacing.xs}` 8px · `{spacing.sm}` 12px · `{spacing.md}` 16px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.xxl}` 48px · `{spacing.section}` 96px.
-- **Section padding:** `{spacing.section}` (96px) — modern-SaaS rhythm.
-- **Card internal padding:** `{spacing.xl}` (32px) for feature cards, pricing tier cards, model comparison cards; `{spacing.lg}` (24px) for code-window cards and connector tiles.
-- **Callout / CTA bands:** `{spacing.xxl}` (48px) inside coral callout cards; 64px inside the larger dark CTA band.
+### App shell: mobile (< 768px)
+```
+┌──────────────────────────┐  ← safe-area-inset-top
+│ [ 🔍 Search places    ⚙ ]│  search-bar, 16px from edges
+│   [Location off banner]  │  (conditional)
+│                          │
+│          MAP             │  full-bleed, 100dvh
+│              (Search this area)
+│                     [◎]  │  map-fabs: recenter/follow, layers & filters
+│                     [≡]  │  bottom-right thumb zone, above sheet
+│ ╭──────────────────────╮ │
+│ │ ───  12 places · 1 km│ │  bottom-sheet (peek / half / full)
+│ ╰──────────────────────╯ │
+│ Explore Routes Favs  Me  │  bottom-nav 64px + safe-area-inset-bottom
+└──────────────────────────┘
+```
+- Screen gutter `{spacing.md}` (16px).
+- FABs sit 16px from the right edge and 16px above the sheet's current top edge, and move with the sheet up to the half snap point. At full snap they hide.
+- The search bar stays pinned at the top. At full sheet snap it merges into the sheet header.
+- Use `100dvh` and `env(safe-area-inset-*)` everywhere. No hover-only interactions.
 
-### Grid & Container
-- **Max content width:** ~1200px centered.
-- **Editorial body:** Single 12-column grid; hero often uses 6/6 split (h1 left, illustration right).
-- **Feature card grids:** 3-up at desktop, 2-up at tablet, 1-up at mobile.
-- **Connector tile grids:** 4-up or 6-up at desktop, 2-up at tablet, 1-up at mobile.
-- **Pricing grid:** 3-up at desktop (Free / Pro / Team / Enterprise often), 1-up at mobile.
+### App shell: desktop (≥ 1024px)
+```
+┌────┬──────────────────┬─────────────────────────────┐
+│ ◉  │ [/ Search…     ] │                             │
+│Expl│ Radius · Filters │                             │
+│Rout│──────────────────│            MAP              │
+│Favs│ POI list  /      │                       [◎]   │
+│ Me │ Place details    │                       [≡]   │
+│    │ (stacked, ← Back)│                       [+/-] │
+└────┴──────────────────┴─────────────────────────────┘
+ 72px      400px                 remaining
+```
+- **Nav rail** 72px (icons + labels) on the far left; the logo sits at the top and the avatar menu at the bottom.
+- **Side panel** 400px, `{spacing.lg}` gutter, scrolls on its own. Place details push on top of the list with a back button. They never open in a modal.
+- Map controls sit at the right edge. Zoom +/- is shown on desktop only.
+- **Tablet (768–1023px)**: desktop layout, but the side panel is collapsible (chevron tab on its edge; collapsed width 0 with a floating "Show list" button).
 
-### Whitespace Philosophy
-The cream canvas + serif display + generous internal padding create an editorial pacing — Claude reads like a long-form magazine column rather than a marketing template. Whitespace between bands stays uniform at 96px; whitespace inside cards is generous (32px), letting type breathe.
+### Non-map screens
+Favorites, Routes and Profile follow the same shell. On mobile they are full-screen lists (with a "Map" toggle for Favorites). On desktop the list lives in the side panel and the map shows the items. Settings and Admin are plain content pages with a max width of 720px (admin tables up to 1200px).
+
+### Spacing
+4px base. Tokens: 4 · 8 · 12 · 16 · 24 · 32 · 48. Panels use 16px (mobile) or 24px (desktop) gutters; the gap between sections inside a sheet or panel is 24px, and between related rows 8–12px.
 
 ## Elevation & Depth
 
-| Level | Treatment | Use |
+The base is flat: panels, lists and sheets use color blocks and hairlines. **Shadows are reserved for things that float over the map**, because they need to separate from busy map tiles:
+
+| Level | Token | Use |
 |---|---|---|
-| Flat | No shadow, no border | Body sections, top nav, hero bands |
-| Soft hairline | 1px `{colors.hairline}` border | Inputs, sub-nav, occasionally on cards |
-| Cream card | `{colors.surface-card}` background — no shadow | Feature cards, content cards |
-| Dark surface card | `{colors.surface-dark}` background — no shadow | Code editor mockups, model showcase cards |
-| Subtle drop shadow | Faint shadow at low alpha | Hover-elevated states (the system uses `0 1px 3px rgba(20,20,19,0.08)` rarely) |
-
-The elevation philosophy is **color-block first, shadow rare**. Most depth comes from the cream-vs-dark surface contrast. Shadows are minimal. The dark surface mockups have their own internal product chrome (code editor scrollbars, line numbers, syntax highlighting) which adds detail without needing external shadows.
-
-### Decorative Depth
-- The Anthropic spike-mark glyph (4-spoke radial asterisk) appears as a small black mark in the brand wordmark and inline as a content marker.
-- Code editor mockups carry their own internal depth: syntax-highlighted text in muted blues / oranges / grays, line numbers in `{colors.muted-soft}`, status bars at the bottom in `{colors.surface-dark-elevated}`.
-- Some hero illustrations use simple line-art with coral and dark-navy strokes on cream — minimal, hand-drawn-feeling, never photorealistic.
+| Flat | — | Lists, side-panel content, cards inside sheets |
+| Hairline | 1px `hairline` | Inputs, dividers, nav borders |
+| Raised | `elevation.raised` | Search bar, FABs, "Search this area" pill, banners over map |
+| Sheet | `elevation.sheet` | Bottom sheet |
+| Panel | `elevation.panel` | Desktop side panel edge onto the map |
+| Marker | `elevation.marker` | All map markers |
+| Dialog | `elevation.dialog` + `scrim` | Confirm dialogs (delete account), filter sheet on mobile |
 
 ## Shapes
 
-### Border Radius Scale
-
 | Token | Value | Use |
 |---|---|---|
-| `{rounded.xs}` | 4px | Reserved for badge accents and tiny dropdowns |
-| `{rounded.sm}` | 6px | Small inline buttons, dropdown items |
-| `{rounded.md}` | 8px | Standard CTA buttons, text inputs, category tabs |
-| `{rounded.lg}` | 12px | Content cards (feature, pricing, code-window, model-comparison) |
-| `{rounded.xl}` | 16px | Hero illustration container, the larger marquee components |
-| `{rounded.pill}` | 9999px | Badge pills, "NEW" tags |
-| `{rounded.full}` | 9999px / 50% | Avatar substitutes, icon buttons |
+| `xs` | 4px | Source badges, tiny tags |
+| `sm` | 6px | Skeleton bars, thumbnails in dense rows |
+| `md` | 10px | Buttons, inputs, route fields, fact tiles (shadcn `--radius`) |
+| `lg` | 14px | Cards, AI summary, photo carousel, dialogs |
+| `xl` | 20px | Bottom-sheet top corners, floating search bar |
+| `pill` | 9999px | Chips, status badges, segmented controls, "Search this area" |
+| `full` | 50% | FABs, icon buttons, avatars, marker heads |
 
-### Photography & Illustrations
-Claude's hero rarely uses photography. Instead it uses:
-- Simple line-art illustrations with coral + dark-navy strokes on the cream canvas
-- Code editor mockups (the dominant "hero" treatment on developer-focused pages)
-- Terminal output mockups with monospace text on dark
-- Model comparison cards (Opus / Sonnet / Haiku) with abstract geometric thumbnails
-
-When photography is used (rare — mostly testimonials), avatars crop to perfect circles at 40px diameter.
+Photos: list thumbnails are 64×64 with `rounded.md`; carousel images are 16:10 with `rounded.lg`. Images always have a `surface-strong` placeholder background so empty slots don't flash white.
 
 ## Components
 
-### Top Navigation
+All components build on shadcn/ui primitives in `app/src/components/ui/` (Button, Sheet, Tabs, Badge, Skeleton, Toast, Dialog, Switch, Command…). Map-specific components live in the map feature folder.
 
-**`top-nav`** — Cream nav bar pinned to the top of every page. 64px tall, `{colors.canvas}` background. Carries the Anthropic spike-mark + "Claude" wordmark at left, primary horizontal menu (Product, Solutions, Use Cases, Pricing, Research, Company) center-left, right-side cluster with "Sign in" text-link, "Try Claude" `{component.button-primary}` (coral). Menu items in `{typography.nav-link}` (StyreneB 14px / 500).
+### Map markers (Google Advanced Markers, custom SVG/HTML)
+| Variant | Spec |
+|---|---|
+| **Default** | 36px teardrop pin, fill = category color, 2px white ring, white 18px Lucide icon, `elevation.marker`. Hit area is padded to 44px. |
+| **Selected** | 48px, raised z-index, 4px `primary-bright` halo at 40% alpha, plays `marker-pop` on select. The matching list row is highlighted. |
+| **Hovered** (desktop) | Scales to 42px. Linked both ways with the list row (`poi-list-row-highlighted`). |
+| **Favorite** | Default pin + 16px `favorite` heart badge at top-right with a white ring. Always shown, even when its category is filtered out. |
+| **On-route** | Round 32px pin with the order number (`marker-number`, white) on the category fill. The category icon moves into a 14px badge. |
+| **Visited** | Fill `visited-marker`, icon at 70% opacity, plus a small check badge. |
+| **Cluster** | Circle 36–52px (scales with count), fill = dominant category color, white count in `marker-number`, 3px white ring. |
+| **User location** | 16px `user-location` dot, 3px white ring, `location-pulse` halo, `user-accuracy` circle, and a 60° gradient heading cone when heading is known. Never a pin. |
 
-### Buttons
+Each marker has an `aria-label` such as "Acropolis Museum, museum, 450 metres", and markers are reachable by keyboard.
 
-**`button-primary`** — The signature coral CTA. Background `{colors.primary}` (#cc785c), text `{colors.on-primary}` (white), type `{typography.button}` (StyreneB 14px / 500), padding 12px × 20px, height 40px, rounded `{rounded.md}` (8px). Active state `button-primary-active` darkens to `{colors.primary-active}` (#a9583e).
+### Search bar
+Floating pill-ish bar (`search-bar`) at top of map on mobile and at the top of the side panel on desktop (shown there as a flat `text-input` with a leading search icon). It shows the `/` shortcut hint on desktop. Results open as a list (shadcn `Command`) beneath it: each row has a category icon, name, locality and distance. Selecting one centers the map and opens the place sheet, which offers "Explore around here" and "Route to here".
 
-**`button-secondary`** — Cream button with hairline outline. Background `{colors.canvas}`, text `{colors.ink}`, 1px hairline border, same padding + height + radius as primary.
+### Map controls (FABs)
+48px circular `map-fab` buttons, stacked with 12px gaps:
+- **Recenter / follow**: `locate` icon when not following, `locate-fixed` in `user-location` blue when following.
+- **Layers & filters**: `sliders-horizontal`. Opens the filter sheet on mobile and scrolls to filters in the panel on desktop. Shows a `primary` dot badge when non-default filters are active.
 
-**`button-secondary-on-dark`** — Used over `{colors.surface-dark}` cards. Background `{colors.surface-dark-elevated}` (#252320), text `{colors.on-dark}`. Stays dark — the system never inverts to a light secondary on dark surfaces.
+### "Search this area" pill
+Appears top-center below the search bar after a manual pan. Ink background, cream text, `refresh-cw` icon. Fades in at `motion.base`.
 
-**`button-text-link`** — Inline text button, no background. Used for "Sign in" in the top nav and inline CTA links.
+### Bottom sheet (mobile)
+Built on a drag-capable sheet (e.g. `vaul` drawer) with three snap points: **peek** (`size.sheet-peek`), **half** (50dvh) and **full**. 36×4 drag handle. The header shows the result count and radius ("14 places · 1 km") with sort control on the right. At half, the map stays interactive above the sheet. Swipe down from peek on a place sheet returns to the list. Background is `canvas`, with top corners `rounded.xl`.
 
-**`button-icon-circular`** — 36px circular icon button. Background `{colors.canvas}`, hairline border, ink-color icon. Used for carousel arrows, share, "view more".
+### Filter controls
+- **Category chips** (`filter-chip`): multi-select, leading 8px category-color dot, horizontal scroll row in the panel. In the mobile filter sheet they wrap into a grid. Selected chips use `filter-chip-selected` plus a check icon. Food & drink sits last and is off by default.
+- **Radius** (`segmented-control`): 500 m · 1 km · 2 km · 5 km · 10 km. While adjusting, the radius circle (`primary-bright` 2px stroke, 8% fill) is drawn on the map.
+- **Sort**: Recommended · Nearest · Top rated, as a compact select.
+- The mobile filter sheet has "Reset" (ghost) and "Show N places" (primary, full width) pinned at the bottom.
 
-**`text-link`** — Inline body links in `{colors.primary}` (the coral). Underlined on press; the coral inline link is one of the system's most distinctive small details.
+### POI list row (`poi-list-row`)
+```
+[64 thumb] Acropolis Museum                    [♡]
+           🏛 Museum · 450 m · 6 min walk
+           ★ 4.7 (32k) · ● Open · Closes 20:00   [W]
+```
+- Thumbnail 64px `rounded.md`. With no photo, show a category-colored tile with the white icon.
+- Name in `title-sm`, max 2 lines. The meta line is `caption`/`muted` with tabular numbers.
+- Open status uses `status-badge` colors (success/warning/error text, no fill).
+- The `[W]` Wikipedia `source-badge` appears for Wikipedia-only places.
+- Heart toggle is a 44px `icon-button` with an optimistic fill and a haptic tick.
+- On route timeline rows, the meta line reads "km 12 · 400 m off route · ~5 min detour".
 
-### Cards & Containers
+### Place sheet / panel
+Stacked top to bottom, 24px between sections:
+1. **Header**: `place-title` name; category chip + distance; a row of actions: **Save** (heart), **Directions** (primary button), **Add to route** (secondary, only when a route is active), plus a close (mobile) or back (desktop) button.
+2. **Photo carousel**: 16:10 with snap scrolling and dots. A caption on a bottom gradient shows the author attribution ("Photo: Jane D. · Google").
+3. **AI summary** (`ai-summary-card`):
+   - `overline` "IN SHORT" with a `sparkles` icon, and a **Listen** `icon-button` (`volume-2`, toggles to `square` while speaking) on the right.
+   - Text in `summary` serif, 60–120 words.
+   - "Read more" text link expands to the long version in place.
+   - Footer in `caption`/`muted`: "AI-generated summary · may contain mistakes", followed by "Sources:" links (Wikipedia · Google Maps) and "From Wikipedia, CC BY-SA" when Wikipedia was used.
+   - **Generating**: a three-line shimmer with "Writing summary…" in `caption`, after which the text streams in.
+   - **No sources**: `muted` text "No detailed information available", with no card fill.
+   - **AI unavailable**: `banner` "Summary isn't available right now".
+4. **Practical info**: `info-row` list with Lucide icons in `muted`: address (`map-pin`), hours (`clock`, expandable week table, status line "Open now · Closes at 18:00"), rating (`star`), website (`globe`), phone (`phone`), price level, wheelchair (`accessibility`). Stale data gets a `caption`/`warning` label such as "Hours updated 3 h ago".
+5. **Key facts**: 2-column grid of `fact-tile` (overline label + `body-md` value): Built, Architect, Heritage (UNESCO badge), Height.
+6. **Attribution footer**: Google Maps attribution when Google content is shown.
 
-**`hero-band`** — Cream-canvas hero with a 6-6 grid: h1 + sub-headline + button row on the left, hero illustration card or product mockup card on the right. Vertical padding `{spacing.section}` (96px).
+### Routes
+- **Route planner** (side panel or full-screen sheet): stacked `route-field`s for Origin (default "My location" with `locate` icon), up to 5 stops (drag handle `grip-vertical`, remove `x`) and Destination, joined by a dotted vertical connector. Includes a "+ Add stop" ghost button and a swap button. The travel mode `segmented-control` offers walk · bike · drive (`footprints`, `bike`, `car`).
+- **Route summary card**: distance and duration in `title-md` with tabular numbers. Alternatives appear as small cards (`surface-card`); the selected one has a `primary` border.
+- **Corridor**: a slider (100 m – 10 km) with a value label, plus the same category chips as Nearby.
+- **POI timeline** (`route-timeline-item`): a vertical rail with numbered nodes in `primary-bright` that match the on-route markers. Each item shows "km 12 · Castle of X · 400 m off route · ~5 min detour" and an "Add as stop" ghost action.
+- **Next-POI banner** (`next-poi-banner`): pinned at the top of the map while on the move. Ink surface: "Next: Old Bridge — 1.2 km ahead" with the category icon.
+- **Proximity alert**: a `toast` with the category icon, name and "200 m away · View", plus a vibration.
+- **Start navigation**: primary full-width button with `navigation` icon. It deep-links to Google Maps or Apple Maps.
+- **Saved routes list**: rows with name (`title-sm`), "Athens → Delphi · 182 km · Drive" (`caption`), updated date and an overflow menu (rename, delete).
 
-**`hero-illustration-card`** — A larger card holding the hero's right-side artifact — sometimes a coral-stroke line illustration on cream background, sometimes a dark code editor mockup. Background `{colors.canvas}` or `{colors.surface-dark}` depending on context, rounded `{rounded.xl}` (16px).
+### Favorites
+List and map toggle (mobile) or panel list and map (desktop). Above the list: a search input, category filter chips, and a sort select (Date saved · Name · Distance). Rows use `poi-list-row` plus a visited checkbox and a one-line note preview in `body-sm`/`muted`. Visited rows dim the thumbnail to 60%. Tapping a row opens the place sheet, which shows a **Note** textarea (500 chars, counter in `caption`) and a **Visited** switch.
 
-**`feature-card`** — Used in 3-up feature grids. Background `{colors.surface-card}` (#efe9de — slightly darker cream), rounded `{rounded.lg}` (12px), internal padding `{spacing.xl}` (32px). Carries a small icon at top, an `{typography.title-md}` headline, and a body description in `{typography.body-md}`.
+### Banners, toasts & system states
+- **Location off banner**: `banner` under the search bar with `info` icon: "Location off — exploring around *Plaka*" and a "Turn on" text link.
+- **Offline banner**: "You're offline — showing saved data", `wifi-off` icon, pinned at the top.
+- **Budget / rate limit**: `banner` with `warning` icon. A 429 shows "You're going a bit fast — try again in a minute."
+- **Toasts** (shadcn Toaster): ink background, bottom-center above the sheet or tab bar on mobile, bottom-right of the map on desktop. Auto-dismiss after 4s; undo is offered for unsave.
+- **Skeletons**: list rows (thumb + 2 bars) and place sheet (carousel block + title bar + 4 lines) on `surface-strong`, with a gentle shimmer that is disabled under reduced motion.
+- **Empty state**: centered in the sheet or panel with a line icon, a `title-md` message and an action. Example: "Nothing notable within 1 km" with a "Try 5 km" primary button.
+- **Error state**: inline, never a blank screen: "Couldn't load places" with a "Retry" secondary button. Show partial results whenever possible.
 
-**`product-mockup-card-dark`** — Dark navy card showing actual Claude product chrome (chat interface, code editor, agent controls). Background `{colors.surface-dark}`, rounded `{rounded.lg}`, internal padding `{spacing.xl}` (32px). Carries text labels in `{colors.on-dark}` and product UI fragments below.
+### Onboarding & permission
+- **Pre-permission screen**: full-screen `canvas` with a simple line illustration (coral and ink strokes), a `display-lg` headline "See what's around you", one paragraph explaining why location is needed, then "Allow location" (primary) and "Not now" (ghost).
+- **3-step intro**: a carousel (location, favorites, routes) with dots, a "Skip" ghost button at top-right, and "Next" / "Start exploring" primary.
+- **Add to Home Screen prompt**: bottom `banner` card with app icon, "Install TripMe" and Install / Dismiss.
 
-**`code-window-card`** — A specialized dark card showing a code editor with line numbers, syntax-highlighted code in `{typography.code}` (JetBrains Mono), and sometimes a "Run" button or terminal output panel below. Background `{colors.surface-dark}` with `{colors.surface-dark-soft}` for the inner code block, rounded `{rounded.lg}`, padding `{spacing.lg}` (24px). The signature visual element of Claude Code product pages.
+### Auth & account
+Centered single column (max 400px) on `canvas` with the logo, a `display-lg` serif headline ("Welcome back"), 44px inputs, a full-width primary button and text links. Errors show inline under fields in `error` `body-sm`.
+Settings is a grouped list (shadcn `Card`-less, separated by `overline` group titles): Account, Preferences (language, units, travel mode, radius, categories, theme, proximity alerts), Danger zone (delete account → `button-destructive` + confirmation dialog requiring typed confirmation).
 
-**`model-comparison-card`** — Used on the homepage's "Which problem are you up against?" section comparing Opus / Sonnet / Haiku. Background `{colors.canvas}` with hairline border, rounded `{rounded.lg}`, internal padding `{spacing.xl}` (32px). Carries the model name, a short capability blurb, and a `{component.text-link}` to learn more.
+### Admin (role ADMIN)
+Desktop-oriented content pages using shadcn `Table` and `Tabs` (Integrations · Usage · Jobs · Summaries). Health uses status dots (success/warning/error with text labels) and p95 values in tabular numbers. Job payloads and errors are in `mono` inside `surface-soft` blocks. Retry, regenerate and delete use secondary or destructive buttons with confirmation. Charts follow the chart tokens (`--chart-1..5`) mapped from the category palette.
 
-**`pricing-tier-card`** — Standard tier card. Background `{colors.canvas}` with hairline border, rounded `{rounded.lg}`, padding `{spacing.xl}` (32px). Carries the plan name in `{typography.title-lg}` (StyreneB), price in `{typography.display-sm}` (Copernicus serif!), feature checklist in `{typography.body-md}`, and a `{component.button-primary}` at the bottom.
+## Motion
 
-**`pricing-tier-card-featured`** — The featured tier (typically "Pro" or "Team"). Background flips to `{colors.surface-dark}`, text inverts to `{colors.on-dark}`. The dark surface IS the featured-tier signal.
+- Standard easing `cubic-bezier(0.2, 0, 0, 1)`. Durations: 120ms (press, toggle), 200ms (fades, chip select), 280ms (sheet snap, panel push).
+- Sheet snapping uses spring-like easing; dragging tracks the finger 1:1.
+- Map camera moves use Google's built-in `panTo` / smooth zoom. Never animate the camera on every GPS tick; follow mode eases at most once per second.
+- The heart toggle scales to 1.15 and back and fills with `favorite`.
+- **`prefers-reduced-motion`**: disable the pulse, shimmer and marker pop; sheet and panel transitions become 0ms fades; camera moves jump instead of fly.
 
-**`callout-card-coral`** — A full-bleed coral card carrying a major call-to-action. Background `{colors.primary}` (#cc785c), text `{colors.on-primary}` (white), rounded `{rounded.lg}`, padding `{spacing.xxl}` (48px). The coral surface IS the voltage; the CTA inside uses an inverted button style (cream/canvas button on coral).
+## Accessibility
 
-**`connector-tile`** — Used on the connectors page's integration grid. Background `{colors.canvas}` with hairline border, rounded `{rounded.lg}`, padding 20px. Each tile carries a logo at top, a `{typography.title-sm}` connector name, and a short description.
+- WCAG 2.1 AA. Text contrast ≥ 4.5:1 (all `ink`/`body`/`muted` on `canvas`/`surface-*` pass), and non-text UI ≥ 3:1.
+- Tap targets ≥ 44×44 everywhere on touch, including markers via padded hit areas.
+- Visible focus: 2px `primary` outline + 2px offset (`ring` token). Never remove outlines.
+- The list view is the full non-map alternative. Every marker action is also available from its list row.
+- Focus moves to the sheet or panel heading when a place opens, and returns to the originating row or marker when it closes. The bottom sheet is a labelled dialog region at full snap.
+- Keyboard (desktop): `/` search, `Esc` close place panel, `↑/↓` move through results (and highlight the marker), `Enter` open, `F` toggle favorite.
+- Announce async changes via `aria-live="polite"`: "12 places found", "Saved to favorites", proximity alerts.
+- Outdoor readability: on mobile, never place `muted` text directly on map tiles. Floating text always sits on `surface-raised`.
 
-### Inputs & Forms
+## Implementation mapping (shadcn/ui + Tailwind v4)
 
-**`text-input`** — Standard text input. Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body-md}`, rounded `{rounded.md}` (8px), padding 10px × 14px, height 40px. 1px hairline border in `{colors.hairline}`.
+Replace the neutral shadcn defaults in `app/src/index.css` with these values. Add custom tokens to `@theme inline` so they are usable as Tailwind utilities (`bg-cat-museum`, `text-favorite`, etc.).
 
-**`text-input-focused`** — Focus state. Border thickens or shifts to `{colors.primary}` (coral) for emphasis. Carries a 3px coral-at-15%-alpha outer ring.
+| CSS variable | Light | Dark |
+|---|---|---|
+| `--background` | canvas #faf9f5 | #181715 |
+| `--foreground` | ink #141413 | #faf9f5 |
+| `--card` / `--popover` | #ffffff | #252320 |
+| `--primary` | #a9583e | #d98a6e |
+| `--primary-foreground` | #ffffff | #141413 |
+| `--secondary` | surface-card #efe9de | #252320 |
+| `--secondary-foreground` | #141413 | #faf9f5 |
+| `--muted` | surface-soft #f5f0e8 | #1f1e1b |
+| `--muted-foreground` | #6c6a64 | #a09d96 |
+| `--accent` | primary-soft #f6e4dc | #3a2a23 |
+| `--accent-foreground` | #8c4630 | #f0b9a5 |
+| `--destructive` | #b93a3a | #e06a6a |
+| `--border` / `--input` | #e6dfd8 | #3a3833 |
+| `--ring` | #a9583e | #d98a6e |
+| `--radius` | 0.625rem | — |
+| `--sidebar` (nav rail / side panel) | #faf9f5 | #181715 |
+| `--chart-1..5` | cat-landmark, cat-museum, cat-nature, cat-viewpoint, cat-culture | same |
 
-**`cookie-consent-card`** — Bottom-right floating dark cookie banner. Background `{colors.surface-dark}`, text `{colors.on-dark}`, rounded `{rounded.lg}`, padding `{spacing.lg}` (24px). One of the few places dark surface appears at small scale on cream pages.
-
-### Tags / Badges
-
-**`badge-pill`** — Small pill label used for category tags. Background `{colors.surface-card}`, text `{colors.ink}`, type `{typography.caption}` (13px / 500), rounded `{rounded.pill}`, padding 4px × 12px.
-
-**`badge-coral`** — Coral-fill badge for "NEW", "BETA", featured highlights. Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.caption-uppercase}` (12px / 500 / 1.5px tracking), rounded `{rounded.pill}`, padding 4px × 12px.
-
-### Tab / Filter
-
-**`category-tab`** + **`category-tab-active`** — Used in sub-nav rows on solutions / connectors pages. Inactive: transparent background, `{colors.muted}` text. Active: `{colors.surface-card}` background, `{colors.ink}` text. Padding 8px × 14px, rounded `{rounded.md}`.
-
-### CTA / Footer
-
-**`cta-band-coral`** — A pre-footer "Try Claude" CTA card. Full-width coral fill, white type, rounded `{rounded.lg}`, padding 64px. Carries an h2 in `{typography.display-sm}` (still serif!), a sub-line, and a cream-button CTA.
-
-**`cta-band-dark`** — Alternative pre-footer band on developer-focused pages. Background `{colors.surface-dark}`, text `{colors.on-dark}`, rounded `{rounded.lg}`, padding 64px. Often pairs with a code-window card.
-
-**`footer`** — Dark navy footer that closes every page. Background `{colors.surface-dark}` (#181715), text `{colors.on-dark-soft}`. 4-column link list at desktop covering Product / Company / Resources / Legal. Vertical padding 64px. The Anthropic spike-mark + "Anthropic" wordmark sits at the top in `{colors.on-dark}`. The footer never inverts.
+Custom tokens to add: `--surface-raised`, `--surface-strong`, `--primary-bright`, `--success`, `--warning`, `--info`, `--favorite`, `--user-location`, `--cat-*` (8), and `--font-serif` / `--font-sans` / `--font-mono`.
+Category metadata (color token, icon, label, Google types) lives in **one** shared config, e.g. `src/config/categories.ts`, used by markers, chips, rows and the API filter mapping.
 
 ## Do's and Don'ts
 
 ### Do
-- Anchor every page on the cream canvas. Pure white reads as "any other AI tool"; the warm tint is the brand differentiator.
-- Use Copernicus serif for every display headline. Pair with StyreneB sans body. Negative letter-spacing on display sizes is non-negotiable.
-- Reserve `{colors.primary}` (coral) for primary CTAs and full-bleed `{component.callout-card-coral}` moments. Don't paint accent moments coral elsewhere.
-- Use `{component.product-mockup-card-dark}` and `{component.code-window-card}` to show actual Claude product chrome. Don't paint marketing illustrations of code when you can show real code.
-- Pair `{component.feature-card}` (cream) with `{component.product-mockup-card-dark}` (navy) in alternating bands. The cream-to-dark rhythm is the brand's pacing mechanism.
-- Use the Anthropic spike-mark glyph as the brand wordmark prefix. Never invert the mark to white-on-dark within the wordmark itself.
-- Apply `{spacing.section}` (96px) between major bands.
+- Keep the map visible and dominant. Chrome floats on top of it and stays small.
+- Use category color + icon consistently across marker, row, chip and cluster.
+- Put floating controls on `surface-raised` with `elevation.raised` so they read over any map tile.
+- Use the serif for place names and AI summaries; the sans for everything you tap.
+- Label AI text and show sources and attributions every time, even in compact views.
+- Design the mobile layout first, then the desktop layout as its own arrangement (panel + rail), not a stretched phone.
+- Provide hover states on desktop (row ↔ marker linking, button hover = 6% ink overlay). On touch, everything hover does must also work on tap.
 
 ### Don't
-- Don't use cool grays or pure white for canvas. Cream is the brand.
-- Don't bold serif display weight. Copernicus at 700 reads as bombastic; the system stays at 400.
-- Don't use cool blue or saturated cyan as a brand accent. The coral is the brand voltage.
-- Don't put coral everywhere. The coral is scarce on individual elements and generous only on full-bleed coral callout cards.
-- Don't use Inter for display headlines. The serif character is the brand voice.
-- Don't repeat the same surface mode in two consecutive bands. The pacing alternates: cream → cream-card → dark-mockup → cream → coral-callout → dark-footer.
-- Don't add hover state styling beyond what the system already encodes — primary darkens on press; nothing else changes.
+- Don't use `primary-bright` coral for text or as a background under text.
+- Don't introduce blue as an accent. Blue means "you are here" and nothing else.
+- Don't show Google's own POI icons on the base map. They compete with TripMe markers.
+- Don't use color alone for status (open/closed, visited, health).
+- Don't put body text under 16px on mobile, or tap targets under 44px.
+- Don't open place details in a centered modal. Use the bottom sheet on mobile and the side panel on desktop.
+- Don't use heavy shadows on flat content. Shadows are for things floating over the map.
+- Don't paint large areas in coral. Brand color is an accent; the map supplies the color.
 
 ## Responsive Behavior
 
-### Breakpoints
-
-| Name | Width | Key Changes |
+| Name | Width | Layout |
 |---|---|---|
-| Mobile | < 768px | Hamburger nav; hero h1 64→32px; hero-illustration-card stacks below content; feature grids 1-up; connector tiles 2-up; pricing 1-up; footer 4 cols → 1 |
-| Tablet | 768–1024px | Top nav stays horizontal but tightens; feature cards 2-up; connector tiles 3-up; pricing 2-up |
-| Desktop | 1024–1440px | Full top-nav with all menu items; 3-up feature cards; 4-up or 6-up connector tiles; 3-up pricing tiers |
-| Wide | > 1440px | Same as desktop with more outer breathing room; max content width caps at 1200px |
+| Mobile | < 768px | Full-screen map, top search, FABs bottom-right, bottom sheet (peek/half/full), bottom tab bar. Filters in a bottom sheet. |
+| Tablet | 768–1023px | Desktop arrangement with collapsible side panel; nav rail stays. |
+| Desktop | 1024–1439px | Nav rail 72px + side panel 400px + map. Hover linking, keyboard shortcuts, zoom controls. |
+| Wide | ≥ 1440px | Same; side panel may grow to 440px. Content pages cap at 720px (settings) / 1200px (admin). |
 
-### Touch Targets
-- `{component.button-primary}` at minimum 40 × 40px.
-- `{component.button-icon-circular}` at exactly 36 × 36 — slightly under WCAG 44 but visually centered.
-- `{component.text-input}` height is 40px.
-- Connector tile entire card area is tappable; effective tap area >> 44px.
+Acceptance checks at 375px (no horizontal scroll, all primary controls within thumb reach), 768px and 1280px.
 
-### Collapsing Strategy
-- Top nav collapses to hamburger at < 768px; menu opens as a full-screen cream sheet.
-- Hero band's 6-6 grid collapses to single-column on mobile — h1 + sub-head + buttons first, then the illustration / mockup card below.
-- Feature grids reduce columns rather than scaling cards down.
-- Pricing tier cards collapse 4 → 2 → 1; featured-tier dark surface stays visually distinct at every breakpoint.
-- Code-window cards retain code legibility at every breakpoint by allowing horizontal scroll within the card rather than wrapping code lines.
+## PWA & Brand Assets
 
-### Image Behavior
-- Code blocks inside dark mockups stay at fixed font-size; horizontal scroll on mobile rather than wrapping.
-- Hero illustrations scale proportionally; line-art strokes thin slightly on mobile.
-- Avatar photos in testimonials crop to circles at every breakpoint.
+- **Logo**: a rounded map-pin mark in `primary-bright` with a small cream compass star cut-out, next to a "TripMe" wordmark in Source Serif 4 600. Provide SVG, a 512px maskable icon on `primary-bright`, and a monochrome variant.
+- **Manifest**: `theme_color` #faf9f5 (light) / #181715 (dark via `media` meta), `background_color` #faf9f5, display `standalone`.
+- **Splash**: cream background with the centered logo.
 
 ## Iteration Guide
 
-1. Focus on ONE component at a time. Reference its YAML key (`{component.feature-card}`, `{component.code-window-card}`).
-2. Variants of an existing component (`-active`, `-disabled`, `-focused`) live as separate entries in `components:`.
-3. Use `{token.refs}` everywhere — never inline hex.
-4. Never document hover. Default and Active/Pressed states only.
-5. Display headlines stay Copernicus serif 400 with negative tracking. Body stays StyreneB / Inter 400. The split is unbreakable.
-6. Cream + coral + dark navy is the trinity. Don't introduce a fourth surface tone (no purple cards, no green sections).
-7. When in doubt about emphasis: bigger Copernicus serif before bolder weight.
+1. Reference tokens (`{colors.cat-museum}`, `{component.poi-list-row}`). Never inline hex in components.
+2. New variants go into `components:` as `<name>-<state>` entries.
+3. Check every new color pairing against AA (text 4.5:1, UI 3:1) in **both** themes.
+4. Test new map-overlay UI on both a busy city tile and a plain countryside tile, in light and dark.
+5. When in doubt, make it bigger and calmer rather than bolder and busier.
 
 ## Known Gaps
 
-- Copernicus and StyreneB are licensed Anthropic typefaces and not available as public web fonts. Substitutes (Tiempos Headline / Cormorant Garamond / EB Garamond for serif; Inter / Söhne for sans) are documented in the typography section.
-- The Anthropic radial-spike-mark is a brand glyph rendered as inline SVG; it's not formalized as a system token here. Treat it as a logo asset.
-- Animation and transition timings (chat message reveal, code block typewriter effect on the homepage, agentic-flow diagram animations) are not in scope.
-- Form validation states beyond `{component.text-input-focused}` are not extracted — error / success states would need a sign-up or feedback flow to confirm.
-- The actual Claude product surface (claude.ai chat interface) shares some tokens with the marketing site but adds many product-specific components (chat bubbles, message tools, file upload chips, conversation history sidebar) that are out of scope for this marketing-surface document.
-- The "agent" / "computer use" demo cards on certain pages display animated Claude controlling a browser — the static screenshot doesn't fully capture the animation chrome.
+- The custom Google map style JSON (light/dark) needs to be authored and tuned on device; only the intent is specified here.
+- Illustrations for onboarding, pre-permission and empty states are not yet drawn. Style: simple line art in coral and ink on cream.
+- Final logo artwork is still to be produced.
+- Translations may lengthen UI strings (e.g. German). Chip and button widths must flex, so verify them once more languages ship.

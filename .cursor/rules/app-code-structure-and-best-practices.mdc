@@ -19,7 +19,6 @@ src/
 ├── App.tsx                        # Root: Router > QueryProvider > AppRoutes
 ├── main.tsx                       # Entry point
 ├── index.css                      # Tailwind v4 CSS-first config + CSS variables
-├── DESIGN.md                      # Design system (Material Design 3) — read before UI work
 ├── routes/
 │   └── routes.ts                  # Centralized Routes object (all frontend paths)
 ├── config/
@@ -247,7 +246,7 @@ Chip color maps (`Record<Enum, ChipColor>`) may stay in the chip component — o
 
 ### Shared UI reuse (`components/ui/`)
 
-**Before creating any new UI primitive**, list and read what already exists under `app/src/components/ui/`. Reuse or extend an existing component instead of duplicating markup in a page. Visual tokens and patterns live in `app/DESIGN.md`.
+**Before creating any new UI primitive**, list and read what already exists under `app/src/components/ui/`. Reuse or extend an existing component instead of duplicating markup in a page. Visual tokens and patterns live in the repo-root `DESIGN.MD`, mapped to CSS variables in `app/src/index.css`.
 
 Current shared primitives (extend this list as new ones land):
 
@@ -500,7 +499,7 @@ When adding a new route, **always add it to `routes.ts` first**, then reference 
 
 ## 10. Styling Guidelines
 
-- Follow `app/DESIGN.md` for colors, typography, status tokens, and component patterns
+- Follow the repo-root `DESIGN.MD` for colors, typography, status tokens, and component patterns
 - Use Tailwind CSS utility classes — no CSS modules, no inline `style` objects
 - Theme tokens (colors, radius, etc.) defined as CSS variables in `index.css`
 - Dark mode: `data-theme="light|dark"` on `<html>` (see `use-theme.ts`)
