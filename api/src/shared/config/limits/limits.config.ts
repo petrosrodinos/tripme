@@ -54,6 +54,17 @@ export const Limits = {
     },
     dayPlan: { maxCandidates: 60, minCandidates: 4, windowToleranceMin: 15, perHour: 10, perDay: 30 },
     identify: { innerRadius: 300, outerRadius: 1000, minCandidates: 3, maxCandidates: 15, perHour: 20, maxUploadBytes: 3 * 1024 * 1024 },
+    rainAlerts: {
+        /** Alert when rain is likely to start within this many minutes. */
+        lookaheadMinutes: 90,
+        /** At most one rain alert per device in this window. */
+        cooldownMs: 6 * 60 * 60 * 1000,
+        /** Only areas reported by a device in the last day (the user is probably still there). */
+        areaMaxAgeMs: 24 * 60 * 60 * 1000,
+        /** No alerts before / from these local hours. */
+        quietBeforeHour: 8,
+        quietFromHour: 21,
+    },
     weather: { cacheTtlMs: 30 * 60 * 1000, gridCellMeters: 10000 },
     offline: { maxPacks: 10, maxPlacesPerPack: 300, buildsPerDay: 5, expiryDays: 30, maxSideKm: 20, pageSize: 50 },
     rateLimits: {

@@ -6,6 +6,7 @@ import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useVisitSuggestion } from "@/hooks/use-visit-suggestions";
 import { useUpdateUserPlace } from "@/features/journal/hooks/use-journal";
 import { Button } from "@/components/ui/button";
+import { usePushAreaSync } from "@/features/notifications/hooks/use-push";
 import { Logo } from "./logo";
 
 /** App-wide notices: offline, pending sync, install prompt and "Are you here?". */
@@ -15,6 +16,7 @@ export const AppBanners: FC = () => {
     const install = useInstallPrompt();
     const { suggestion, dismiss } = useVisitSuggestion();
     const updatePlace = useUpdateUserPlace();
+    usePushAreaSync();
 
     return (
         <>

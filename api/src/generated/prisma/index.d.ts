@@ -34,6 +34,12 @@ export type RefreshToken = $Result.DefaultSelection<Prisma.$RefreshTokenPayload>
  */
 export type UserPreference = $Result.DefaultSelection<Prisma.$UserPreferencePayload>
 /**
+ * Model PushSubscription
+ * A browser / installed-app Web Push subscription (one per device). Removed when the push service
+ * reports it gone (404 / 410) or the user turns notifications off on that device.
+ */
+export type PushSubscription = $Result.DefaultSelection<Prisma.$PushSubscriptionPayload>
+/**
  * Model Document
  * 
  */
@@ -484,6 +490,16 @@ export class PrismaClient<
     * ```
     */
   get userPreference(): Prisma.UserPreferenceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.pushSubscription`: Exposes CRUD operations for the **PushSubscription** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PushSubscriptions
+    * const pushSubscriptions = await prisma.pushSubscription.findMany()
+    * ```
+    */
+  get pushSubscription(): Prisma.PushSubscriptionDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.document`: Exposes CRUD operations for the **Document** model.
@@ -1095,6 +1111,7 @@ export namespace Prisma {
     PasswordResetToken: 'PasswordResetToken',
     RefreshToken: 'RefreshToken',
     UserPreference: 'UserPreference',
+    PushSubscription: 'PushSubscription',
     Document: 'Document',
     Place: 'Place',
     PlaceSourceSnapshot: 'PlaceSourceSnapshot',
@@ -1126,7 +1143,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "passwordResetToken" | "refreshToken" | "userPreference" | "document" | "place" | "placeSourceSnapshot" | "placeSummary" | "placeList" | "placeListItem" | "userPlace" | "journalPhoto" | "route" | "placeConversation" | "placeConversationMessage" | "offlinePack" | "backgroundJob" | "integrationCallLog" | "usageCounter" | "auditLog"
+      modelProps: "user" | "passwordResetToken" | "refreshToken" | "userPreference" | "pushSubscription" | "document" | "place" | "placeSourceSnapshot" | "placeSummary" | "placeList" | "placeListItem" | "userPlace" | "journalPhoto" | "route" | "placeConversation" | "placeConversationMessage" | "offlinePack" | "backgroundJob" | "integrationCallLog" | "usageCounter" | "auditLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1423,6 +1440,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UserPreferenceCountArgs<ExtArgs>
             result: $Utils.Optional<UserPreferenceCountAggregateOutputType> | number
+          }
+        }
+      }
+      PushSubscription: {
+        payload: Prisma.$PushSubscriptionPayload<ExtArgs>
+        fields: Prisma.PushSubscriptionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PushSubscriptionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PushSubscriptionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+          }
+          findFirst: {
+            args: Prisma.PushSubscriptionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PushSubscriptionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+          }
+          findMany: {
+            args: Prisma.PushSubscriptionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>[]
+          }
+          create: {
+            args: Prisma.PushSubscriptionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+          }
+          createMany: {
+            args: Prisma.PushSubscriptionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PushSubscriptionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>[]
+          }
+          delete: {
+            args: Prisma.PushSubscriptionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+          }
+          update: {
+            args: Prisma.PushSubscriptionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+          }
+          deleteMany: {
+            args: Prisma.PushSubscriptionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PushSubscriptionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PushSubscriptionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>[]
+          }
+          upsert: {
+            args: Prisma.PushSubscriptionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+          }
+          aggregate: {
+            args: Prisma.PushSubscriptionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePushSubscription>
+          }
+          groupBy: {
+            args: Prisma.PushSubscriptionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PushSubscriptionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PushSubscriptionCountArgs<ExtArgs>
+            result: $Utils.Optional<PushSubscriptionCountAggregateOutputType> | number
           }
         }
       }
@@ -2737,6 +2828,7 @@ export namespace Prisma {
     passwordResetToken?: PasswordResetTokenOmit
     refreshToken?: RefreshTokenOmit
     userPreference?: UserPreferenceOmit
+    pushSubscription?: PushSubscriptionOmit
     document?: DocumentOmit
     place?: PlaceOmit
     placeSourceSnapshot?: PlaceSourceSnapshotOmit
@@ -2841,6 +2933,7 @@ export namespace Prisma {
     routes: number
     conversations: number
     offline_packs: number
+    push_subscriptions: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2852,6 +2945,7 @@ export namespace Prisma {
     routes?: boolean | UserCountOutputTypeCountRoutesArgs
     conversations?: boolean | UserCountOutputTypeCountConversationsArgs
     offline_packs?: boolean | UserCountOutputTypeCountOffline_packsArgs
+    push_subscriptions?: boolean | UserCountOutputTypeCountPush_subscriptionsArgs
   }
 
   // Custom InputTypes
@@ -2919,6 +3013,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountOffline_packsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OfflinePackWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountPush_subscriptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PushSubscriptionWhereInput
   }
 
 
@@ -3261,6 +3362,7 @@ export namespace Prisma {
     routes?: boolean | User$routesArgs<ExtArgs>
     conversations?: boolean | User$conversationsArgs<ExtArgs>
     offline_packs?: boolean | User$offline_packsArgs<ExtArgs>
+    push_subscriptions?: boolean | User$push_subscriptionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -3308,6 +3410,7 @@ export namespace Prisma {
     routes?: boolean | User$routesArgs<ExtArgs>
     conversations?: boolean | User$conversationsArgs<ExtArgs>
     offline_packs?: boolean | User$offline_packsArgs<ExtArgs>
+    push_subscriptions?: boolean | User$push_subscriptionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3325,6 +3428,7 @@ export namespace Prisma {
       routes: Prisma.$RoutePayload<ExtArgs>[]
       conversations: Prisma.$PlaceConversationPayload<ExtArgs>[]
       offline_packs: Prisma.$OfflinePackPayload<ExtArgs>[]
+      push_subscriptions: Prisma.$PushSubscriptionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3738,6 +3842,7 @@ export namespace Prisma {
     routes<T extends User$routesArgs<ExtArgs> = {}>(args?: Subset<T, User$routesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoutePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     conversations<T extends User$conversationsArgs<ExtArgs> = {}>(args?: Subset<T, User$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlaceConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     offline_packs<T extends User$offline_packsArgs<ExtArgs> = {}>(args?: Subset<T, User$offline_packsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfflinePackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    push_subscriptions<T extends User$push_subscriptionsArgs<ExtArgs> = {}>(args?: Subset<T, User$push_subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4376,6 +4481,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OfflinePackScalarFieldEnum | OfflinePackScalarFieldEnum[]
+  }
+
+  /**
+   * User.push_subscriptions
+   */
+  export type User$push_subscriptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    where?: PushSubscriptionWhereInput
+    orderBy?: PushSubscriptionOrderByWithRelationInput | PushSubscriptionOrderByWithRelationInput[]
+    cursor?: PushSubscriptionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
   }
 
   /**
@@ -6604,6 +6733,7 @@ export namespace Prisma {
     theme: $Enums.Theme | null
     proximity_alerts: boolean | null
     visit_suggestions: boolean | null
+    rain_alerts: boolean | null
     intro_completed: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -6618,6 +6748,7 @@ export namespace Prisma {
     theme: $Enums.Theme | null
     proximity_alerts: boolean | null
     visit_suggestions: boolean | null
+    rain_alerts: boolean | null
     intro_completed: boolean | null
     created_at: Date | null
     updated_at: Date | null
@@ -6633,6 +6764,7 @@ export namespace Prisma {
     theme: number
     proximity_alerts: number
     visit_suggestions: number
+    rain_alerts: number
     intro_completed: number
     created_at: number
     updated_at: number
@@ -6657,6 +6789,7 @@ export namespace Prisma {
     theme?: true
     proximity_alerts?: true
     visit_suggestions?: true
+    rain_alerts?: true
     intro_completed?: true
     created_at?: true
     updated_at?: true
@@ -6671,6 +6804,7 @@ export namespace Prisma {
     theme?: true
     proximity_alerts?: true
     visit_suggestions?: true
+    rain_alerts?: true
     intro_completed?: true
     created_at?: true
     updated_at?: true
@@ -6686,6 +6820,7 @@ export namespace Prisma {
     theme?: true
     proximity_alerts?: true
     visit_suggestions?: true
+    rain_alerts?: true
     intro_completed?: true
     created_at?: true
     updated_at?: true
@@ -6788,6 +6923,7 @@ export namespace Prisma {
     theme: $Enums.Theme
     proximity_alerts: boolean
     visit_suggestions: boolean
+    rain_alerts: boolean
     intro_completed: boolean
     created_at: Date
     updated_at: Date
@@ -6822,6 +6958,7 @@ export namespace Prisma {
     theme?: boolean
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -6838,6 +6975,7 @@ export namespace Prisma {
     theme?: boolean
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -6854,6 +6992,7 @@ export namespace Prisma {
     theme?: boolean
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -6870,12 +7009,13 @@ export namespace Prisma {
     theme?: boolean
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type UserPreferenceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"user_uuid" | "language" | "units" | "default_travel_mode" | "default_radius_m" | "default_categories" | "theme" | "proximity_alerts" | "visit_suggestions" | "intro_completed" | "created_at" | "updated_at", ExtArgs["result"]["userPreference"]>
+  export type UserPreferenceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"user_uuid" | "language" | "units" | "default_travel_mode" | "default_radius_m" | "default_categories" | "theme" | "proximity_alerts" | "visit_suggestions" | "rain_alerts" | "intro_completed" | "created_at" | "updated_at", ExtArgs["result"]["userPreference"]>
   export type UserPreferenceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -6901,6 +7041,10 @@ export namespace Prisma {
       theme: $Enums.Theme
       proximity_alerts: boolean
       visit_suggestions: boolean
+      /**
+       * Push a notification when rain is about to start near the user (opt-in; needs a push subscription).
+       */
+      rain_alerts: boolean
       intro_completed: boolean
       created_at: Date
       updated_at: Date
@@ -7337,6 +7481,7 @@ export namespace Prisma {
     readonly theme: FieldRef<"UserPreference", 'Theme'>
     readonly proximity_alerts: FieldRef<"UserPreference", 'Boolean'>
     readonly visit_suggestions: FieldRef<"UserPreference", 'Boolean'>
+    readonly rain_alerts: FieldRef<"UserPreference", 'Boolean'>
     readonly intro_completed: FieldRef<"UserPreference", 'Boolean'>
     readonly created_at: FieldRef<"UserPreference", 'DateTime'>
     readonly updated_at: FieldRef<"UserPreference", 'DateTime'>
@@ -7756,6 +7901,1201 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserPreferenceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PushSubscription
+   */
+
+  export type AggregatePushSubscription = {
+    _count: PushSubscriptionCountAggregateOutputType | null
+    _avg: PushSubscriptionAvgAggregateOutputType | null
+    _sum: PushSubscriptionSumAggregateOutputType | null
+    _min: PushSubscriptionMinAggregateOutputType | null
+    _max: PushSubscriptionMaxAggregateOutputType | null
+  }
+
+  export type PushSubscriptionAvgAggregateOutputType = {
+    area_lat: number | null
+    area_lng: number | null
+  }
+
+  export type PushSubscriptionSumAggregateOutputType = {
+    area_lat: number | null
+    area_lng: number | null
+  }
+
+  export type PushSubscriptionMinAggregateOutputType = {
+    id: string | null
+    user_uuid: string | null
+    endpoint: string | null
+    p256dh: string | null
+    auth: string | null
+    user_agent: string | null
+    area_lat: number | null
+    area_lng: number | null
+    area_updated_at: Date | null
+    last_rain_alert_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type PushSubscriptionMaxAggregateOutputType = {
+    id: string | null
+    user_uuid: string | null
+    endpoint: string | null
+    p256dh: string | null
+    auth: string | null
+    user_agent: string | null
+    area_lat: number | null
+    area_lng: number | null
+    area_updated_at: Date | null
+    last_rain_alert_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type PushSubscriptionCountAggregateOutputType = {
+    id: number
+    user_uuid: number
+    endpoint: number
+    p256dh: number
+    auth: number
+    user_agent: number
+    area_lat: number
+    area_lng: number
+    area_updated_at: number
+    last_rain_alert_at: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type PushSubscriptionAvgAggregateInputType = {
+    area_lat?: true
+    area_lng?: true
+  }
+
+  export type PushSubscriptionSumAggregateInputType = {
+    area_lat?: true
+    area_lng?: true
+  }
+
+  export type PushSubscriptionMinAggregateInputType = {
+    id?: true
+    user_uuid?: true
+    endpoint?: true
+    p256dh?: true
+    auth?: true
+    user_agent?: true
+    area_lat?: true
+    area_lng?: true
+    area_updated_at?: true
+    last_rain_alert_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type PushSubscriptionMaxAggregateInputType = {
+    id?: true
+    user_uuid?: true
+    endpoint?: true
+    p256dh?: true
+    auth?: true
+    user_agent?: true
+    area_lat?: true
+    area_lng?: true
+    area_updated_at?: true
+    last_rain_alert_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type PushSubscriptionCountAggregateInputType = {
+    id?: true
+    user_uuid?: true
+    endpoint?: true
+    p256dh?: true
+    auth?: true
+    user_agent?: true
+    area_lat?: true
+    area_lng?: true
+    area_updated_at?: true
+    last_rain_alert_at?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type PushSubscriptionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PushSubscription to aggregate.
+     */
+    where?: PushSubscriptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PushSubscriptions to fetch.
+     */
+    orderBy?: PushSubscriptionOrderByWithRelationInput | PushSubscriptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PushSubscriptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PushSubscriptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PushSubscriptions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PushSubscriptions
+    **/
+    _count?: true | PushSubscriptionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PushSubscriptionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PushSubscriptionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PushSubscriptionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PushSubscriptionMaxAggregateInputType
+  }
+
+  export type GetPushSubscriptionAggregateType<T extends PushSubscriptionAggregateArgs> = {
+        [P in keyof T & keyof AggregatePushSubscription]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePushSubscription[P]>
+      : GetScalarType<T[P], AggregatePushSubscription[P]>
+  }
+
+
+
+
+  export type PushSubscriptionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PushSubscriptionWhereInput
+    orderBy?: PushSubscriptionOrderByWithAggregationInput | PushSubscriptionOrderByWithAggregationInput[]
+    by: PushSubscriptionScalarFieldEnum[] | PushSubscriptionScalarFieldEnum
+    having?: PushSubscriptionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PushSubscriptionCountAggregateInputType | true
+    _avg?: PushSubscriptionAvgAggregateInputType
+    _sum?: PushSubscriptionSumAggregateInputType
+    _min?: PushSubscriptionMinAggregateInputType
+    _max?: PushSubscriptionMaxAggregateInputType
+  }
+
+  export type PushSubscriptionGroupByOutputType = {
+    id: string
+    user_uuid: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    user_agent: string | null
+    area_lat: number | null
+    area_lng: number | null
+    area_updated_at: Date | null
+    last_rain_alert_at: Date | null
+    created_at: Date
+    updated_at: Date
+    _count: PushSubscriptionCountAggregateOutputType | null
+    _avg: PushSubscriptionAvgAggregateOutputType | null
+    _sum: PushSubscriptionSumAggregateOutputType | null
+    _min: PushSubscriptionMinAggregateOutputType | null
+    _max: PushSubscriptionMaxAggregateOutputType | null
+  }
+
+  type GetPushSubscriptionGroupByPayload<T extends PushSubscriptionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PushSubscriptionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PushSubscriptionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PushSubscriptionGroupByOutputType[P]>
+            : GetScalarType<T[P], PushSubscriptionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PushSubscriptionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_uuid?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    user_agent?: boolean
+    area_lat?: boolean
+    area_lng?: boolean
+    area_updated_at?: boolean
+    last_rain_alert_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["pushSubscription"]>
+
+  export type PushSubscriptionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_uuid?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    user_agent?: boolean
+    area_lat?: boolean
+    area_lng?: boolean
+    area_updated_at?: boolean
+    last_rain_alert_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["pushSubscription"]>
+
+  export type PushSubscriptionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    user_uuid?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    user_agent?: boolean
+    area_lat?: boolean
+    area_lng?: boolean
+    area_updated_at?: boolean
+    last_rain_alert_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["pushSubscription"]>
+
+  export type PushSubscriptionSelectScalar = {
+    id?: boolean
+    user_uuid?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    user_agent?: boolean
+    area_lat?: boolean
+    area_lng?: boolean
+    area_updated_at?: boolean
+    last_rain_alert_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type PushSubscriptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_uuid" | "endpoint" | "p256dh" | "auth" | "user_agent" | "area_lat" | "area_lng" | "area_updated_at" | "last_rain_alert_at" | "created_at" | "updated_at", ExtArgs["result"]["pushSubscription"]>
+  export type PushSubscriptionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type PushSubscriptionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type PushSubscriptionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $PushSubscriptionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PushSubscription"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      user_uuid: string
+      endpoint: string
+      p256dh: string
+      auth: string
+      user_agent: string | null
+      /**
+       * Approximate area for rain alerts: weather grid cell centre (≈ 10 km), refreshed when the app opens.
+       */
+      area_lat: number | null
+      area_lng: number | null
+      area_updated_at: Date | null
+      last_rain_alert_at: Date | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["pushSubscription"]>
+    composites: {}
+  }
+
+  type PushSubscriptionGetPayload<S extends boolean | null | undefined | PushSubscriptionDefaultArgs> = $Result.GetResult<Prisma.$PushSubscriptionPayload, S>
+
+  type PushSubscriptionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PushSubscriptionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PushSubscriptionCountAggregateInputType | true
+    }
+
+  export interface PushSubscriptionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PushSubscription'], meta: { name: 'PushSubscription' } }
+    /**
+     * Find zero or one PushSubscription that matches the filter.
+     * @param {PushSubscriptionFindUniqueArgs} args - Arguments to find a PushSubscription
+     * @example
+     * // Get one PushSubscription
+     * const pushSubscription = await prisma.pushSubscription.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PushSubscriptionFindUniqueArgs>(args: SelectSubset<T, PushSubscriptionFindUniqueArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PushSubscription that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PushSubscriptionFindUniqueOrThrowArgs} args - Arguments to find a PushSubscription
+     * @example
+     * // Get one PushSubscription
+     * const pushSubscription = await prisma.pushSubscription.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PushSubscriptionFindUniqueOrThrowArgs>(args: SelectSubset<T, PushSubscriptionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PushSubscription that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PushSubscriptionFindFirstArgs} args - Arguments to find a PushSubscription
+     * @example
+     * // Get one PushSubscription
+     * const pushSubscription = await prisma.pushSubscription.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PushSubscriptionFindFirstArgs>(args?: SelectSubset<T, PushSubscriptionFindFirstArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PushSubscription that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PushSubscriptionFindFirstOrThrowArgs} args - Arguments to find a PushSubscription
+     * @example
+     * // Get one PushSubscription
+     * const pushSubscription = await prisma.pushSubscription.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PushSubscriptionFindFirstOrThrowArgs>(args?: SelectSubset<T, PushSubscriptionFindFirstOrThrowArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PushSubscriptions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PushSubscriptionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PushSubscriptions
+     * const pushSubscriptions = await prisma.pushSubscription.findMany()
+     * 
+     * // Get first 10 PushSubscriptions
+     * const pushSubscriptions = await prisma.pushSubscription.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const pushSubscriptionWithIdOnly = await prisma.pushSubscription.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PushSubscriptionFindManyArgs>(args?: SelectSubset<T, PushSubscriptionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PushSubscription.
+     * @param {PushSubscriptionCreateArgs} args - Arguments to create a PushSubscription.
+     * @example
+     * // Create one PushSubscription
+     * const PushSubscription = await prisma.pushSubscription.create({
+     *   data: {
+     *     // ... data to create a PushSubscription
+     *   }
+     * })
+     * 
+     */
+    create<T extends PushSubscriptionCreateArgs>(args: SelectSubset<T, PushSubscriptionCreateArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PushSubscriptions.
+     * @param {PushSubscriptionCreateManyArgs} args - Arguments to create many PushSubscriptions.
+     * @example
+     * // Create many PushSubscriptions
+     * const pushSubscription = await prisma.pushSubscription.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PushSubscriptionCreateManyArgs>(args?: SelectSubset<T, PushSubscriptionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PushSubscriptions and returns the data saved in the database.
+     * @param {PushSubscriptionCreateManyAndReturnArgs} args - Arguments to create many PushSubscriptions.
+     * @example
+     * // Create many PushSubscriptions
+     * const pushSubscription = await prisma.pushSubscription.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PushSubscriptions and only return the `id`
+     * const pushSubscriptionWithIdOnly = await prisma.pushSubscription.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PushSubscriptionCreateManyAndReturnArgs>(args?: SelectSubset<T, PushSubscriptionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PushSubscription.
+     * @param {PushSubscriptionDeleteArgs} args - Arguments to delete one PushSubscription.
+     * @example
+     * // Delete one PushSubscription
+     * const PushSubscription = await prisma.pushSubscription.delete({
+     *   where: {
+     *     // ... filter to delete one PushSubscription
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PushSubscriptionDeleteArgs>(args: SelectSubset<T, PushSubscriptionDeleteArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PushSubscription.
+     * @param {PushSubscriptionUpdateArgs} args - Arguments to update one PushSubscription.
+     * @example
+     * // Update one PushSubscription
+     * const pushSubscription = await prisma.pushSubscription.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PushSubscriptionUpdateArgs>(args: SelectSubset<T, PushSubscriptionUpdateArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PushSubscriptions.
+     * @param {PushSubscriptionDeleteManyArgs} args - Arguments to filter PushSubscriptions to delete.
+     * @example
+     * // Delete a few PushSubscriptions
+     * const { count } = await prisma.pushSubscription.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PushSubscriptionDeleteManyArgs>(args?: SelectSubset<T, PushSubscriptionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PushSubscriptions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PushSubscriptionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PushSubscriptions
+     * const pushSubscription = await prisma.pushSubscription.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PushSubscriptionUpdateManyArgs>(args: SelectSubset<T, PushSubscriptionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PushSubscriptions and returns the data updated in the database.
+     * @param {PushSubscriptionUpdateManyAndReturnArgs} args - Arguments to update many PushSubscriptions.
+     * @example
+     * // Update many PushSubscriptions
+     * const pushSubscription = await prisma.pushSubscription.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PushSubscriptions and only return the `id`
+     * const pushSubscriptionWithIdOnly = await prisma.pushSubscription.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PushSubscriptionUpdateManyAndReturnArgs>(args: SelectSubset<T, PushSubscriptionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PushSubscription.
+     * @param {PushSubscriptionUpsertArgs} args - Arguments to update or create a PushSubscription.
+     * @example
+     * // Update or create a PushSubscription
+     * const pushSubscription = await prisma.pushSubscription.upsert({
+     *   create: {
+     *     // ... data to create a PushSubscription
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PushSubscription we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PushSubscriptionUpsertArgs>(args: SelectSubset<T, PushSubscriptionUpsertArgs<ExtArgs>>): Prisma__PushSubscriptionClient<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PushSubscriptions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PushSubscriptionCountArgs} args - Arguments to filter PushSubscriptions to count.
+     * @example
+     * // Count the number of PushSubscriptions
+     * const count = await prisma.pushSubscription.count({
+     *   where: {
+     *     // ... the filter for the PushSubscriptions we want to count
+     *   }
+     * })
+    **/
+    count<T extends PushSubscriptionCountArgs>(
+      args?: Subset<T, PushSubscriptionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PushSubscriptionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PushSubscription.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PushSubscriptionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PushSubscriptionAggregateArgs>(args: Subset<T, PushSubscriptionAggregateArgs>): Prisma.PrismaPromise<GetPushSubscriptionAggregateType<T>>
+
+    /**
+     * Group by PushSubscription.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PushSubscriptionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PushSubscriptionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PushSubscriptionGroupByArgs['orderBy'] }
+        : { orderBy?: PushSubscriptionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PushSubscriptionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPushSubscriptionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PushSubscription model
+   */
+  readonly fields: PushSubscriptionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PushSubscription.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PushSubscriptionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PushSubscription model
+   */
+  interface PushSubscriptionFieldRefs {
+    readonly id: FieldRef<"PushSubscription", 'String'>
+    readonly user_uuid: FieldRef<"PushSubscription", 'String'>
+    readonly endpoint: FieldRef<"PushSubscription", 'String'>
+    readonly p256dh: FieldRef<"PushSubscription", 'String'>
+    readonly auth: FieldRef<"PushSubscription", 'String'>
+    readonly user_agent: FieldRef<"PushSubscription", 'String'>
+    readonly area_lat: FieldRef<"PushSubscription", 'Float'>
+    readonly area_lng: FieldRef<"PushSubscription", 'Float'>
+    readonly area_updated_at: FieldRef<"PushSubscription", 'DateTime'>
+    readonly last_rain_alert_at: FieldRef<"PushSubscription", 'DateTime'>
+    readonly created_at: FieldRef<"PushSubscription", 'DateTime'>
+    readonly updated_at: FieldRef<"PushSubscription", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PushSubscription findUnique
+   */
+  export type PushSubscriptionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * Filter, which PushSubscription to fetch.
+     */
+    where: PushSubscriptionWhereUniqueInput
+  }
+
+  /**
+   * PushSubscription findUniqueOrThrow
+   */
+  export type PushSubscriptionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * Filter, which PushSubscription to fetch.
+     */
+    where: PushSubscriptionWhereUniqueInput
+  }
+
+  /**
+   * PushSubscription findFirst
+   */
+  export type PushSubscriptionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * Filter, which PushSubscription to fetch.
+     */
+    where?: PushSubscriptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PushSubscriptions to fetch.
+     */
+    orderBy?: PushSubscriptionOrderByWithRelationInput | PushSubscriptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PushSubscriptions.
+     */
+    cursor?: PushSubscriptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PushSubscriptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PushSubscriptions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PushSubscriptions.
+     */
+    distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
+  }
+
+  /**
+   * PushSubscription findFirstOrThrow
+   */
+  export type PushSubscriptionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * Filter, which PushSubscription to fetch.
+     */
+    where?: PushSubscriptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PushSubscriptions to fetch.
+     */
+    orderBy?: PushSubscriptionOrderByWithRelationInput | PushSubscriptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PushSubscriptions.
+     */
+    cursor?: PushSubscriptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PushSubscriptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PushSubscriptions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PushSubscriptions.
+     */
+    distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
+  }
+
+  /**
+   * PushSubscription findMany
+   */
+  export type PushSubscriptionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * Filter, which PushSubscriptions to fetch.
+     */
+    where?: PushSubscriptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PushSubscriptions to fetch.
+     */
+    orderBy?: PushSubscriptionOrderByWithRelationInput | PushSubscriptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PushSubscriptions.
+     */
+    cursor?: PushSubscriptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PushSubscriptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PushSubscriptions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PushSubscriptions.
+     */
+    distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
+  }
+
+  /**
+   * PushSubscription create
+   */
+  export type PushSubscriptionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PushSubscription.
+     */
+    data: XOR<PushSubscriptionCreateInput, PushSubscriptionUncheckedCreateInput>
+  }
+
+  /**
+   * PushSubscription createMany
+   */
+  export type PushSubscriptionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PushSubscriptions.
+     */
+    data: PushSubscriptionCreateManyInput | PushSubscriptionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PushSubscription createManyAndReturn
+   */
+  export type PushSubscriptionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * The data used to create many PushSubscriptions.
+     */
+    data: PushSubscriptionCreateManyInput | PushSubscriptionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PushSubscription update
+   */
+  export type PushSubscriptionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PushSubscription.
+     */
+    data: XOR<PushSubscriptionUpdateInput, PushSubscriptionUncheckedUpdateInput>
+    /**
+     * Choose, which PushSubscription to update.
+     */
+    where: PushSubscriptionWhereUniqueInput
+  }
+
+  /**
+   * PushSubscription updateMany
+   */
+  export type PushSubscriptionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PushSubscriptions.
+     */
+    data: XOR<PushSubscriptionUpdateManyMutationInput, PushSubscriptionUncheckedUpdateManyInput>
+    /**
+     * Filter which PushSubscriptions to update
+     */
+    where?: PushSubscriptionWhereInput
+    /**
+     * Limit how many PushSubscriptions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PushSubscription updateManyAndReturn
+   */
+  export type PushSubscriptionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * The data used to update PushSubscriptions.
+     */
+    data: XOR<PushSubscriptionUpdateManyMutationInput, PushSubscriptionUncheckedUpdateManyInput>
+    /**
+     * Filter which PushSubscriptions to update
+     */
+    where?: PushSubscriptionWhereInput
+    /**
+     * Limit how many PushSubscriptions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PushSubscription upsert
+   */
+  export type PushSubscriptionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PushSubscription to update in case it exists.
+     */
+    where: PushSubscriptionWhereUniqueInput
+    /**
+     * In case the PushSubscription found by the `where` argument doesn't exist, create a new PushSubscription with this data.
+     */
+    create: XOR<PushSubscriptionCreateInput, PushSubscriptionUncheckedCreateInput>
+    /**
+     * In case the PushSubscription was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PushSubscriptionUpdateInput, PushSubscriptionUncheckedUpdateInput>
+  }
+
+  /**
+   * PushSubscription delete
+   */
+  export type PushSubscriptionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    /**
+     * Filter which PushSubscription to delete.
+     */
+    where: PushSubscriptionWhereUniqueInput
+  }
+
+  /**
+   * PushSubscription deleteMany
+   */
+  export type PushSubscriptionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PushSubscriptions to delete
+     */
+    where?: PushSubscriptionWhereInput
+    /**
+     * Limit how many PushSubscriptions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PushSubscription without action
+   */
+  export type PushSubscriptionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
   }
 
 
@@ -26589,12 +27929,31 @@ export namespace Prisma {
     theme: 'theme',
     proximity_alerts: 'proximity_alerts',
     visit_suggestions: 'visit_suggestions',
+    rain_alerts: 'rain_alerts',
     intro_completed: 'intro_completed',
     created_at: 'created_at',
     updated_at: 'updated_at'
   };
 
   export type UserPreferenceScalarFieldEnum = (typeof UserPreferenceScalarFieldEnum)[keyof typeof UserPreferenceScalarFieldEnum]
+
+
+  export const PushSubscriptionScalarFieldEnum: {
+    id: 'id',
+    user_uuid: 'user_uuid',
+    endpoint: 'endpoint',
+    p256dh: 'p256dh',
+    auth: 'auth',
+    user_agent: 'user_agent',
+    area_lat: 'area_lat',
+    area_lng: 'area_lng',
+    area_updated_at: 'area_updated_at',
+    last_rain_alert_at: 'last_rain_alert_at',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
   export const DocumentScalarFieldEnum: {
@@ -27036,6 +28395,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Float'
+   */
+  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+  /**
+   * Reference to a field of type 'Float[]'
+   */
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+  /**
    * Reference to a field of type 'DocumentType'
    */
   export type EnumDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DocumentType'>
@@ -27060,20 +28433,6 @@ export namespace Prisma {
    * Reference to a field of type 'PlaceCategory[]'
    */
   export type ListEnumPlaceCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlaceCategory[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'Float'
-   */
-  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-  /**
-   * Reference to a field of type 'Float[]'
-   */
-  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 
@@ -27241,6 +28600,7 @@ export namespace Prisma {
     routes?: RouteListRelationFilter
     conversations?: PlaceConversationListRelationFilter
     offline_packs?: OfflinePackListRelationFilter
+    push_subscriptions?: PushSubscriptionListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -27261,6 +28621,7 @@ export namespace Prisma {
     routes?: RouteOrderByRelationAggregateInput
     conversations?: PlaceConversationOrderByRelationAggregateInput
     offline_packs?: OfflinePackOrderByRelationAggregateInput
+    push_subscriptions?: PushSubscriptionOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -27284,6 +28645,7 @@ export namespace Prisma {
     routes?: RouteListRelationFilter
     conversations?: PlaceConversationListRelationFilter
     offline_packs?: OfflinePackListRelationFilter
+    push_subscriptions?: PushSubscriptionListRelationFilter
   }, "id" | "email" | "phone">
 
   export type UserOrderByWithAggregationInput = {
@@ -27457,6 +28819,7 @@ export namespace Prisma {
     theme?: EnumThemeFilter<"UserPreference"> | $Enums.Theme
     proximity_alerts?: BoolFilter<"UserPreference"> | boolean
     visit_suggestions?: BoolFilter<"UserPreference"> | boolean
+    rain_alerts?: BoolFilter<"UserPreference"> | boolean
     intro_completed?: BoolFilter<"UserPreference"> | boolean
     created_at?: DateTimeFilter<"UserPreference"> | Date | string
     updated_at?: DateTimeFilter<"UserPreference"> | Date | string
@@ -27473,6 +28836,7 @@ export namespace Prisma {
     theme?: SortOrder
     proximity_alerts?: SortOrder
     visit_suggestions?: SortOrder
+    rain_alerts?: SortOrder
     intro_completed?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -27492,6 +28856,7 @@ export namespace Prisma {
     theme?: EnumThemeFilter<"UserPreference"> | $Enums.Theme
     proximity_alerts?: BoolFilter<"UserPreference"> | boolean
     visit_suggestions?: BoolFilter<"UserPreference"> | boolean
+    rain_alerts?: BoolFilter<"UserPreference"> | boolean
     intro_completed?: BoolFilter<"UserPreference"> | boolean
     created_at?: DateTimeFilter<"UserPreference"> | Date | string
     updated_at?: DateTimeFilter<"UserPreference"> | Date | string
@@ -27508,6 +28873,7 @@ export namespace Prisma {
     theme?: SortOrder
     proximity_alerts?: SortOrder
     visit_suggestions?: SortOrder
+    rain_alerts?: SortOrder
     intro_completed?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -27531,9 +28897,102 @@ export namespace Prisma {
     theme?: EnumThemeWithAggregatesFilter<"UserPreference"> | $Enums.Theme
     proximity_alerts?: BoolWithAggregatesFilter<"UserPreference"> | boolean
     visit_suggestions?: BoolWithAggregatesFilter<"UserPreference"> | boolean
+    rain_alerts?: BoolWithAggregatesFilter<"UserPreference"> | boolean
     intro_completed?: BoolWithAggregatesFilter<"UserPreference"> | boolean
     created_at?: DateTimeWithAggregatesFilter<"UserPreference"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"UserPreference"> | Date | string
+  }
+
+  export type PushSubscriptionWhereInput = {
+    AND?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
+    OR?: PushSubscriptionWhereInput[]
+    NOT?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
+    id?: StringFilter<"PushSubscription"> | string
+    user_uuid?: StringFilter<"PushSubscription"> | string
+    endpoint?: StringFilter<"PushSubscription"> | string
+    p256dh?: StringFilter<"PushSubscription"> | string
+    auth?: StringFilter<"PushSubscription"> | string
+    user_agent?: StringNullableFilter<"PushSubscription"> | string | null
+    area_lat?: FloatNullableFilter<"PushSubscription"> | number | null
+    area_lng?: FloatNullableFilter<"PushSubscription"> | number | null
+    area_updated_at?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
+    last_rain_alert_at?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
+    created_at?: DateTimeFilter<"PushSubscription"> | Date | string
+    updated_at?: DateTimeFilter<"PushSubscription"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type PushSubscriptionOrderByWithRelationInput = {
+    id?: SortOrder
+    user_uuid?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    user_agent?: SortOrderInput | SortOrder
+    area_lat?: SortOrderInput | SortOrder
+    area_lng?: SortOrderInput | SortOrder
+    area_updated_at?: SortOrderInput | SortOrder
+    last_rain_alert_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type PushSubscriptionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    endpoint?: string
+    AND?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
+    OR?: PushSubscriptionWhereInput[]
+    NOT?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
+    user_uuid?: StringFilter<"PushSubscription"> | string
+    p256dh?: StringFilter<"PushSubscription"> | string
+    auth?: StringFilter<"PushSubscription"> | string
+    user_agent?: StringNullableFilter<"PushSubscription"> | string | null
+    area_lat?: FloatNullableFilter<"PushSubscription"> | number | null
+    area_lng?: FloatNullableFilter<"PushSubscription"> | number | null
+    area_updated_at?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
+    last_rain_alert_at?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
+    created_at?: DateTimeFilter<"PushSubscription"> | Date | string
+    updated_at?: DateTimeFilter<"PushSubscription"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "endpoint">
+
+  export type PushSubscriptionOrderByWithAggregationInput = {
+    id?: SortOrder
+    user_uuid?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    user_agent?: SortOrderInput | SortOrder
+    area_lat?: SortOrderInput | SortOrder
+    area_lng?: SortOrderInput | SortOrder
+    area_updated_at?: SortOrderInput | SortOrder
+    last_rain_alert_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: PushSubscriptionCountOrderByAggregateInput
+    _avg?: PushSubscriptionAvgOrderByAggregateInput
+    _max?: PushSubscriptionMaxOrderByAggregateInput
+    _min?: PushSubscriptionMinOrderByAggregateInput
+    _sum?: PushSubscriptionSumOrderByAggregateInput
+  }
+
+  export type PushSubscriptionScalarWhereWithAggregatesInput = {
+    AND?: PushSubscriptionScalarWhereWithAggregatesInput | PushSubscriptionScalarWhereWithAggregatesInput[]
+    OR?: PushSubscriptionScalarWhereWithAggregatesInput[]
+    NOT?: PushSubscriptionScalarWhereWithAggregatesInput | PushSubscriptionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PushSubscription"> | string
+    user_uuid?: StringWithAggregatesFilter<"PushSubscription"> | string
+    endpoint?: StringWithAggregatesFilter<"PushSubscription"> | string
+    p256dh?: StringWithAggregatesFilter<"PushSubscription"> | string
+    auth?: StringWithAggregatesFilter<"PushSubscription"> | string
+    user_agent?: StringNullableWithAggregatesFilter<"PushSubscription"> | string | null
+    area_lat?: FloatNullableWithAggregatesFilter<"PushSubscription"> | number | null
+    area_lng?: FloatNullableWithAggregatesFilter<"PushSubscription"> | number | null
+    area_updated_at?: DateTimeNullableWithAggregatesFilter<"PushSubscription"> | Date | string | null
+    last_rain_alert_at?: DateTimeNullableWithAggregatesFilter<"PushSubscription"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
   }
 
   export type DocumentWhereInput = {
@@ -29007,6 +30466,7 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -29027,6 +30487,7 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -29047,6 +30508,7 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -29067,6 +30529,7 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -29249,6 +30712,7 @@ export namespace Prisma {
     theme?: $Enums.Theme
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -29265,6 +30729,7 @@ export namespace Prisma {
     theme?: $Enums.Theme
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -29279,6 +30744,7 @@ export namespace Prisma {
     theme?: EnumThemeFieldUpdateOperationsInput | $Enums.Theme
     proximity_alerts?: BoolFieldUpdateOperationsInput | boolean
     visit_suggestions?: BoolFieldUpdateOperationsInput | boolean
+    rain_alerts?: BoolFieldUpdateOperationsInput | boolean
     intro_completed?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29295,6 +30761,7 @@ export namespace Prisma {
     theme?: EnumThemeFieldUpdateOperationsInput | $Enums.Theme
     proximity_alerts?: BoolFieldUpdateOperationsInput | boolean
     visit_suggestions?: BoolFieldUpdateOperationsInput | boolean
+    rain_alerts?: BoolFieldUpdateOperationsInput | boolean
     intro_completed?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29310,6 +30777,7 @@ export namespace Prisma {
     theme?: $Enums.Theme
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -29324,6 +30792,7 @@ export namespace Prisma {
     theme?: EnumThemeFieldUpdateOperationsInput | $Enums.Theme
     proximity_alerts?: BoolFieldUpdateOperationsInput | boolean
     visit_suggestions?: BoolFieldUpdateOperationsInput | boolean
+    rain_alerts?: BoolFieldUpdateOperationsInput | boolean
     intro_completed?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29339,7 +30808,112 @@ export namespace Prisma {
     theme?: EnumThemeFieldUpdateOperationsInput | $Enums.Theme
     proximity_alerts?: BoolFieldUpdateOperationsInput | boolean
     visit_suggestions?: BoolFieldUpdateOperationsInput | boolean
+    rain_alerts?: BoolFieldUpdateOperationsInput | boolean
     intro_completed?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PushSubscriptionCreateInput = {
+    id?: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    user_agent?: string | null
+    area_lat?: number | null
+    area_lng?: number | null
+    area_updated_at?: Date | string | null
+    last_rain_alert_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    user: UserCreateNestedOneWithoutPush_subscriptionsInput
+  }
+
+  export type PushSubscriptionUncheckedCreateInput = {
+    id?: string
+    user_uuid: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    user_agent?: string | null
+    area_lat?: number | null
+    area_lng?: number | null
+    area_updated_at?: Date | string | null
+    last_rain_alert_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type PushSubscriptionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    user_agent?: NullableStringFieldUpdateOperationsInput | string | null
+    area_lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutPush_subscriptionsNestedInput
+  }
+
+  export type PushSubscriptionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    user_agent?: NullableStringFieldUpdateOperationsInput | string | null
+    area_lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PushSubscriptionCreateManyInput = {
+    id?: string
+    user_uuid: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    user_agent?: string | null
+    area_lat?: number | null
+    area_lng?: number | null
+    area_updated_at?: Date | string | null
+    last_rain_alert_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type PushSubscriptionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    user_agent?: NullableStringFieldUpdateOperationsInput | string | null
+    area_lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PushSubscriptionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    user_agent?: NullableStringFieldUpdateOperationsInput | string | null
+    area_lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -31090,6 +32664,12 @@ export namespace Prisma {
     none?: OfflinePackWhereInput
   }
 
+  export type PushSubscriptionListRelationFilter = {
+    every?: PushSubscriptionWhereInput
+    some?: PushSubscriptionWhereInput
+    none?: PushSubscriptionWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -31124,6 +32704,10 @@ export namespace Prisma {
   }
 
   export type OfflinePackOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PushSubscriptionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -31365,6 +32949,7 @@ export namespace Prisma {
     theme?: SortOrder
     proximity_alerts?: SortOrder
     visit_suggestions?: SortOrder
+    rain_alerts?: SortOrder
     intro_completed?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -31383,6 +32968,7 @@ export namespace Prisma {
     theme?: SortOrder
     proximity_alerts?: SortOrder
     visit_suggestions?: SortOrder
+    rain_alerts?: SortOrder
     intro_completed?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -31397,6 +32983,7 @@ export namespace Prisma {
     theme?: SortOrder
     proximity_alerts?: SortOrder
     visit_suggestions?: SortOrder
+    rain_alerts?: SortOrder
     intro_completed?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -31458,6 +33045,88 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type FloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type PushSubscriptionCountOrderByAggregateInput = {
+    id?: SortOrder
+    user_uuid?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    user_agent?: SortOrder
+    area_lat?: SortOrder
+    area_lng?: SortOrder
+    area_updated_at?: SortOrder
+    last_rain_alert_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type PushSubscriptionAvgOrderByAggregateInput = {
+    area_lat?: SortOrder
+    area_lng?: SortOrder
+  }
+
+  export type PushSubscriptionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    user_uuid?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    user_agent?: SortOrder
+    area_lat?: SortOrder
+    area_lng?: SortOrder
+    area_updated_at?: SortOrder
+    last_rain_alert_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type PushSubscriptionMinOrderByAggregateInput = {
+    id?: SortOrder
+    user_uuid?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    user_agent?: SortOrder
+    area_lat?: SortOrder
+    area_lng?: SortOrder
+    area_updated_at?: SortOrder
+    last_rain_alert_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type PushSubscriptionSumOrderByAggregateInput = {
+    area_lat?: SortOrder
+    area_lng?: SortOrder
+  }
+
+  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
   export type EnumDocumentTypeFilter<$PrismaModel = never> = {
@@ -31550,17 +33219,6 @@ export namespace Prisma {
     hasEvery?: $Enums.PlaceSource[] | ListEnumPlaceSourceFieldRefInput<$PrismaModel>
     hasSome?: $Enums.PlaceSource[] | ListEnumPlaceSourceFieldRefInput<$PrismaModel>
     isEmpty?: boolean
-  }
-
-  export type FloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
   export type IntNullableFilter<$PrismaModel = never> = {
@@ -31718,22 +33376,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-
-  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedFloatNullableFilter<$PrismaModel>
-    _min?: NestedFloatNullableFilter<$PrismaModel>
-    _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
   export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -32795,6 +34437,13 @@ export namespace Prisma {
     connect?: OfflinePackWhereUniqueInput | OfflinePackWhereUniqueInput[]
   }
 
+  export type PushSubscriptionCreateNestedManyWithoutUserInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+  }
+
   export type PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<PasswordResetTokenCreateWithoutUserInput, PasswordResetTokenUncheckedCreateWithoutUserInput> | PasswordResetTokenCreateWithoutUserInput[] | PasswordResetTokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: PasswordResetTokenCreateOrConnectWithoutUserInput | PasswordResetTokenCreateOrConnectWithoutUserInput[]
@@ -32855,6 +34504,13 @@ export namespace Prisma {
     connectOrCreate?: OfflinePackCreateOrConnectWithoutUserInput | OfflinePackCreateOrConnectWithoutUserInput[]
     createMany?: OfflinePackCreateManyUserInputEnvelope
     connect?: OfflinePackWhereUniqueInput | OfflinePackWhereUniqueInput[]
+  }
+
+  export type PushSubscriptionUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -32995,6 +34651,20 @@ export namespace Prisma {
     deleteMany?: OfflinePackScalarWhereInput | OfflinePackScalarWhereInput[]
   }
 
+  export type PushSubscriptionUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    upsert?: PushSubscriptionUpsertWithWhereUniqueWithoutUserInput | PushSubscriptionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    set?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    disconnect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    delete?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    update?: PushSubscriptionUpdateWithWhereUniqueWithoutUserInput | PushSubscriptionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PushSubscriptionUpdateManyWithWhereWithoutUserInput | PushSubscriptionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+  }
+
   export type PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<PasswordResetTokenCreateWithoutUserInput, PasswordResetTokenUncheckedCreateWithoutUserInput> | PasswordResetTokenCreateWithoutUserInput[] | PasswordResetTokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: PasswordResetTokenCreateOrConnectWithoutUserInput | PasswordResetTokenCreateOrConnectWithoutUserInput[]
@@ -33117,6 +34787,20 @@ export namespace Prisma {
     deleteMany?: OfflinePackScalarWhereInput | OfflinePackScalarWhereInput[]
   }
 
+  export type PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    upsert?: PushSubscriptionUpsertWithWhereUniqueWithoutUserInput | PushSubscriptionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    set?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    disconnect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    delete?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    update?: PushSubscriptionUpdateWithWhereUniqueWithoutUserInput | PushSubscriptionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PushSubscriptionUpdateManyWithWhereWithoutUserInput | PushSubscriptionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+  }
+
   export type UserCreateNestedOneWithoutPassword_reset_tokensInput = {
     create?: XOR<UserCreateWithoutPassword_reset_tokensInput, UserUncheckedCreateWithoutPassword_reset_tokensInput>
     connectOrCreate?: UserCreateOrConnectWithoutPassword_reset_tokensInput
@@ -33194,6 +34878,28 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutPreferenceInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPreferenceInput, UserUpdateWithoutPreferenceInput>, UserUncheckedUpdateWithoutPreferenceInput>
+  }
+
+  export type UserCreateNestedOneWithoutPush_subscriptionsInput = {
+    create?: XOR<UserCreateWithoutPush_subscriptionsInput, UserUncheckedCreateWithoutPush_subscriptionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPush_subscriptionsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type NullableFloatFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type UserUpdateOneRequiredWithoutPush_subscriptionsNestedInput = {
+    create?: XOR<UserCreateWithoutPush_subscriptionsInput, UserUncheckedCreateWithoutPush_subscriptionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPush_subscriptionsInput
+    upsert?: UserUpsertWithoutPush_subscriptionsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPush_subscriptionsInput, UserUpdateWithoutPush_subscriptionsInput>, UserUncheckedUpdateWithoutPush_subscriptionsInput>
   }
 
   export type JournalPhotoCreateNestedOneWithoutDocumentInput = {
@@ -33344,14 +35050,6 @@ export namespace Prisma {
   export type PlaceUpdatesource_flagsInput = {
     set?: $Enums.PlaceSource[]
     push?: $Enums.PlaceSource | $Enums.PlaceSource[]
-  }
-
-  export type NullableFloatFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type NullableIntFieldUpdateOperationsInput = {
@@ -34120,6 +35818,33 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
   export type NestedEnumDocumentTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.DocumentType | EnumDocumentTypeFieldRefInput<$PrismaModel>
     in?: $Enums.DocumentType[] | ListEnumDocumentTypeFieldRefInput<$PrismaModel>
@@ -34142,17 +35867,6 @@ export namespace Prisma {
     in?: $Enums.PlaceCategory[] | ListEnumPlaceCategoryFieldRefInput<$PrismaModel>
     notIn?: $Enums.PlaceCategory[] | ListEnumPlaceCategoryFieldRefInput<$PrismaModel>
     not?: NestedEnumPlaceCategoryFilter<$PrismaModel> | $Enums.PlaceCategory
-  }
-
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedEnumPlaceCategoryWithAggregatesFilter<$PrismaModel = never> = {
@@ -34179,22 +35893,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-
-  export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedFloatNullableFilter<$PrismaModel>
-    _min?: NestedFloatNullableFilter<$PrismaModel>
-    _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -34477,6 +36175,7 @@ export namespace Prisma {
     theme?: $Enums.Theme
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -34491,6 +36190,7 @@ export namespace Prisma {
     theme?: $Enums.Theme
     proximity_alerts?: boolean
     visit_suggestions?: boolean
+    rain_alerts?: boolean
     intro_completed?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -34721,6 +36421,44 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PushSubscriptionCreateWithoutUserInput = {
+    id?: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    user_agent?: string | null
+    area_lat?: number | null
+    area_lng?: number | null
+    area_updated_at?: Date | string | null
+    last_rain_alert_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type PushSubscriptionUncheckedCreateWithoutUserInput = {
+    id?: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    user_agent?: string | null
+    area_lat?: number | null
+    area_lng?: number | null
+    area_updated_at?: Date | string | null
+    last_rain_alert_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type PushSubscriptionCreateOrConnectWithoutUserInput = {
+    where: PushSubscriptionWhereUniqueInput
+    create: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput>
+  }
+
+  export type PushSubscriptionCreateManyUserInputEnvelope = {
+    data: PushSubscriptionCreateManyUserInput | PushSubscriptionCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type PasswordResetTokenUpsertWithWhereUniqueWithoutUserInput = {
     where: PasswordResetTokenWhereUniqueInput
     update: XOR<PasswordResetTokenUpdateWithoutUserInput, PasswordResetTokenUncheckedUpdateWithoutUserInput>
@@ -34799,6 +36537,7 @@ export namespace Prisma {
     theme?: EnumThemeFieldUpdateOperationsInput | $Enums.Theme
     proximity_alerts?: BoolFieldUpdateOperationsInput | boolean
     visit_suggestions?: BoolFieldUpdateOperationsInput | boolean
+    rain_alerts?: BoolFieldUpdateOperationsInput | boolean
     intro_completed?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -34813,6 +36552,7 @@ export namespace Prisma {
     theme?: EnumThemeFieldUpdateOperationsInput | $Enums.Theme
     proximity_alerts?: BoolFieldUpdateOperationsInput | boolean
     visit_suggestions?: BoolFieldUpdateOperationsInput | boolean
+    rain_alerts?: BoolFieldUpdateOperationsInput | boolean
     intro_completed?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35016,6 +36756,40 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"OfflinePack"> | Date | string
   }
 
+  export type PushSubscriptionUpsertWithWhereUniqueWithoutUserInput = {
+    where: PushSubscriptionWhereUniqueInput
+    update: XOR<PushSubscriptionUpdateWithoutUserInput, PushSubscriptionUncheckedUpdateWithoutUserInput>
+    create: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput>
+  }
+
+  export type PushSubscriptionUpdateWithWhereUniqueWithoutUserInput = {
+    where: PushSubscriptionWhereUniqueInput
+    data: XOR<PushSubscriptionUpdateWithoutUserInput, PushSubscriptionUncheckedUpdateWithoutUserInput>
+  }
+
+  export type PushSubscriptionUpdateManyWithWhereWithoutUserInput = {
+    where: PushSubscriptionScalarWhereInput
+    data: XOR<PushSubscriptionUpdateManyMutationInput, PushSubscriptionUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type PushSubscriptionScalarWhereInput = {
+    AND?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+    OR?: PushSubscriptionScalarWhereInput[]
+    NOT?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+    id?: StringFilter<"PushSubscription"> | string
+    user_uuid?: StringFilter<"PushSubscription"> | string
+    endpoint?: StringFilter<"PushSubscription"> | string
+    p256dh?: StringFilter<"PushSubscription"> | string
+    auth?: StringFilter<"PushSubscription"> | string
+    user_agent?: StringNullableFilter<"PushSubscription"> | string | null
+    area_lat?: FloatNullableFilter<"PushSubscription"> | number | null
+    area_lng?: FloatNullableFilter<"PushSubscription"> | number | null
+    area_updated_at?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
+    last_rain_alert_at?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
+    created_at?: DateTimeFilter<"PushSubscription"> | Date | string
+    updated_at?: DateTimeFilter<"PushSubscription"> | Date | string
+  }
+
   export type UserCreateWithoutPassword_reset_tokensInput = {
     id?: string
     email: string
@@ -35033,6 +36807,7 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPassword_reset_tokensInput = {
@@ -35052,6 +36827,7 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPassword_reset_tokensInput = {
@@ -35087,6 +36863,7 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPassword_reset_tokensInput = {
@@ -35106,6 +36883,7 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRefresh_tokensInput = {
@@ -35125,6 +36903,7 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRefresh_tokensInput = {
@@ -35144,6 +36923,7 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRefresh_tokensInput = {
@@ -35179,6 +36959,7 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefresh_tokensInput = {
@@ -35198,6 +36979,7 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutPreferenceInput = {
@@ -35217,6 +36999,7 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferenceInput = {
@@ -35236,6 +37019,7 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferenceInput = {
@@ -35271,6 +37055,7 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferenceInput = {
@@ -35284,6 +37069,103 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
     refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
+    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutPush_subscriptionsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    lists?: PlaceListCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
+    routes?: RouteCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutPush_subscriptionsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    lists?: PlaceListUncheckedCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceUncheckedCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
+    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutPush_subscriptionsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPush_subscriptionsInput, UserUncheckedCreateWithoutPush_subscriptionsInput>
+  }
+
+  export type UserUpsertWithoutPush_subscriptionsInput = {
+    update: XOR<UserUpdateWithoutPush_subscriptionsInput, UserUncheckedUpdateWithoutPush_subscriptionsInput>
+    create: XOR<UserCreateWithoutPush_subscriptionsInput, UserUncheckedCreateWithoutPush_subscriptionsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutPush_subscriptionsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutPush_subscriptionsInput, UserUncheckedUpdateWithoutPush_subscriptionsInput>
+  }
+
+  export type UserUpdateWithoutPush_subscriptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
+    routes?: RouteUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPush_subscriptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
     lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
     user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
     journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
@@ -35977,6 +37859,7 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutListsInput = {
@@ -35996,6 +37879,7 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutListsInput = {
@@ -36065,6 +37949,7 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutListsInput = {
@@ -36084,6 +37969,7 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PlaceListItemUpsertWithWhereUniqueWithoutListInput = {
@@ -36323,6 +38209,7 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutUser_placesInput = {
@@ -36342,6 +38229,7 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutUser_placesInput = {
@@ -36444,6 +38332,7 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutUser_placesInput = {
@@ -36463,6 +38352,7 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PlaceUpsertWithoutUser_placesInput = {
@@ -36555,6 +38445,7 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJournal_photosInput = {
@@ -36574,6 +38465,7 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJournal_photosInput = {
@@ -36705,6 +38597,7 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJournal_photosInput = {
@@ -36724,6 +38617,7 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PlaceUpsertWithoutPhotosInput = {
@@ -36851,6 +38745,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRoutesInput = {
@@ -36870,6 +38765,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRoutesInput = {
@@ -36905,6 +38801,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRoutesInput = {
@@ -36924,6 +38821,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutConversationsInput = {
@@ -36943,6 +38841,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutConversationsInput = {
@@ -36962,6 +38861,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutConversationsInput = {
@@ -37106,6 +39006,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -37125,6 +39026,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PlaceUpsertWithoutConversationsInput = {
@@ -37313,6 +39215,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOffline_packsInput = {
@@ -37332,6 +39235,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOffline_packsInput = {
@@ -37367,6 +39271,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOffline_packsInput = {
@@ -37386,6 +39291,7 @@ export namespace Prisma {
     journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PasswordResetTokenCreateManyUserInput = {
@@ -37480,6 +39386,20 @@ export namespace Prisma {
     error?: string | null
     built_at?: Date | string | null
     expires_at: Date | string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type PushSubscriptionCreateManyUserInput = {
+    id?: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    user_agent?: string | null
+    area_lat?: number | null
+    area_lng?: number | null
+    area_updated_at?: Date | string | null
+    last_rain_alert_at?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -37772,6 +39692,48 @@ export namespace Prisma {
     error?: NullableStringFieldUpdateOperationsInput | string | null
     built_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PushSubscriptionUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    user_agent?: NullableStringFieldUpdateOperationsInput | string | null
+    area_lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PushSubscriptionUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    user_agent?: NullableStringFieldUpdateOperationsInput | string | null
+    area_lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PushSubscriptionUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    user_agent?: NullableStringFieldUpdateOperationsInput | string | null
+    area_lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    area_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }

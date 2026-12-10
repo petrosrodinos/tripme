@@ -43,6 +43,9 @@ export const isStandalone = () =>
 /** iPhone / iPad Safari: no install prompt, only Share → Add to Home Screen. */
 export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+/** Android phones / tablets (Chrome, Samsung Internet…), which can install from the browser menu. */
+export const isAndroid = () => /android/i.test(navigator.userAgent);
+
 /** Called once before React renders, so an early `beforeinstallprompt` is not missed. */
 export const initInstallListeners = () => {
     const { setPromptEvent, setInstalled } = useInstallStore.getState();

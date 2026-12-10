@@ -39,6 +39,11 @@ const EnvSchema = z.object({
 
     WEATHER_API_URL: z.string().url().default('https://api.open-meteo.com/v1/forecast'),
 
+    // Web Push (rain alerts). Generate with `npx web-push generate-vapid-keys`; push is off when unset.
+    VAPID_PUBLIC_KEY: z.string().optional(),
+    VAPID_PRIVATE_KEY: z.string().optional(),
+    VAPID_SUBJECT: z.string().default('https://tripme.logiqdev.com'),
+
     // Daily budgets per external API (calls/day). 0 = unlimited.
     BUDGET_GOOGLE_PLACES_DAILY: z.coerce.number().default(20000),
     BUDGET_GOOGLE_ROUTES_DAILY: z.coerce.number().default(10000),

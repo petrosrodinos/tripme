@@ -22,6 +22,11 @@ export const ApiRoutes = {
         journal_csv: "/me/journal/export.csv",
         journal_gpx: "/me/journal/export.gpx",
     },
+    notifications: {
+        config: "/notifications/config",
+        subscriptions: "/notifications/subscriptions",
+        test: "/notifications/test",
+    },
     places: {
         nearby: "/places/nearby",
         search: "/places/search",

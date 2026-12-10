@@ -124,9 +124,6 @@ export const WeatherChip: FC<WeatherChipProps> = ({ forecast, loading, point, un
                     <div className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-[#e8a33d]" /> Golden hour <b className="ml-auto font-medium tabular-nums">{localTime(sun.goldenHourStart, offset)}</b></div>
                     <div className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-[#4a6fa5]" /> Blue hour <b className="ml-auto font-medium tabular-nums">{localTime(sun.blueHourStart, offset)}–{localTime(sun.blueHourEnd, offset)}</b></div>
                 </div>
-                <a href={forecast.attribution.url} target="_blank" rel="noreferrer" className="mt-4 block caption text-muted-text hover:underline">
-                    {forecast.attribution.text} · {forecast.attribution.license}
-                </a>
             </PopoverContent>
         </Popover>
     );

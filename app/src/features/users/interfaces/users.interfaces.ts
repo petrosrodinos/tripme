@@ -18,6 +18,7 @@ export interface Preferences {
     default_categories: PlaceCategory[];
     theme: Theme;
     proximity_alerts: boolean;
+    rain_alerts: boolean;
     visit_suggestions: boolean;
     intro_completed: boolean;
     supported_languages: string[];

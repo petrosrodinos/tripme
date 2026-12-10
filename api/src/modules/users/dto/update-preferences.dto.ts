@@ -47,6 +47,11 @@ export class UpdatePreferencesDto {
     @IsBoolean()
     visit_suggestions?: boolean;
 
+    @ApiProperty({ required: false, description: 'Push a notification when rain is about to start nearby' })
+    @IsOptional()
+    @IsBoolean()
+    rain_alerts?: boolean;
+
     @ApiProperty({ required: false })
     @IsOptional()
     @IsBoolean()

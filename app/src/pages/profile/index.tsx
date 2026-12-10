@@ -8,6 +8,7 @@ const ConversationsPage = lazy(() => import("./pages/conversations"));
 const OfflinePage = lazy(() => import("./pages/offline"));
 const ProfilePrivacyPage = lazy(() => import("./pages/privacy"));
 const ChangePasswordPage = lazy(() => import("./pages/change-password"));
+const InstallPage = lazy(() => import("./pages/install"));
 
 const relative = (path: string) => path.slice(Routes.profile.root.length + 1);
 
@@ -21,7 +22,7 @@ const PanelFallback = () => (
     </div>
 );
 
-/** Profile tab: settings, conversations, offline areas, privacy and password (mounted at /profile/*). */
+/** Profile tab: settings, conversations, offline areas, privacy, password and install (mounted at /profile/*). */
 export default function ProfileSection() {
     return (
         <Suspense fallback={<PanelFallback />}>
@@ -31,6 +32,7 @@ export default function ProfileSection() {
                 <Route path={relative(Routes.profile.offline)} element={<OfflinePage />} />
                 <Route path={relative(Routes.profile.privacy)} element={<ProfilePrivacyPage />} />
                 <Route path={relative(Routes.profile.password)} element={<ChangePasswordPage />} />
+                <Route path={relative(Routes.profile.install)} element={<InstallPage />} />
                 <Route path="*" element={<Navigate to={Routes.profile.root} replace />} />
             </RouterRoutes>
         </Suspense>

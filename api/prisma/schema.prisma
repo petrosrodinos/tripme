@@ -112,9 +112,9 @@ enum OfflinePackStatus {
 // ───────────────────────── Accounts ─────────────────────────
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  phone        String?  @unique
+  id           String  @id @default(uuid())
+  email        String  @unique
+  phone        String? @unique
   password     String
   display_name String?
 
@@ -131,6 +131,7 @@ model User {
   routes                Route[]
   conversations         PlaceConversation[]
   offline_packs         OfflinePack[]
+  push_subscriptions    PushSubscription[]
 
   @@index([email])
   @@index([phone])
@@ -180,6 +181,8 @@ model UserPreference {
   theme               Theme      @default(SYSTEM)
   proximity_alerts    Boolean    @default(true)
   visit_suggestions   Boolean    @default(true)
+  /// Push a notification when rain is about to start near the user (opt-in; needs a push subscription).
+  rain_alerts         Boolean    @default(false)
   intro_completed     Boolean    @default(false)
   created_at          DateTime   @default(now())
   updated_at          DateTime   @updatedAt
@@ -187,6 +190,30 @@ model UserPreference {
   user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
 
   @@map("user_preferences")
+}
+
+/// A browser / installed-app Web Push subscription (one per device). Removed when the push service
+/// reports it gone (404 / 410) or the user turns notifications off on that device.
+model PushSubscription {
+  id                 String    @id @default(uuid())
+  user_uuid          String
+  endpoint           String    @unique
+  p256dh             String
+  auth               String
+  user_agent         String?
+  /// Approximate area for rain alerts: weather grid cell centre (≈ 10 km), refreshed when the app opens.
+  area_lat           Float?
+  area_lng           Float?
+  area_updated_at    DateTime?
+  last_rain_alert_at DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@index([user_uuid])
+  @@index([area_updated_at])
+  @@map("push_subscriptions")
 }
 
 model Document {
@@ -210,32 +237,32 @@ model Document {
 
 /// The internal, normalized POI: one row per real-world place, deduplicated across sources.
 model Place {
-  id               String        @id @default(uuid())
-  google_place_id  String?       @unique
-  wikidata_id      String?       @unique
-  wikipedia_title  String?
-  wikipedia_lang   String?
-  name             String
-  primary_category PlaceCategory @default(OTHER)
-  google_types     String[]      @default([])
-  lat              Float
-  lng              Float
-  notability_score Float         @default(0)
-  source_flags     PlaceSource[] @default([])
+  id                  String        @id @default(uuid())
+  google_place_id     String?       @unique
+  wikidata_id         String?       @unique
+  wikipedia_title     String?
+  wikipedia_lang      String?
+  name                String
+  primary_category    PlaceCategory @default(OTHER)
+  google_types        String[]      @default([])
+  lat                 Float
+  lng                 Float
+  notability_score    Float         @default(0)
+  source_flags        PlaceSource[] @default([])
   /// Google content (rating, review count, thumbnail ref) is cached here for the nearby list only, inside the
   /// Google caching window (google_cached_until). Coordinates may be kept up to 30 days (§4.2).
-  rating           Float?
-  rating_count     Int?
-  thumbnail_ref    String?
-  thumbnail_url    String?
+  rating              Float?
+  rating_count        Int?
+  thumbnail_ref       String?
+  thumbnail_url       String?
   google_cached_until DateTime?
   /// Locality from OpenStreetMap (ODbL), filled lazily for the journal (city / country grouping)
   city                String?
   country             String?
-  country_code        String?   @db.VarChar(2)
+  country_code        String?       @db.VarChar(2)
   locality_checked_at DateTime?
-  created_at       DateTime      @default(now())
-  updated_at       DateTime      @updatedAt
+  created_at          DateTime      @default(now())
+  updated_at          DateTime      @updatedAt
 
   snapshots     PlaceSourceSnapshot[]
   summaries     PlaceSummary[]
@@ -416,20 +443,20 @@ model PlaceConversation {
 }
 
 model PlaceConversationMessage {
-  id                String        @id @default(uuid())
-  conversation_uuid String
-  role              MessageRole
-  content           String        @default("")
-  citations         Json          @default("[]")
-  status            MessageStatus @default(COMPLETE)
-  used_web_search   Boolean       @default(false)
-  web_search_unavailable Boolean  @default(false)
-  model             String?
-  prompt_version    String?
-  tokens_in         Int?
-  tokens_out        Int?
-  latency_ms        Int?
-  created_at        DateTime      @default(now())
+  id                     String        @id @default(uuid())
+  conversation_uuid      String
+  role                   MessageRole
+  content                String        @default("")
+  citations              Json          @default("[]")
+  status                 MessageStatus @default(COMPLETE)
+  used_web_search        Boolean       @default(false)
+  web_search_unavailable Boolean       @default(false)
+  model                  String?
+  prompt_version         String?
+  tokens_in              Int?
+  tokens_out             Int?
+  latency_ms             Int?
+  created_at             DateTime      @default(now())
 
   conversation PlaceConversation @relation(fields: [conversation_uuid], references: [id], onDelete: Cascade)
 
@@ -440,23 +467,23 @@ model PlaceConversationMessage {
 // ───────────────────────── Offline ─────────────────────────
 
 model OfflinePack {
-  id          String            @id @default(uuid())
-  user_uuid   String
-  name        String
-  source      OfflinePackSource
-  source_id   String?
-  bbox        Json
-  language    String
-  include_food Boolean          @default(false)
-  status      OfflinePackStatus @default(BUILDING)
-  place_ids   String[]          @default([])
-  place_count Int               @default(0)
-  size_bytes  Int               @default(0)
-  error       String?
-  built_at    DateTime?
-  expires_at  DateTime
-  created_at  DateTime          @default(now())
-  updated_at  DateTime          @updatedAt
+  id           String            @id @default(uuid())
+  user_uuid    String
+  name         String
+  source       OfflinePackSource
+  source_id    String?
+  bbox         Json
+  language     String
+  include_food Boolean           @default(false)
+  status       OfflinePackStatus @default(BUILDING)
+  place_ids    String[]          @default([])
+  place_count  Int               @default(0)
+  size_bytes   Int               @default(0)
+  error        String?
+  built_at     DateTime?
+  expires_at   DateTime
+  created_at   DateTime          @default(now())
+  updated_at   DateTime          @updatedAt
 
   user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
 
@@ -489,20 +516,20 @@ model BackgroundJob {
 
 /// Aggregated per integration + SKU + day (not per request).
 model IntegrationCallLog {
-  id            String   @id @default(uuid())
-  integration   String
-  sku           String   @default("")
-  date          DateTime @db.Date
-  call_count    Int      @default(0)
-  error_count   Int      @default(0)
-  cache_hits    Int      @default(0)
-  p95_ms        Int      @default(0)
-  avg_ms        Int      @default(0)
-  tokens        Int      @default(0)
+  id              String    @id @default(uuid())
+  integration     String
+  sku             String    @default("")
+  date            DateTime  @db.Date
+  call_count      Int       @default(0)
+  error_count     Int       @default(0)
+  cache_hits      Int       @default(0)
+  p95_ms          Int       @default(0)
+  avg_ms          Int       @default(0)
+  tokens          Int       @default(0)
   last_success_at DateTime?
-  last_error_at DateTime?
-  last_error    String?
-  updated_at    DateTime @updatedAt
+  last_error_at   DateTime?
+  last_error      String?
+  updated_at      DateTime  @updatedAt
 
   @@unique([integration, sku, date])
   @@index([date])

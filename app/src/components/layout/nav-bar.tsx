@@ -1,8 +1,7 @@
-import { useState, type FC } from "react";
+import type { FC } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { CloudDownload, Compass, Download, Heart, Route, Settings, User } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { InstallAppDialog } from "@/components/pwa/install-app-dialog";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { Routes } from "@/routes/routes";
 import { useAuthStore } from "@/stores/auth";
@@ -69,10 +68,6 @@ export const NavBar: FC = () => {
 const AccountMenu: FC<{ initial: string; name: string | null; email: string | null }> = ({ initial, name, email }) => {
     const navigate = useNavigate();
     const install = useInstallPrompt();
-    const [stepsOpen, setStepsOpen] = useState(false);
-    const onInstall = async () => {
-        if ((await install.install()) === "manual") setStepsOpen(true);
-    };
     return (
         <>
             <DropdownMenu>
@@ -97,14 +92,13 @@ const AccountMenu: FC<{ initial: string; name: string | null; email: string | nu
                     {!install.installed && (
                         <>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem onSelect={() => void onInstall()}>
+                            <DropdownMenuItem onSelect={() => navigate(Routes.profile.install)}>
                                 <Download /> Install TripMe
                             </DropdownMenuItem>
                         </>
                     )}
                 </DropdownMenuContent>
             </DropdownMenu>
-            <InstallAppDialog open={stepsOpen} ios={install.ios} onClose={() => setStepsOpen(false)} />
         </>
     );
 };

@@ -26,6 +26,7 @@ export const Routes = {
         offline: "/profile/offline",
         privacy: "/profile/privacy",
         password: "/profile/password",
+        install: "/profile/install",
     },
     admin: {
         root: "/admin",

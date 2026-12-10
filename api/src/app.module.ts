@@ -15,6 +15,7 @@ import { AuditModule } from './core/audit/audit.module';
 import { GoogleIntegrationModule } from './integrations/google/google.module';
 import { WikimediaIntegrationModule } from './integrations/wikimedia/wikimedia.module';
 import { WeatherIntegrationModule } from './integrations/weather/weather.module';
+import { PushIntegrationModule } from './integrations/push/push.module';
 import { AiIntegrationModule } from './integrations/ai/ai.module';
 import { GcsIntegrationModule } from './integrations/storage/gcs/gcs.module';
 import { ThrottlerDefaults } from './shared/decorators/rate-limit.decorator';
@@ -28,6 +29,7 @@ import { JournalModule } from './modules/journal/journal.module';
 import { ConversationsModule } from './modules/conversations/conversations.module';
 import { RoutesModule } from './modules/routes/routes.module';
 import { WeatherModule } from './modules/weather/weather.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { DayPlansModule } from './modules/day-plans/day-plans.module';
 import { OfflinePacksModule } from './modules/offline-packs/offline-packs.module';
 import { AdminModule } from './modules/admin/admin.module';
@@ -50,6 +52,7 @@ import { TimezoneModule } from './integrations/timezone/timezone.service';
         GoogleIntegrationModule,
         WikimediaIntegrationModule,
         WeatherIntegrationModule,
+        PushIntegrationModule,
         AiIntegrationModule,
         GcsIntegrationModule,
         GeocodingIntegrationModule,
@@ -63,6 +66,7 @@ import { TimezoneModule } from './integrations/timezone/timezone.service';
         ConversationsModule,
         RoutesModule,
         WeatherModule,
+        NotificationsModule,
         DayPlansModule,
         OfflinePacksModule,
         AdminModule,

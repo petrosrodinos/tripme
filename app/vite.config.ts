@@ -34,6 +34,8 @@ export default defineConfig({
                 globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
                 maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
                 navigateFallback: "/index.html",
+                // Push notification handlers (rain alerts).
+                importScripts: ["push-sw.js"],
                 runtimeCaching: [
                     {
                         // Wikimedia Commons images (CC-licensed thumbnails).

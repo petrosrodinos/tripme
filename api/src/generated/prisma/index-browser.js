@@ -161,7 +161,23 @@ exports.Prisma.UserPreferenceScalarFieldEnum = {
   theme: 'theme',
   proximity_alerts: 'proximity_alerts',
   visit_suggestions: 'visit_suggestions',
+  rain_alerts: 'rain_alerts',
   intro_completed: 'intro_completed',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  user_agent: 'user_agent',
+  area_lat: 'area_lat',
+  area_lng: 'area_lng',
+  area_updated_at: 'area_updated_at',
+  last_rain_alert_at: 'last_rain_alert_at',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -532,6 +548,7 @@ exports.Prisma.ModelName = {
   PasswordResetToken: 'PasswordResetToken',
   RefreshToken: 'RefreshToken',
   UserPreference: 'UserPreference',
+  PushSubscription: 'PushSubscription',
   Document: 'Document',
   Place: 'Place',
   PlaceSourceSnapshot: 'PlaceSourceSnapshot',

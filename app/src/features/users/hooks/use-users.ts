@@ -20,6 +20,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
     default_categories: SIGHT_CATEGORIES,
     theme: "SYSTEM",
     proximity_alerts: true,
+    rain_alerts: false,
     visit_suggestions: true,
     intro_completed: false,
     supported_languages: ["en", "el", "es", "fr", "de", "it"],

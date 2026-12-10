@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownUp, Sparkles } from "lucide-react";
+import { SlidersHorizontal, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Routes } from "@/routes/routes";
 import { MapOverlay, MapTop } from "@/components/layout/map-overlay";
@@ -16,11 +16,10 @@ import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { distanceMeters } from "@/lib/geo";
 import { formatRadius } from "@/lib/format";
 import { getNearbySortLabel } from "@/config/constants/dropdowns/places/nearby-sort-form.options";
-import { SIGHT_CATEGORIES } from "@/features/places/interfaces/places.interfaces";
 import { SearchBox } from "./components/search-box";
 import { NearbyList } from "./components/nearby-list";
 import { SearchResults } from "./components/search-results";
-import { CategoryChips, FiltersSheet, FiltersToggle, InlineFilters, SortMenu } from "./components/explore-filters";
+import { FiltersSheet, FiltersToggle, InlineFilters, SortMenu } from "./components/explore-filters";
 import { ExploreFabs, SearchAreaPill, ZoomControls } from "./components/map-controls";
 import { WeatherBanner, WeatherChip } from "./components/weather-chip";
 import { LocationBanner } from "./components/location-banner";
@@ -163,7 +162,6 @@ export default function ExplorePage() {
 
     const count = items.length;
     const countLabel = searching ? `Results for “${q.trim()}”` : nearby.isLoading && !count ? "Finding places…" : `${count} place${count === 1 ? "" : "s"} nearby`;
-    const chipCategories = [...SIGHT_CATEGORIES, "FOOD" as const];
 
     const list = searching ? (
         <SearchResults q={q} lang={prefs.language} units={units} />
@@ -220,13 +218,13 @@ export default function ExplorePage() {
                     {!searching && (
                         <div className="flex flex-none items-center gap-2">
                             <PlanMyDayButton />
-                            <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(true)} className="gap-1.5">
-                                <ArrowDownUp className="size-3.5" /> Sort
+                            <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(true)} className="relative gap-1.5">
+                                <SlidersHorizontal className="size-3.5" /> Filters
+                                {!isDefault && <span className="absolute right-1 top-1 size-2 rounded-full bg-primary" aria-label="Filters active" />}
                             </Button>
                         </div>
                     )}
                 </div>
-                {!searching && <CategoryChips selected={selectedCategories} categories={chipCategories} scroll />}
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{list}</div>

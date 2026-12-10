@@ -62,6 +62,9 @@ export const PrivacyContent: FC = () => (
                     <b>Open-Meteo</b> — coordinates rounded to about 1 km for the forecast.
                 </li>
                 <li>
+                    <b>Your browser's push service</b> (Apple, Google or Mozilla) — only if you turn on rain alerts: the alert text, sent to your device. For rain alerts we keep your approximate area (about 10 km) from the last time you opened TripMe, and delete it when you turn alerts off on that device.
+                </li>
+                <li>
                     <b>OpenStreetMap Nominatim</b> — coordinates of public places in your journal, to show their town and country. Never your own location.
                 </li>
             </ul>
