@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
   output   = "../src/generated/prisma"
@@ -13,11 +7,11 @@ datasource db {
   provider = "postgresql"
 }
 
+// ───────────────────────── Enums ─────────────────────────
+
 enum AuthRole {
   USER
   ADMIN
-  SUPER_ADMIN
-  SUPPORT
 }
 
 enum DocumentType {
@@ -31,26 +25,120 @@ enum DocumentType {
   OTHER
 }
 
-model User {
-  id                  String  @id @default(uuid())
-  email     String   @unique
-  phone     String?   @unique
-  password  String
+enum Units {
+  METRIC
+  IMPERIAL
+}
 
-  role      AuthRole
+enum TravelMode {
+  WALK
+  BICYCLE
+  DRIVE
+}
+
+enum Theme {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum PlaceCategory {
+  LANDMARK
+  MUSEUM
+  RELIGIOUS
+  NATURE
+  VIEWPOINT
+  HISTORIC
+  CULTURE
+  FOOD
+  OTHER
+}
+
+enum PlaceSource {
+  GOOGLE_PLACES
+  WIKIPEDIA
+  WIKIDATA
+}
+
+enum SummaryLength {
+  SHORT
+  LONG
+}
+
+enum SummaryStatus {
+  GENERATING
+  READY
+  FAILED
+  NO_SOURCES
+  HIDDEN
+}
+
+enum RouteKind {
+  ROUTE
+  DAY_PLAN
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum MessageStatus {
+  COMPLETE
+  STREAMING
+  STOPPED
+  FAILED
+}
+
+enum OfflinePackSource {
+  AREA
+  LIST
+  ROUTE
+}
+
+enum OfflinePackStatus {
+  BUILDING
+  READY
+  FAILED
+}
+
+// ───────────────────────── Accounts ─────────────────────────
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  phone        String?  @unique
+  password     String
+  display_name String?
+
+  role       AuthRole
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
   password_reset_tokens PasswordResetToken[]
+  refresh_tokens        RefreshToken[]
+  preference            UserPreference?
+  lists                 PlaceList[]
+  user_places           UserPlace[]
+  journal_photos        JournalPhoto[]
+  routes                Route[]
+  conversations         PlaceConversation[]
+  offline_packs         OfflinePack[]
 
   @@index([email])
   @@index([phone])
-  @@index([id])
   @@map("users")
 }
 
 model PasswordResetToken {
-  id         String  @id @default(uuid())
+  id         String    @id @default(uuid())
   token_hash String    @unique
   user_uuid  String
   expires_at DateTime
@@ -64,21 +152,388 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
-model Document {
-  id                 String  @id @default(uuid())
-  user_uuid          String
-  filename           String
-  mimetype           String
-  size               Int
-  url                String
-  path               String
-  type               DocumentType  @default(LOGO)
-  created_at         DateTime      @default(now())
+/// One row per signed-in device. Rotated on every refresh; revoked on logout.
+model RefreshToken {
+  id           String    @id @default(uuid())
+  user_uuid    String
+  token_hash   String    @unique
+  user_agent   String?
+  expires_at   DateTime
+  revoked_at   DateTime?
+  last_used_at DateTime  @default(now())
+  created_at   DateTime  @default(now())
+
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
 
   @@index([user_uuid])
-  @@index([id])
+  @@index([expires_at])
+  @@map("refresh_tokens")
+}
+
+model UserPreference {
+  user_uuid           String     @id
+  language            String     @default("en")
+  units               Units      @default(METRIC)
+  default_travel_mode TravelMode @default(WALK)
+  default_radius_m    Int        @default(1000)
+  default_categories  String[]   @default(["LANDMARK", "MUSEUM", "RELIGIOUS", "NATURE", "VIEWPOINT", "HISTORIC", "CULTURE"])
+  theme               Theme      @default(SYSTEM)
+  proximity_alerts    Boolean    @default(true)
+  visit_suggestions   Boolean    @default(true)
+  intro_completed     Boolean    @default(false)
+  created_at          DateTime   @default(now())
+  updated_at          DateTime   @updatedAt
+
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Document {
+  id         String       @id @default(uuid())
+  user_uuid  String
+  filename   String
+  mimetype   String
+  size       Int
+  url        String
+  path       String
+  type       DocumentType @default(LOGO)
+  created_at DateTime     @default(now())
+
+  journal_photo JournalPhoto?
+
+  @@index([user_uuid])
   @@map("documents")
 }
 
+// ───────────────────────── Places ─────────────────────────
 
+/// The internal, normalized POI: one row per real-world place, deduplicated across sources.
+model Place {
+  id               String        @id @default(uuid())
+  google_place_id  String?       @unique
+  wikidata_id      String?       @unique
+  wikipedia_title  String?
+  wikipedia_lang   String?
+  name             String
+  primary_category PlaceCategory @default(OTHER)
+  google_types     String[]      @default([])
+  lat              Float
+  lng              Float
+  notability_score Float         @default(0)
+  source_flags     PlaceSource[] @default([])
+  /// Google content (rating, review count, thumbnail ref) is cached here for the nearby list only, inside the
+  /// Google caching window (google_cached_until). Coordinates may be kept up to 30 days (§4.2).
+  rating           Float?
+  rating_count     Int?
+  thumbnail_ref    String?
+  thumbnail_url    String?
+  google_cached_until DateTime?
+  /// Locality from OpenStreetMap (ODbL), filled lazily for the journal (city / country grouping)
+  city                String?
+  country             String?
+  country_code        String?   @db.VarChar(2)
+  locality_checked_at DateTime?
+  created_at       DateTime      @default(now())
+  updated_at       DateTime      @updatedAt
 
+  snapshots     PlaceSourceSnapshot[]
+  summaries     PlaceSummary[]
+  list_items    PlaceListItem[]
+  user_places   UserPlace[]
+  photos        JournalPhoto[]
+  conversations PlaceConversation[]
+
+  @@index([lat, lng])
+  @@index([wikipedia_lang, wikipedia_title])
+  @@map("places")
+}
+
+/// Cached normalized content per source, with provenance.
+model PlaceSourceSnapshot {
+  id         String      @id @default(uuid())
+  place_uuid String
+  source     PlaceSource
+  source_id  String
+  source_url String?
+  language   String
+  payload    Json
+  fetched_at DateTime    @default(now())
+  expires_at DateTime
+
+  place Place @relation(fields: [place_uuid], references: [id], onDelete: Cascade)
+
+  @@unique([place_uuid, source, language])
+  @@index([expires_at])
+  @@map("place_source_snapshots")
+}
+
+model PlaceSummary {
+  id             String        @id @default(uuid())
+  place_uuid     String
+  language       String
+  length         SummaryLength
+  content        String        @default("")
+  source_refs    Json          @default("[]")
+  model          String?
+  prompt_version String
+  status         SummaryStatus @default(GENERATING)
+  error          String?
+  generated_at   DateTime      @default(now())
+
+  place Place @relation(fields: [place_uuid], references: [id], onDelete: Cascade)
+
+  @@unique([place_uuid, language, length, prompt_version])
+  @@index([status])
+  @@map("place_summaries")
+}
+
+// ───────────────────────── Lists & user data ─────────────────────────
+
+model PlaceList {
+  id         String   @id @default(uuid())
+  user_uuid  String
+  name       String   @db.VarChar(60)
+  emoji      String?
+  is_default Boolean  @default(false)
+  position   Int      @default(0)
+  item_count Int      @default(0)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user  User            @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+  items PlaceListItem[]
+
+  @@unique([user_uuid, name])
+  @@index([user_uuid, position])
+  @@map("place_lists")
+}
+
+model PlaceListItem {
+  id                     String        @id @default(uuid())
+  list_uuid              String
+  place_uuid             String
+  position               Int           @default(0)
+  snapshot_name          String
+  snapshot_category      PlaceCategory
+  snapshot_lat           Float
+  snapshot_lng           Float
+  snapshot_thumbnail_url String?
+  added_at               DateTime      @default(now())
+
+  list  PlaceList @relation(fields: [list_uuid], references: [id], onDelete: Cascade)
+  place Place     @relation(fields: [place_uuid], references: [id], onDelete: Cascade)
+
+  @@unique([list_uuid, place_uuid])
+  @@index([list_uuid, position])
+  @@index([list_uuid, added_at])
+  @@index([place_uuid])
+  @@map("place_list_items")
+}
+
+/// The user's own data about a place, independent of lists.
+model UserPlace {
+  id         String    @id @default(uuid())
+  user_uuid  String
+  place_uuid String
+  note       String?   @db.VarChar(500)
+  visited    Boolean   @default(false)
+  visited_at DateTime?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  user  User  @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+  place Place @relation(fields: [place_uuid], references: [id], onDelete: Cascade)
+
+  @@unique([user_uuid, place_uuid])
+  @@index([user_uuid, visited_at])
+  @@map("user_places")
+}
+
+model JournalPhoto {
+  id            String    @id @default(uuid())
+  user_uuid     String
+  place_uuid    String
+  document_uuid String    @unique
+  caption       String?
+  taken_at      DateTime?
+  created_at    DateTime  @default(now())
+
+  user     User     @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+  place    Place    @relation(fields: [place_uuid], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [document_uuid], references: [id], onDelete: Cascade)
+
+  @@index([user_uuid, place_uuid])
+  @@map("journal_photos")
+}
+
+// ───────────────────────── Routes ─────────────────────────
+
+model Route {
+  id               String     @id @default(uuid())
+  user_uuid        String
+  name             String
+  kind             RouteKind  @default(ROUTE)
+  travel_mode      TravelMode
+  origin           Json
+  destination      Json
+  stops            Json       @default("[]")
+  departure_at     DateTime?
+  corridor_m       Int        @default(300)
+  categories       String[]   @default([])
+  plan_input       Json?
+  encoded_polyline String
+  distance_m       Int
+  duration_s       Int
+  created_at       DateTime   @default(now())
+  updated_at       DateTime   @updatedAt
+
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@index([user_uuid, updated_at])
+  @@map("routes")
+}
+
+// ───────────────────────── Q&A ─────────────────────────
+
+model PlaceConversation {
+  id              String   @id @default(uuid())
+  user_uuid       String
+  place_uuid      String
+  title           String   @db.VarChar(80)
+  message_count   Int      @default(0)
+  last_message_at DateTime @default(now())
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  user     User                       @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+  place    Place                      @relation(fields: [place_uuid], references: [id], onDelete: Cascade)
+  messages PlaceConversationMessage[]
+
+  @@index([user_uuid, last_message_at])
+  @@index([user_uuid, place_uuid, last_message_at])
+  @@map("place_conversations")
+}
+
+model PlaceConversationMessage {
+  id                String        @id @default(uuid())
+  conversation_uuid String
+  role              MessageRole
+  content           String        @default("")
+  citations         Json          @default("[]")
+  status            MessageStatus @default(COMPLETE)
+  used_web_search   Boolean       @default(false)
+  web_search_unavailable Boolean  @default(false)
+  model             String?
+  prompt_version    String?
+  tokens_in         Int?
+  tokens_out        Int?
+  latency_ms        Int?
+  created_at        DateTime      @default(now())
+
+  conversation PlaceConversation @relation(fields: [conversation_uuid], references: [id], onDelete: Cascade)
+
+  @@index([conversation_uuid, created_at])
+  @@map("place_conversation_messages")
+}
+
+// ───────────────────────── Offline ─────────────────────────
+
+model OfflinePack {
+  id          String            @id @default(uuid())
+  user_uuid   String
+  name        String
+  source      OfflinePackSource
+  source_id   String?
+  bbox        Json
+  language    String
+  include_food Boolean          @default(false)
+  status      OfflinePackStatus @default(BUILDING)
+  place_ids   String[]          @default([])
+  place_count Int               @default(0)
+  size_bytes  Int               @default(0)
+  error       String?
+  built_at    DateTime?
+  expires_at  DateTime
+  created_at  DateTime          @default(now())
+  updated_at  DateTime          @updatedAt
+
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@index([user_uuid, created_at])
+  @@map("offline_packs")
+}
+
+// ───────────────────────── Operations ─────────────────────────
+
+model BackgroundJob {
+  id           String    @id @default(uuid())
+  type         String
+  payload      Json      @default("{}")
+  status       JobStatus @default(PENDING)
+  priority     Int       @default(0)
+  attempts     Int       @default(0)
+  max_attempts Int       @default(3)
+  run_after    DateTime  @default(now())
+  locked_at    DateTime?
+  last_error   String?
+  dedupe_key   String?   @unique
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  finished_at  DateTime?
+
+  @@index([status, run_after])
+  @@index([type, status])
+  @@map("background_jobs")
+}
+
+/// Aggregated per integration + SKU + day (not per request).
+model IntegrationCallLog {
+  id            String   @id @default(uuid())
+  integration   String
+  sku           String   @default("")
+  date          DateTime @db.Date
+  call_count    Int      @default(0)
+  error_count   Int      @default(0)
+  cache_hits    Int      @default(0)
+  p95_ms        Int      @default(0)
+  avg_ms        Int      @default(0)
+  tokens        Int      @default(0)
+  last_success_at DateTime?
+  last_error_at DateTime?
+  last_error    String?
+  updated_at    DateTime @updatedAt
+
+  @@unique([integration, sku, date])
+  @@index([date])
+  @@map("integration_call_logs")
+}
+
+/// Aggregated product usage counters (feature usage for admins; no user content).
+model UsageCounter {
+  id         String   @id @default(uuid())
+  metric     String
+  dimension  String   @default("")
+  date       DateTime @db.Date
+  value      Float    @default(0)
+  updated_at DateTime @updatedAt
+
+  @@unique([metric, dimension, date])
+  @@index([date])
+  @@map("usage_counters")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actor_uuid  String?
+  action      String
+  target_type String?
+  target_id   String?
+  metadata    Json     @default("{}")
+  ip_hash     String?
+  created_at  DateTime @default(now())
+
+  @@index([actor_uuid, created_at])
+  @@index([action, created_at])
+  @@map("audit_logs")
+}

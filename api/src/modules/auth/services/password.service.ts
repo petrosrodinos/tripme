@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
@@ -7,17 +7,28 @@ import { EmailConfig } from '@/shared/constants/email';
 import { AppUrls } from '@/shared/config/app-urls';
 import { ForgotPasswordDto } from '../dto/forgot-password.dto';
 import { ResetPasswordDto } from '../dto/reset-password.dto';
+import { AuditActions, AuditService } from '@/core/audit/audit.service';
+import { RateLimitService } from '@/shared/services/rate-limit/rate-limit.service';
+import { TokenService } from './token.service';
 
 const RESET_TOKEN_EXPIRY_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class PasswordService {
+    private readonly logger = new Logger(PasswordService.name);
     constructor(
         private readonly prisma: PrismaService,
         private readonly mailService: ResendMailService,
+        private readonly tokens: TokenService,
+        private readonly audit: AuditService,
+        private readonly rateLimit: RateLimitService,
     ) { }
 
     async forgotPassword(dto: ForgotPasswordDto) {
+        // Per-email limit (the controller also limits per IP). Silently skip to avoid account enumeration.
+        if (!this.rateLimit.tryConsume(`forgot:${dto.email}`, 3, 60 * 60 * 1000)) {
+            return { message: 'If an account with that email exists, a password reset link has been sent.' };
+        }
         const user = await this.prisma.user.findUnique({
             where: { email: dto.email },
         });
@@ -56,8 +67,12 @@ export class PasswordService {
                             resetUrl: AppUrls.resetPassword(token),
                         },
                     });
-                } catch { }
+                } catch (error) {
+                    // The response never reveals whether the email exists, so failures are only logged.
+                    this.logger.warn(`Password reset email failed: ${error instanceof Error ? error.message : String(error)}`);
+                }
             });
+            this.audit.log({ action: AuditActions.AUTH_PASSWORD_RESET_REQUESTED, actorId: user.id });
         }
 
         return {
@@ -97,7 +112,28 @@ export class PasswordService {
             }),
         ]);
 
+        // Sign out every device after a reset.
+        await this.tokens.revokeAllForUser(resetToken.user_uuid);
+        this.audit.log({ action: AuditActions.AUTH_PASSWORD_RESET, actorId: resetToken.user_uuid });
+
         return { message: 'Password has been reset successfully' };
+    }
+
+    /** Settings: change password. Other devices are signed out; this one keeps its session. */
+    async changePassword(userId: string, currentPassword: string, newPassword: string, currentRefreshToken?: string) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (!user || !(await bcrypt.compare(currentPassword, user.password))) {
+            throw new UnauthorizedException({ message: 'Current password is incorrect', code: 'invalid_credentials' });
+        }
+        await this.prisma.user.update({ where: { id: userId }, data: { password: await bcrypt.hash(newPassword, 10) } });
+        await this.tokens.revokeAllForUser(userId, currentRefreshToken ? this.tokens.hash(currentRefreshToken) : undefined);
+        this.audit.log({ action: AuditActions.AUTH_PASSWORD_CHANGED, actorId: userId });
+        return { message: 'Password changed' };
+    }
+
+    async verifyPassword(userId: string, password: string) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        return !!user && (await bcrypt.compare(password, user.password));
     }
 
     private hashToken(token: string): string {

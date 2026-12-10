@@ -22,12 +22,6 @@ export class HealthController {
         type: Boolean,
         description: 'Return Postgres health only',
     })
-    @ApiQuery({
-        name: 'redis',
-        required: false,
-        type: Boolean,
-        description: 'Return Redis health only',
-    })
     @ApiResponse({ status: 200, description: 'Health status returned' })
     @ApiResponse({ status: 503, description: 'Requested service is down' })
     async getHealth(

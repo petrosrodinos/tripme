@@ -14,13 +14,13 @@ export function Toaster() {
   const { toasts } = useToast();
 
   return (
-    <ToastProvider>
+    <ToastProvider duration={4000}>
       {toasts.map(function ({ id, title, description, action, variant, ...props }) {
         const Icon = VARIANT_ICONS[variant ?? "success"];
 
         return (
           <Toast key={id} variant={variant} {...props}>
-            {Icon && <Icon className="mt-0.5 h-5 w-5 flex-none" />}
+            {Icon && <Icon className="mt-0.5 h-[18px] w-[18px] flex-none" />}
             <div className="grid flex-1 gap-1">
               {title && <ToastTitle>{title}</ToastTitle>}
               {description && <ToastDescription>{description}</ToastDescription>}

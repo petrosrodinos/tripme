@@ -1,54 +1,43 @@
-import type { LoggedInUser } from "@/features/user/interfaces/user.interface";
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
+import type { AuthSession, SessionUser } from "@/features/user/interfaces/user.interface";
 
-interface UserStore extends LoggedInUser {
-    login(user: any): void;
-    logout(): void;
-    updateUser(user: any): void;
+const STORE_KEY = "tripme-auth";
+
+interface AuthState {
+    isLoggedIn: boolean;
+    user: SessionUser | null;
+    access_token: string | null;
+    refresh_token: string | null;
+    /** Epoch ms when the access token expires. */
+    expires_at: number | null;
+    setSession: (session: AuthSession) => void;
+    updateUser: (user: Partial<SessionUser>) => void;
+    clear: () => void;
 }
 
-const initialValues: UserStore = {
-    isLoggedIn: false,
-    user_uuid: null,
-    role: null,
-    full_name: "",
-    email: null,
-    access_token: null,
-    expires_in: null,
-    avatar: null,
-    login: () => { },
-    logout: () => { },
-    updateUser: () => { },
-};
+const initialValues = { isLoggedIn: false, user: null, access_token: null, refresh_token: null, expires_at: null };
 
-const STORE_KEY = "auth";
-
-export const useAuthStore = create<UserStore>()(
+export const useAuthStore = create<AuthState>()(
     devtools(
         persist(
             (set) => ({
                 ...initialValues,
-                login: (user: LoggedInUser) => {
-                    set((state) => ({
-                        ...state,
-                        ...user,
-                    }));
-                },
-                logout: () => {
-                    set(initialValues);
-                    localStorage.removeItem(STORE_KEY);
-                    window.location.href = "/auth/sign-in";
-                },
-                updateUser: async (user: Partial<LoggedInUser>) => {
-                    set((state) => ({ ...state, ...user }));
-                },
+                setSession: (session) =>
+                    set({
+                        isLoggedIn: true,
+                        user: session.user,
+                        access_token: session.access_token,
+                        refresh_token: session.refresh_token,
+                        expires_at: Date.now() + session.expires_in * 1000,
+                    }),
+                updateUser: (user) => set((state) => ({ user: state.user ? { ...state.user, ...user } : state.user })),
+                clear: () => set(initialValues),
             }),
-            {
-                name: STORE_KEY,
-            }
-        )
-    )
+            { name: STORE_KEY },
+        ),
+        { name: STORE_KEY },
+    ),
 );
 
 export const getAuthStoreState = () => useAuthStore.getState();

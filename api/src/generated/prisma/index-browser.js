@@ -125,6 +125,7 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   phone: 'phone',
   password: 'password',
+  display_name: 'display_name',
   role: 'role',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -139,6 +140,32 @@ exports.Prisma.PasswordResetTokenScalarFieldEnum = {
   created_at: 'created_at'
 };
 
+exports.Prisma.RefreshTokenScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  token_hash: 'token_hash',
+  user_agent: 'user_agent',
+  expires_at: 'expires_at',
+  revoked_at: 'revoked_at',
+  last_used_at: 'last_used_at',
+  created_at: 'created_at'
+};
+
+exports.Prisma.UserPreferenceScalarFieldEnum = {
+  user_uuid: 'user_uuid',
+  language: 'language',
+  units: 'units',
+  default_travel_mode: 'default_travel_mode',
+  default_radius_m: 'default_radius_m',
+  default_categories: 'default_categories',
+  theme: 'theme',
+  proximity_alerts: 'proximity_alerts',
+  visit_suggestions: 'visit_suggestions',
+  intro_completed: 'intro_completed',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
 exports.Prisma.DocumentScalarFieldEnum = {
   id: 'id',
   user_uuid: 'user_uuid',
@@ -151,9 +178,238 @@ exports.Prisma.DocumentScalarFieldEnum = {
   created_at: 'created_at'
 };
 
+exports.Prisma.PlaceScalarFieldEnum = {
+  id: 'id',
+  google_place_id: 'google_place_id',
+  wikidata_id: 'wikidata_id',
+  wikipedia_title: 'wikipedia_title',
+  wikipedia_lang: 'wikipedia_lang',
+  name: 'name',
+  primary_category: 'primary_category',
+  google_types: 'google_types',
+  lat: 'lat',
+  lng: 'lng',
+  notability_score: 'notability_score',
+  source_flags: 'source_flags',
+  rating: 'rating',
+  rating_count: 'rating_count',
+  thumbnail_ref: 'thumbnail_ref',
+  thumbnail_url: 'thumbnail_url',
+  google_cached_until: 'google_cached_until',
+  city: 'city',
+  country: 'country',
+  country_code: 'country_code',
+  locality_checked_at: 'locality_checked_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.PlaceSourceSnapshotScalarFieldEnum = {
+  id: 'id',
+  place_uuid: 'place_uuid',
+  source: 'source',
+  source_id: 'source_id',
+  source_url: 'source_url',
+  language: 'language',
+  payload: 'payload',
+  fetched_at: 'fetched_at',
+  expires_at: 'expires_at'
+};
+
+exports.Prisma.PlaceSummaryScalarFieldEnum = {
+  id: 'id',
+  place_uuid: 'place_uuid',
+  language: 'language',
+  length: 'length',
+  content: 'content',
+  source_refs: 'source_refs',
+  model: 'model',
+  prompt_version: 'prompt_version',
+  status: 'status',
+  error: 'error',
+  generated_at: 'generated_at'
+};
+
+exports.Prisma.PlaceListScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  name: 'name',
+  emoji: 'emoji',
+  is_default: 'is_default',
+  position: 'position',
+  item_count: 'item_count',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.PlaceListItemScalarFieldEnum = {
+  id: 'id',
+  list_uuid: 'list_uuid',
+  place_uuid: 'place_uuid',
+  position: 'position',
+  snapshot_name: 'snapshot_name',
+  snapshot_category: 'snapshot_category',
+  snapshot_lat: 'snapshot_lat',
+  snapshot_lng: 'snapshot_lng',
+  snapshot_thumbnail_url: 'snapshot_thumbnail_url',
+  added_at: 'added_at'
+};
+
+exports.Prisma.UserPlaceScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  place_uuid: 'place_uuid',
+  note: 'note',
+  visited: 'visited',
+  visited_at: 'visited_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.JournalPhotoScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  place_uuid: 'place_uuid',
+  document_uuid: 'document_uuid',
+  caption: 'caption',
+  taken_at: 'taken_at',
+  created_at: 'created_at'
+};
+
+exports.Prisma.RouteScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  name: 'name',
+  kind: 'kind',
+  travel_mode: 'travel_mode',
+  origin: 'origin',
+  destination: 'destination',
+  stops: 'stops',
+  departure_at: 'departure_at',
+  corridor_m: 'corridor_m',
+  categories: 'categories',
+  plan_input: 'plan_input',
+  encoded_polyline: 'encoded_polyline',
+  distance_m: 'distance_m',
+  duration_s: 'duration_s',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.PlaceConversationScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  place_uuid: 'place_uuid',
+  title: 'title',
+  message_count: 'message_count',
+  last_message_at: 'last_message_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.PlaceConversationMessageScalarFieldEnum = {
+  id: 'id',
+  conversation_uuid: 'conversation_uuid',
+  role: 'role',
+  content: 'content',
+  citations: 'citations',
+  status: 'status',
+  used_web_search: 'used_web_search',
+  web_search_unavailable: 'web_search_unavailable',
+  model: 'model',
+  prompt_version: 'prompt_version',
+  tokens_in: 'tokens_in',
+  tokens_out: 'tokens_out',
+  latency_ms: 'latency_ms',
+  created_at: 'created_at'
+};
+
+exports.Prisma.OfflinePackScalarFieldEnum = {
+  id: 'id',
+  user_uuid: 'user_uuid',
+  name: 'name',
+  source: 'source',
+  source_id: 'source_id',
+  bbox: 'bbox',
+  language: 'language',
+  include_food: 'include_food',
+  status: 'status',
+  place_ids: 'place_ids',
+  place_count: 'place_count',
+  size_bytes: 'size_bytes',
+  error: 'error',
+  built_at: 'built_at',
+  expires_at: 'expires_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.BackgroundJobScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  payload: 'payload',
+  status: 'status',
+  priority: 'priority',
+  attempts: 'attempts',
+  max_attempts: 'max_attempts',
+  run_after: 'run_after',
+  locked_at: 'locked_at',
+  last_error: 'last_error',
+  dedupe_key: 'dedupe_key',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  finished_at: 'finished_at'
+};
+
+exports.Prisma.IntegrationCallLogScalarFieldEnum = {
+  id: 'id',
+  integration: 'integration',
+  sku: 'sku',
+  date: 'date',
+  call_count: 'call_count',
+  error_count: 'error_count',
+  cache_hits: 'cache_hits',
+  p95_ms: 'p95_ms',
+  avg_ms: 'avg_ms',
+  tokens: 'tokens',
+  last_success_at: 'last_success_at',
+  last_error_at: 'last_error_at',
+  last_error: 'last_error',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.UsageCounterScalarFieldEnum = {
+  id: 'id',
+  metric: 'metric',
+  dimension: 'dimension',
+  date: 'date',
+  value: 'value',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  actor_uuid: 'actor_uuid',
+  action: 'action',
+  target_type: 'target_type',
+  target_id: 'target_id',
+  metadata: 'metadata',
+  ip_hash: 'ip_hash',
+  created_at: 'created_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -165,11 +421,32 @@ exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
 exports.AuthRole = exports.$Enums.AuthRole = {
   USER: 'USER',
-  ADMIN: 'ADMIN',
-  SUPER_ADMIN: 'SUPER_ADMIN',
-  SUPPORT: 'SUPPORT'
+  ADMIN: 'ADMIN'
+};
+
+exports.Units = exports.$Enums.Units = {
+  METRIC: 'METRIC',
+  IMPERIAL: 'IMPERIAL'
+};
+
+exports.TravelMode = exports.$Enums.TravelMode = {
+  WALK: 'WALK',
+  BICYCLE: 'BICYCLE',
+  DRIVE: 'DRIVE'
+};
+
+exports.Theme = exports.$Enums.Theme = {
+  SYSTEM: 'SYSTEM',
+  LIGHT: 'LIGHT',
+  DARK: 'DARK'
 };
 
 exports.DocumentType = exports.$Enums.DocumentType = {
@@ -183,10 +460,94 @@ exports.DocumentType = exports.$Enums.DocumentType = {
   OTHER: 'OTHER'
 };
 
+exports.PlaceCategory = exports.$Enums.PlaceCategory = {
+  LANDMARK: 'LANDMARK',
+  MUSEUM: 'MUSEUM',
+  RELIGIOUS: 'RELIGIOUS',
+  NATURE: 'NATURE',
+  VIEWPOINT: 'VIEWPOINT',
+  HISTORIC: 'HISTORIC',
+  CULTURE: 'CULTURE',
+  FOOD: 'FOOD',
+  OTHER: 'OTHER'
+};
+
+exports.PlaceSource = exports.$Enums.PlaceSource = {
+  GOOGLE_PLACES: 'GOOGLE_PLACES',
+  WIKIPEDIA: 'WIKIPEDIA',
+  WIKIDATA: 'WIKIDATA'
+};
+
+exports.SummaryLength = exports.$Enums.SummaryLength = {
+  SHORT: 'SHORT',
+  LONG: 'LONG'
+};
+
+exports.SummaryStatus = exports.$Enums.SummaryStatus = {
+  GENERATING: 'GENERATING',
+  READY: 'READY',
+  FAILED: 'FAILED',
+  NO_SOURCES: 'NO_SOURCES',
+  HIDDEN: 'HIDDEN'
+};
+
+exports.RouteKind = exports.$Enums.RouteKind = {
+  ROUTE: 'ROUTE',
+  DAY_PLAN: 'DAY_PLAN'
+};
+
+exports.MessageRole = exports.$Enums.MessageRole = {
+  USER: 'USER',
+  ASSISTANT: 'ASSISTANT'
+};
+
+exports.MessageStatus = exports.$Enums.MessageStatus = {
+  COMPLETE: 'COMPLETE',
+  STREAMING: 'STREAMING',
+  STOPPED: 'STOPPED',
+  FAILED: 'FAILED'
+};
+
+exports.OfflinePackSource = exports.$Enums.OfflinePackSource = {
+  AREA: 'AREA',
+  LIST: 'LIST',
+  ROUTE: 'ROUTE'
+};
+
+exports.OfflinePackStatus = exports.$Enums.OfflinePackStatus = {
+  BUILDING: 'BUILDING',
+  READY: 'READY',
+  FAILED: 'FAILED'
+};
+
+exports.JobStatus = exports.$Enums.JobStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  DONE: 'DONE',
+  FAILED: 'FAILED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   PasswordResetToken: 'PasswordResetToken',
-  Document: 'Document'
+  RefreshToken: 'RefreshToken',
+  UserPreference: 'UserPreference',
+  Document: 'Document',
+  Place: 'Place',
+  PlaceSourceSnapshot: 'PlaceSourceSnapshot',
+  PlaceSummary: 'PlaceSummary',
+  PlaceList: 'PlaceList',
+  PlaceListItem: 'PlaceListItem',
+  UserPlace: 'UserPlace',
+  JournalPhoto: 'JournalPhoto',
+  Route: 'Route',
+  PlaceConversation: 'PlaceConversation',
+  PlaceConversationMessage: 'PlaceConversationMessage',
+  OfflinePack: 'OfflinePack',
+  BackgroundJob: 'BackgroundJob',
+  IntegrationCallLog: 'IntegrationCallLog',
+  UsageCounter: 'UsageCounter',
+  AuditLog: 'AuditLog'
 };
 
 /**

@@ -1,44 +1,97 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import { Routes as RoutePaths } from "@/routes/routes";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes as RouterRoutes } from "react-router-dom";
+import { Routes } from "@/routes/routes";
 import ProtectedRoute from "@/routes/protected-route";
-import SignIn from "@/pages/auth/pages/sign-in";
-import SignUp from "@/pages/auth/pages/sign-up";
 import AuthLayout from "@/pages/auth/layout";
-import AdminLayout from "@/pages/admin/layout";
-import AdminHealthPage from "@/pages/admin/pages/health";
 import { RoleTypes } from "@/features/user/interfaces/user.interface";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const loadAppShell = () => import("@/components/layout/app-shell");
+const AppShell = lazy(loadAppShell);
+const SignIn = lazy(() => import("@/pages/auth/pages/sign-in"));
+const SignUp = lazy(() => import("@/pages/auth/pages/sign-up"));
+const ForgotPassword = lazy(() => import("@/pages/auth/pages/forgot-password"));
+const ResetPassword = lazy(() => import("@/pages/auth/pages/reset-password"));
+const Explore = lazy(() => import("@/pages/explore"));
+const RoutesSection = lazy(() => import("@/pages/routes"));
+const SavedSection = lazy(() => import("@/pages/saved"));
+const ProfileSection = lazy(() => import("@/pages/profile"));
+const AdminSection = lazy(() => import("@/pages/admin"));
+const PrivacyPage = lazy(() => import("@/pages/privacy"));
+
+const PageFallback = () => (
+    <div className="flex flex-col gap-3 p-6">
+        <Skeleton className="h-8 w-1/2" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-2/3" />
+    </div>
+);
+
+/** Shown while the app shell chunk loads: same frame as the shell so the screen never flashes empty. */
+const ShellFallback = () => (
+    <div className="flex h-dvh w-full flex-col-reverse bg-canvas md:flex-row" aria-busy="true">
+        <div className="h-16 flex-none border-t border-hairline bg-canvas md:h-auto md:w-[72px] md:border-t-0 md:border-r" />
+        <div className="hidden flex-none border-r border-hairline p-6 md:block md:w-[360px] lg:w-[400px] 2xl:w-[440px]">
+            <Skeleton className="h-11 w-full rounded-full" />
+            <Skeleton className="mt-6 h-4 w-1/2" />
+            <Skeleton className="mt-3 h-4 w-2/3" />
+        </div>
+        <div className="flex-1 bg-surface-soft" />
+    </div>
+);
+
+// Start fetching the shell as soon as the router mounts, so signing in doesn't wait on it.
+if (typeof window !== "undefined") (window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1)))(() => void loadAppShell());
 
 export default function AppRoutes() {
-  return (
-    <Routes>
-      <Route
-        path="/auth"
-        element={
-          <ProtectedRoute loggedIn={false}>
-            <AuthLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="sign-up" element={<SignUp />} />
-        <Route path="sign-in" element={<SignIn />} />
-        <Route index element={<Navigate to="/auth/sign-in" replace />} />
-      </Route>
+    return (
+        <Suspense fallback={<ShellFallback />}>
+            <RouterRoutes>
+                <Route
+                    path={Routes.auth.root}
+                    element={
+                        <ProtectedRoute loggedIn={false}>
+                            <AuthLayout />
+                        </ProtectedRoute>
+                    }
+                >
+                    <Route path="sign-in" element={<SignIn />} />
+                    <Route path="sign-up" element={<SignUp />} />
+                    <Route path="forgot-password" element={<ForgotPassword />} />
+                    <Route index element={<Navigate to={Routes.auth.sign_in} replace />} />
+                </Route>
+                {/* Reset links work whether or not this device is signed in. */}
+                <Route element={<AuthLayout />}>
+                    <Route path={Routes.auth.reset_password} element={<ResetPassword />} />
+                </Route>
 
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute loggedIn={true} requiredRoles={[RoleTypes.ADMIN, RoleTypes.SUPER_ADMIN]}>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="health" element={<AdminHealthPage />} />
-        <Route index element={<Navigate to={RoutePaths.admin.health} replace />} />
-      </Route>
+                <Route path={Routes.privacy} element={<PrivacyPage />} />
 
-      <Route path="/" element={<Navigate to="/auth/sign-in" replace />} />
+                <Route
+                    path={`${Routes.admin.root}/*`}
+                    element={
+                        <ProtectedRoute loggedIn requiredRoles={[RoleTypes.ADMIN]}>
+                            <AdminSection />
+                        </ProtectedRoute>
+                    }
+                />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  );
+                <Route
+                    element={
+                        <ProtectedRoute loggedIn>
+                            <AppShell />
+                        </ProtectedRoute>
+                    }
+                >
+                    <Route path={Routes.explore} element={<Suspense fallback={<PageFallback />}><Explore /></Suspense>} />
+                    <Route path={`${Routes.routes.root}/*`} element={<Suspense fallback={<PageFallback />}><RoutesSection /></Suspense>} />
+                    <Route path={`${Routes.saved.root}/*`} element={<Suspense fallback={<PageFallback />}><SavedSection /></Suspense>} />
+                    <Route path={`${Routes.profile.root}/*`} element={<Suspense fallback={<PageFallback />}><ProfileSection /></Suspense>} />
+                </Route>
+
+                <Route path={Routes.root} element={<Navigate to={Routes.explore} replace />} />
+                <Route path="*" element={<Navigate to={Routes.explore} replace />} />
+            </RouterRoutes>
+        </Suspense>
+    );
 }

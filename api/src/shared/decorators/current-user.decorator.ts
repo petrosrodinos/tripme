@@ -1,18 +1,11 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { GqlExecutionContext } from '@nestjs/graphql';
 
-export const CurrentUser = createParamDecorator(
-    (data: string | undefined, ctx: ExecutionContext) => {
-        const contextType = ctx.getType();
+export interface AuthUser {
+    id: string;
+    role: string;
+}
 
-        if (contextType === 'graphql' as any) {
-            const gqlCtx = GqlExecutionContext.create(ctx);
-            const { user } = gqlCtx.getContext();
-            return data ? user?.[data] : user;
-        }
-
-        const request = ctx.switchToHttp().getRequest();
-        const user = request.user;
-        return data ? user?.[data] : user;
-    },
-);
+export const CurrentUser = createParamDecorator((data: keyof AuthUser | undefined, ctx: ExecutionContext) => {
+    const user = ctx.switchToHttp().getRequest().user as AuthUser | undefined;
+    return data ? user?.[data] : user;
+});

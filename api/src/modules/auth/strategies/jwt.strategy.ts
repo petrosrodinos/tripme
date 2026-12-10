@@ -5,20 +5,15 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
-    constructor(
-        config: ConfigService,
-    ) {
+    constructor(config: ConfigService) {
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             secretOrKey: config.get('JWT_SECRET'),
+            ignoreExpiration: false,
         });
     }
 
-    async validate(payload: { id: string; role: string }) {
-        if (payload.id) {
-            return payload;
-        }
-
-        throw new Error('Invalid token');
+    validate(payload: { id: string; role: string }) {
+        return payload?.id ? { id: payload.id, role: payload.role } : null;
     }
 }

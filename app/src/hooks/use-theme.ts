@@ -1,60 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { usePreferences } from "@/features/users/hooks/use-users";
 
-type Theme = "light" | "dark" | "system";
+const darkQuery = "(prefers-color-scheme: dark)";
+const subscribe = (cb: () => void) => {
+    const mql = window.matchMedia(darkQuery);
+    mql.addEventListener("change", cb);
+    return () => mql.removeEventListener("change", cb);
+};
 
-export const useTheme = () => {
-    const [theme, setTheme] = useState<Theme>(() => {
-        const stored = localStorage.getItem("theme") as Theme;
-        return stored || "system";
-    });
+/** "light" | "dark" after resolving the SYSTEM preference. */
+export const useResolvedTheme = (): "light" | "dark" => {
+    const { theme } = usePreferences();
+    const systemDark = useSyncExternalStore(subscribe, () => window.matchMedia(darkQuery).matches, () => false);
+    if (theme === "DARK") return "dark";
+    if (theme === "LIGHT") return "light";
+    return systemDark ? "dark" : "light";
+};
 
+/** Applies the theme class and the matching theme-color meta (PWA status bar). */
+export const useApplyTheme = () => {
+    const resolved = useResolvedTheme();
     useEffect(() => {
-        const root = window.document.documentElement;
-
-        const getSystemTheme = () =>
-            window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-
-        const applyTheme = (currentTheme: Theme) => {
-            root.classList.remove("light", "dark");
-
-            if (currentTheme === "system") {
-                root.classList.add(getSystemTheme());
-            } else {
-                root.classList.add(currentTheme);
-            }
-        };
-
-        applyTheme(theme);
-        localStorage.setItem("theme", theme);
-
-        if (theme === "system") {
-            const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-            const handleChange = () => applyTheme(theme);
-            mediaQuery.addEventListener("change", handleChange);
-            return () => mediaQuery.removeEventListener("change", handleChange);
-        }
-    }, [theme]);
-
-    const getSystemTheme = () =>
-        window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-
-    const getThemeLabel = () => {
-        const currentTheme = theme === "system" ? getSystemTheme() : theme;
-        return currentTheme === "dark" ? "Light" : "Dark";
-    };
-
-    const getThemeIconType = () => {
-        const currentTheme = theme === "system" ? getSystemTheme() : theme;
-        return currentTheme === "dark" ? "sun" : "moon";
-    };
-
-    return {
-        theme,
-        setTheme,
-        toggleTheme: () => {
-            setTheme(prev => prev === "dark" ? "light" : "dark");
-        },
-        getThemeLabel,
-        getThemeIconType
-    };
+        const root = document.documentElement;
+        root.classList.toggle("dark", resolved === "dark");
+        root.style.colorScheme = resolved;
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", resolved === "dark" ? "#181715" : "#faf9f5"));
+    }, [resolved]);
+    return resolved;
 };

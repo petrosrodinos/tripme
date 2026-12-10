@@ -10,7 +10,7 @@ export type HealthCheckStatusType =
 export const HealthServiceName = {
     API: 'api',
     POSTGRES: 'postgres',
-    REDIS: 'redis',
+
 } as const;
 
 export type HealthServiceNameType =
@@ -30,7 +30,7 @@ export interface ApiHealthResponse {
 }
 
 export interface ServiceHealthResponse {
-    service: typeof HealthServiceName.POSTGRES | typeof HealthServiceName.REDIS;
+    service: typeof HealthServiceName.POSTGRES;
     status: HealthCheckStatusType;
     timestamp: string;
     ms?: number;

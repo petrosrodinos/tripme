@@ -1,10 +1,6 @@
-import { Module } from '@nestjs/common';
-import { AiService } from './services/ai.service';
-import { AiConfig } from './utils/ai.config';
+import { Global, Module } from '@nestjs/common';
+import { AiService } from './ai.service';
 
-@Module({
-    imports: [],
-    providers: [AiService, AiConfig],
-    exports: [AiService],
-})
-export class AiIntegrationModule { }
+@Global()
+@Module({ providers: [AiService], exports: [AiService] })
+export class AiIntegrationModule {}

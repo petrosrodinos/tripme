@@ -20,6 +20,10 @@ export class GcsAdapter {
         private gcsConfig: GcsConfig,
     ) {}
 
+    public isConfigured(): boolean {
+        return !!this.gcsConfig.getStorageClient();
+    }
+
     public async uploadImage(request: UploadImageRequest): Promise<UploadImageResponse> {
         try {
 
@@ -72,7 +76,7 @@ export class GcsAdapter {
             });
         } catch (error) {
             this.logger.error('Upload error:', error);
-            throw new Error(`Failed to upload image: ${error.message}`);
+            throw new Error(`Failed to upload image: ${error.message}`, { cause: error });
         }
     }
 
@@ -91,7 +95,7 @@ export class GcsAdapter {
             };
         } catch (error) {
             this.logger.error('Delete error:', error);
-            throw new Error(`Failed to delete image: ${error.message}`);
+            throw new Error(`Failed to delete image: ${error.message}`, { cause: error });
         }
     }
 
@@ -131,7 +135,7 @@ export class GcsAdapter {
             };
         } catch (error) {
             this.logger.error('List documents error:', error);
-            throw new Error(`Failed to list documents: ${error.message}`);
+            throw new Error(`Failed to list documents: ${error.message}`, { cause: error });
         }
     }
 
@@ -153,8 +157,18 @@ export class GcsAdapter {
             return signedUrl;
         } catch (error) {
             this.logger.error('Get signed URL error:', error);
-            throw new Error(`Failed to get signed URL: ${error.message}`);
+            throw new Error(`Failed to get signed URL: ${error.message}`, { cause: error });
         }
+    }
+
+    /** Signed, time-limited read URL for an object path (bucket stays private). */
+    public async getSignedUrlForPath(path: string, expiresInMinutes = 60): Promise<string> {
+        const storage = this.gcsConfig.getStorageClient();
+        const [signedUrl] = await storage
+            .bucket(this.gcsConfig.getBucketName())
+            .file(path)
+            .getSignedUrl({ action: 'read', expires: Date.now() + expiresInMinutes * 60 * 1000 });
+        return signedUrl;
     }
 
     public async downloadImage(request: DownloadImageRequest): Promise<DownloadImageResponse> {
@@ -180,7 +194,7 @@ export class GcsAdapter {
             };
         } catch (error) {
             this.logger.error('Download image error:', error);
-            throw new Error(`Failed to download image: ${error.message}`);
+            throw new Error(`Failed to download image: ${error.message}`, { cause: error });
         }
     }
 }

@@ -1,24 +1,23 @@
-// src/modules/auth/dto/register-email.dto.ts
-
-import { IsEmail, IsString, MinLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class RegisterEmailDto {
-    @ApiProperty({
-        description: 'User email address',
-        example: 'user@example.com',
-        format: 'email'
-    })
+    @ApiProperty({ example: 'user@example.com', format: 'email' })
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
     @IsEmail()
+    @MaxLength(254)
     email: string;
 
-    @ApiProperty({
-        description: 'User password (minimum 6 characters)',
-        example: 'password123',
-        minLength: 6
-    })
+    @ApiProperty({ example: 'password123', minLength: 8 })
     @IsString()
-    @MinLength(6)
+    @MinLength(8)
+    @MaxLength(128)
     password: string;
 
+    @ApiProperty({ required: false, example: 'Maria' })
+    @IsOptional()
+    @IsString()
+    @MaxLength(60)
+    display_name?: string;
 }

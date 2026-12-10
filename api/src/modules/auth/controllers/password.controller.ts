@@ -1,4 +1,5 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { PerMinute } from '@/shared/decorators/rate-limit.decorator';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { PasswordService } from '../services/password.service';
 import { ForgotPasswordDto } from '../dto/forgot-password.dto';
@@ -10,6 +11,8 @@ export class PasswordController {
     constructor(private readonly passwordService: PasswordService) { }
 
     @Post('forgot-password')
+    @HttpCode(200)
+    @PerMinute(5)
     @ApiOperation({ summary: 'Request a password reset email' })
     @ApiBody({ type: ForgotPasswordDto })
     @ApiResponse({
@@ -21,6 +24,8 @@ export class PasswordController {
     }
 
     @Post('reset-password')
+    @HttpCode(200)
+    @PerMinute(10)
     @ApiOperation({ summary: 'Reset password with token from email' })
     @ApiBody({ type: ResetPasswordDto })
     @ApiResponse({

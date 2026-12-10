@@ -1,130 +1,97 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { Prisma } from 'generated/prisma';
+import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { AuditActions, AuditService } from '@/core/audit/audit.service';
+import { RateLimitService } from '@/shared/services/rate-limit/rate-limit.service';
+import { DEFAULT_LIST_NAME } from '@/modules/lists/lists.constants';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
-import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import * as bcrypt from 'bcrypt';
-import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
+import { TokenService } from './token.service';
 import { AuthRoles } from '../interfaces/auth.interface';
-import { WaitlistDto } from '../dto/waitlist.dto';
-import { ResendMailService } from '@/integrations/notifications/resend/services/mail.service';
-import { EmailConfig } from '@/shared/constants/email';
+import type { RequestMeta } from '../interfaces/auth.interface';
+
+const LOGIN_FAILS_PER_EMAIL = 10;
+const LOGIN_FAIL_WINDOW_MS = 15 * 60 * 1000;
 
 @Injectable()
 export class EmailAuthService {
     constructor(
         private readonly prisma: PrismaService,
-        private readonly jwtService: CreateJwtService,
-        private readonly mailService: ResendMailService,
-    ) { }
+        private readonly tokens: TokenService,
+        private readonly audit: AuditService,
+        private readonly rateLimit: RateLimitService,
+        private readonly config: ConfigService,
+    ) {}
 
-    async registerWithEmail(dto: RegisterEmailDto) {
-
-        try {
-            const existingUser = await this.prisma.user.findUnique({
-                where: {
-                    email: dto.email,
-                },
-            });
-
-            if (existingUser) {
-                throw new ConflictException('User with this email already exists');
-            }
-
-            const hashedPassword = await bcrypt.hash(dto.password, 10);
-
-            const user = await this.prisma.user.create({
-                data: {
-                    email: dto.email,
-                    password: hashedPassword,
-                    role: AuthRoles.USER,
-                },
-            });
-
-            const token = await this.jwtService.signToken({
-                id: user.id,
-                role: user.role,
-            });
-
-            const expires_in = this.jwtService.getExpirationTime(token);
-
-            delete user.password;
-
-            return { access_token: token, expires_in: expires_in, user: user };
-        } catch (error) {
-            console.log(error);
-            throw new BadRequestException(error.message);
-        }
+    /** Accounts listed in ADMIN_EMAILS get the ADMIN role (bootstrap for operators). */
+    private isAdminEmail(email: string): boolean {
+        const list = (this.config.get<string>('ADMIN_EMAILS') ?? '')
+            .split(',')
+            .map((e) => e.trim().toLowerCase())
+            .filter(Boolean);
+        return list.includes(email.toLowerCase());
     }
 
-    async loginWithEmail(dto: LoginEmailDto) {
-
+    /** Creates the user, their preferences and the default "Favorites" list in one transaction. */
+    async register(dto: RegisterEmailDto, meta: RequestMeta) {
+        const hashedPassword = await bcrypt.hash(dto.password, 10);
+        let user;
         try {
-            const user = await this.prisma.user.findUnique({
-                where: {
-                    email: dto.email,
-                },
+            user = await this.prisma.$transaction(async (tx) => {
+                const created = await tx.user.create({
+                    data: { email: dto.email, password: hashedPassword, role: this.isAdminEmail(dto.email) ? AuthRoles.ADMIN : AuthRoles.USER, display_name: dto.display_name?.trim() || null },
+                });
+                await tx.userPreference.create({ data: { user_uuid: created.id } });
+                await tx.placeList.create({ data: { user_uuid: created.id, name: DEFAULT_LIST_NAME, is_default: true, position: 0 } });
+                return created;
             });
-
-            if (!user) {
-                throw new UnauthorizedException('Invalid credentials');
+        } catch (e) {
+            if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+                throw new ConflictException({ message: 'An account with this email already exists', code: 'email_taken' });
             }
-
-            const password_match = await bcrypt.compare(dto.password, user.password);
-
-            if (!password_match) {
-                throw new UnauthorizedException('Invalid credentials');
-            }
-
-            const token = await this.jwtService.signToken({
-                id: user.id,
-                role: user.role,
-            });
-
-            const expires_in = this.jwtService.getExpirationTime(token);
-
-            delete user.password;
-
-            return { access_token: token, expires_in: expires_in, user: user };
-        } catch (error) {
-            throw new BadRequestException(error.message);
+            throw e;
         }
-
+        this.audit.log({ action: AuditActions.AUTH_REGISTER, actorId: user.id, targetType: 'user', targetId: user.id, ip: meta.ip });
+        const issued = await this.tokens.issue(user, meta.userAgent);
+        return { ...issued, user: this.publicUser(user) };
     }
 
-    async waitlist(dto: WaitlistDto) {
-
-        try {
-            const existingUser = await this.prisma.user.findUnique({
-                where: {
-                    email: dto.email,
-                },
-            });
-
-            if (existingUser) {
-                return { message: 'You are already in the waitlist', code: 'WAITLIST_ALREADY_EXISTS' };
-            }
-
-            const user = await this.prisma.user.create({
-                data: {
-                    email: dto.email,
-                    password: '',
-                    role: AuthRoles.USER,
-                },
-            });
-
-            await this.mailService.sendEmail({
-                to: dto.email,
-                from: EmailConfig.email_addresses.alert,
-                subject: EmailConfig.templates.waitlist.subject,
-                template_id: EmailConfig.templates.waitlist.template_id,
-            });
-
-
-            return { message: 'You have been successfully added to the waitlist', code: 'WAITLIST_SUCCESS' };
-
-        } catch (error) {
-            throw new BadRequestException('Failed to waitlist user', error.message);
+    async login(dto: LoginEmailDto, meta: RequestMeta) {
+        const key = `login-fail:${dto.email}`;
+        if (this.rateLimit.remaining(key, LOGIN_FAILS_PER_EMAIL) === 0) {
+            this.rateLimit.consume(key, LOGIN_FAILS_PER_EMAIL, LOGIN_FAIL_WINDOW_MS, 'Too many sign-in attempts. Try again in a few minutes.');
         }
+        const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+        const ok = user?.password ? await bcrypt.compare(dto.password, user.password) : false;
+        if (!user || !ok) {
+            this.rateLimit.tryConsume(key, LOGIN_FAILS_PER_EMAIL, LOGIN_FAIL_WINDOW_MS);
+            this.audit.log({ action: AuditActions.AUTH_LOGIN_FAILED, actorId: user?.id, ip: meta.ip });
+            throw new UnauthorizedException({ message: 'Invalid email or password', code: 'invalid_credentials' });
+        }
+        let current = user;
+        if (current.role !== AuthRoles.ADMIN && this.isAdminEmail(current.email)) {
+            current = await this.prisma.user.update({ where: { id: user.id }, data: { role: AuthRoles.ADMIN } });
+            this.audit.log({ action: AuditActions.ADMIN_ROLE_GRANTED, actorId: null, targetType: 'user', targetId: user.id, metadata: { via: 'ADMIN_EMAILS' } });
+        }
+        this.audit.log({ action: AuditActions.AUTH_LOGIN, actorId: user.id, targetType: 'user', targetId: user.id, ip: meta.ip });
+        const issued = await this.tokens.issue(current, meta.userAgent);
+        return { ...issued, user: this.publicUser(current) };
     }
 
+    async refresh(refreshToken: string, meta: RequestMeta) {
+        const { user, ...issued } = await this.tokens.rotate(refreshToken, meta.userAgent);
+        return { ...issued, user: this.publicUser(user) };
+    }
+
+    async logout(refreshToken: string, meta: RequestMeta) {
+        const userId = await this.tokens.revoke(refreshToken);
+        if (userId) this.audit.log({ action: AuditActions.AUTH_LOGOUT, actorId: userId, ip: meta.ip });
+        return { message: 'Logged out' };
+    }
+
+    publicUser(user: { id: string; email: string; display_name: string | null; role: string; created_at: Date }) {
+        return { id: user.id, email: user.email, display_name: user.display_name, role: user.role, created_at: user.created_at };
+    }
 }

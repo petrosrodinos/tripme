@@ -1,106 +1,93 @@
-import { adminLoginToAccount, refreshAccountToken, signIn, signUp } from "../services/auth";
 import { useMutation } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/auth";
 import { useNavigate } from "react-router-dom";
-import type { SignInUser, SignUpUser } from "../interfaces/auth.interface";
+import { forgotPassword, resetPassword, signIn, signOut, signUp } from "../services/auth";
+import type { ResetPasswordInput, SignInUser, SignUpUser } from "../interfaces/auth.interface";
+import { getAuthStoreState, useAuthStore } from "@/stores/auth";
 import { Routes } from "@/routes/routes";
-import type { LoggedInUser } from "@/features/user/interfaces/user.interface";
 import { toast } from "@/hooks/use-toast";
-
+import { clearPersistedCache } from "@/lib/query-client";
+import { clearOfflineData } from "@/lib/offline-store";
 
 export function useSignin() {
-    const { login } = useAuthStore((state) => state);
+    const setSession = useAuthStore((s) => s.setSession);
     const navigate = useNavigate();
-
     return useMutation({
         mutationFn: (data: SignInUser) => signIn(data),
-        onSuccess: (data: LoggedInUser) => {
-            login({
-                ...data,
-                isLoggedIn: true,
-            });
-            toast({
-                title: "Login successful",
-                description: "You have successfully logged in",
-                duration: 2000,
-            });
-            navigate(Routes.dashboard);
+        onSuccess: async (session) => {
+            await clearPersistedCache();
+            setSession(session);
+            toast({ title: "Welcome back", duration: 2000 });
+            navigate(Routes.explore, { replace: true });
         },
-        onError: (error: any) => {
-            toast({
-                title: "Could not sign in",
-                description: error?.message || "An unexpected error occurred",
-                duration: 3000,
-                variant: "error",
-            });
+        onError: (error: Error) => {
+            toast({ title: "Could not sign in", description: error.message, variant: "error" });
         },
     });
 }
-
 
 export function useSignup() {
-    const { login } = useAuthStore((state) => state);
+    const setSession = useAuthStore((s) => s.setSession);
     const navigate = useNavigate();
-
     return useMutation({
         mutationFn: (data: SignUpUser) => signUp(data),
-        onSuccess: (data) => {
-            login({
-                ...data,
-                isLoggedIn: true,
-            });
-            toast({
-                title: "Register successful",
-                description: "You have successfully registered in",
-                duration: 2000,
-            });
-            navigate("/dashboard");
+        onSuccess: async (session) => {
+            await clearPersistedCache();
+            setSession(session);
+            toast({ title: "Account created", description: "Welcome to TripMe.", duration: 2500 });
+            navigate(Routes.explore, { replace: true });
         },
-        onError: (error) => {
-            toast({
-                title: "Could not sign up",
-                description: error.message,
-                duration: 3000,
-                variant: "error",
-            });
+        onError: (error: Error) => {
+            toast({ title: "Could not sign up", description: error.message, variant: "error" });
         },
     });
 }
 
+/** Clears the session, the persisted cache and offline packs on this device only. */
+export const performLocalSignOut = async () => {
+    getAuthStoreState().clear();
+    await Promise.all([clearPersistedCache(), clearOfflineData()]);
+};
 
-export function useRefreshAccountToken() {
-    const { login } = useAuthStore((state) => state);
+export function useSignout() {
+    const navigate = useNavigate();
     return useMutation({
-        mutationFn: () => refreshAccountToken(),
-        onSuccess: (data: LoggedInUser) => {
-            login({ ...data, isLoggedIn: true });
+        mutationFn: async () => {
+            const token = getAuthStoreState().refresh_token;
+            if (token) await signOut(token);
+            await performLocalSignOut();
+        },
+        onSuccess: () => {
+            toast({ title: "Signed out", duration: 2000 });
+            navigate(Routes.auth.sign_in, { replace: true });
+        },
+        onError: (error: Error) => {
+            toast({ title: "Could not sign out", description: error.message, variant: "error" });
         },
     });
 }
 
-export function useAdminLoginToAccount() {
-    const { login } = useAuthStore((state) => state);
-
+export function useForgotPassword() {
     return useMutation({
-        mutationFn: (account_uuid: string) => adminLoginToAccount(account_uuid),
-        onSuccess: (data: LoggedInUser) => {
-            toast({
-                title: "Admin login successful",
-                description: "You have successfully logged in as admin",
-                duration: 2000,
-            });
-            login({
-                ...data,
-                isLoggedIn: true,
-            });
+        mutationFn: (email: string) => forgotPassword(email),
+        onSuccess: () => {
+            toast({ title: "Check your inbox", description: "If an account exists for that email, a reset link is on its way." });
         },
-        onError: (error: any) => {
-            toast({
-                title: "Could not admin login to account",
-                description: error.message,
-                duration: 3000,
-                variant: "error",
-            });
+        onError: (error: Error) => {
+            toast({ title: "Could not send the email", description: error.message, variant: "error" });
+        },
+    });
+}
+
+export function useResetPassword() {
+    const navigate = useNavigate();
+    return useMutation({
+        mutationFn: (data: ResetPasswordInput) => resetPassword(data),
+        onSuccess: () => {
+            toast({ title: "Password updated", description: "Sign in with your new password." });
+            navigate(Routes.auth.sign_in, { replace: true });
+        },
+        onError: (error: Error) => {
+            toast({ title: "Could not reset password", description: error.message, variant: "error" });
         },
     });
 }

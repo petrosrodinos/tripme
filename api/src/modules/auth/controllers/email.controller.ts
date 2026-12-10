@@ -1,57 +1,52 @@
-import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { PerMinute } from '@/shared/decorators/rate-limit.decorator';
+import { Limits } from '@/shared/config/limits/limits.config';
 import { EmailAuthService } from '../services/email.service';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { AuthResponse } from '../entities/auth-response.entity';
-import { WaitlistDto } from '../dto/waitlist.dto';
+import { requestMeta } from '../utils/request-meta.utils';
 
-@ApiTags('Email Authentication')
-@Controller('auth/email')
+@ApiTags('Authentication')
+@Controller('auth')
 export class EmailAuthController {
-    constructor(private readonly authService: EmailAuthService) { }
+    constructor(private readonly authService: EmailAuthService) {}
 
-    @Post('register')
-    @ApiOperation({ summary: 'Register a new user with email and password' })
+    @Post('email/register')
+    @PerMinute(Limits.rateLimits.authPerMinute)
+    @ApiOperation({ summary: 'Register with email + password; returns a session' })
     @ApiBody({ type: RegisterEmailDto })
-    @ApiResponse({
-        status: 201,
-        description: 'User registered successfully',
-        type: AuthResponse
-    })
-    @ApiResponse({
-        status: 409,
-        description: 'Conflict - User with this email already exists'
-    })
-    async registerWithEmail(@Body() dto: RegisterEmailDto) {
-        try {
-            return this.authService.registerWithEmail(dto);
-
-        } catch (error) {
-        }
+    @ApiResponse({ status: 201, type: AuthResponse })
+    @ApiResponse({ status: 409, description: 'Email already registered' })
+    register(@Body() dto: RegisterEmailDto, @Req() req: Request) {
+        return this.authService.register(dto, requestMeta(req));
     }
 
-    @Post('login')
-    @ApiOperation({ summary: 'Login user with email and password' })
-    @ApiBody({ type: LoginEmailDto })
-    @ApiResponse({
-        status: 200,
-        description: 'User logged in successfully',
-        type: AuthResponse
-    })
-    async loginWithEmail(@Body() dto: LoginEmailDto) {
-        return this.authService.loginWithEmail(dto);
+    @Post('email/login')
+    @HttpCode(200)
+    @PerMinute(Limits.rateLimits.authPerMinute)
+    @ApiOperation({ summary: 'Log in with email + password; returns a session for this device' })
+    @ApiResponse({ status: 200, type: AuthResponse })
+    login(@Body() dto: LoginEmailDto, @Req() req: Request) {
+        return this.authService.login(dto, requestMeta(req));
     }
 
-    @Post('/waitlist')
-    @ApiOperation({ summary: 'Waitlist a user with ref code' })
-    @ApiBody({ type: WaitlistDto })
-    @ApiResponse({
-        status: 200,
-        description: 'User referred successfully',
-        type: AuthResponse
-    })
-    async waitlist(@Body() dto: WaitlistDto) {
-        return this.authService.waitlist(dto);
+    @Post('refresh')
+    @HttpCode(200)
+    @PerMinute(30)
+    @ApiOperation({ summary: 'Exchange a refresh token for a new session (rotates the refresh token)' })
+    @ApiResponse({ status: 200, type: AuthResponse })
+    refresh(@Body() dto: RefreshTokenDto, @Req() req: Request) {
+        return this.authService.refresh(dto.refresh_token, requestMeta(req));
+    }
+
+    @Post('logout')
+    @HttpCode(200)
+    @ApiOperation({ summary: 'Revoke this device session only' })
+    logout(@Body() dto: RefreshTokenDto, @Req() req: Request) {
+        return this.authService.logout(dto.refresh_token, requestMeta(req));
     }
 }

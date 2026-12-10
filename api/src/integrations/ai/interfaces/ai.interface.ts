@@ -1,86 +1,45 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
-export interface AIGenerateOptions {
-    provider?: AiProvider;
-    model?: AiModel;
-    system?: string;
-    prompt: string;
-    schema?: z.ZodSchema;
-    output?: 'json' | 'no-schema';
-    temperature?: number;
-    maxTokens?: number;
-    topP?: number;
-    frequencyPenalty?: number;
-    presencePenalty?: number;
-}
+export type AiChatMessage = { role: 'user' | 'assistant'; content: string };
 
-export interface AIGenerateTextResponse {
-    response: string;
-    usage?: AICostResponse
-}
-
-export interface AIGenerateObjectResponse {
-    response: z.ZodSchema[] | null;
-    usage?: AICostResponse
-}
-
-
-
-export interface AIStreamTextOptions extends AIGenerateOptions {
-    onToken?: (token: string) => void;
-    onComplete?: (fullText: string) => void;
-}
-
-export interface AIModelInfo {
-    provider: AiProvider;
-    model: AiModel;
-}
-
-export interface AICost {
-    provider?: AiProvider,
-    model?: AiModel,
-    inputTokens: number,
-    outputTokens: number,
-}
-
-export interface AICostResponse {
+export interface AiUsage {
     inputTokens: number;
     outputTokens: number;
     totalTokens: number;
-    inputRate: number;
-    outputRate: number;
-    inputCost: number;
-    outputCost: number;
-    totalCost: number;
 }
 
-export const AiProviders = {
-    openai: 'openai',
-    grok: 'grok',
-    gemini: 'gemini',
-} as const;
-
-export const AiModels = {
-    openai: {
-        gpt4o: 'gpt-4o',
-        gpt4oMini: 'gpt-4o-mini',
-        gpt4Turbo: 'gpt-4-turbo',
-        gpt4: 'gpt-4',
-        gpt35Turbo: 'gpt-3.5-turbo',
-    },
-    grok: {
-        grokBeta: 'grok-beta',
-        grokPro: 'grok-pro',
-    },
-    gemini: {
-        geminiPro: 'gemini-pro',
-        geminiProVision: 'gemini-pro-vision',
-        gemini15Pro: 'gemini-1.5-pro',
-        gemini15Flash: 'gemini-1.5-flash',
-    }
+export interface AiTextRequest {
+    model: string;
+    /** Integration SKU for usage stats, e.g. "summary_short". */
+    sku: string;
+    system?: string;
+    prompt?: string;
+    messages?: AiChatMessage[];
+    maxOutputTokens?: number;
+    temperature?: number;
+    signal?: AbortSignal;
+    timeoutMs?: number;
 }
 
-export type AiProvider = typeof AiProviders[keyof typeof AiProviders];
-export type AiModel = string;
+export interface AiObjectRequest<S extends z.ZodTypeAny> extends AiTextRequest {
+    schema: S;
+    image?: { data: Buffer; mediaType: string };
+}
 
+export interface WebSearchOptions {
+    enabled: boolean;
+    city?: string;
+    country?: string;
+}
 
+export interface AiStreamRequest extends AiTextRequest {
+    webSearch?: WebSearchOptions;
+}
+
+/** Normalized streaming events (provider shapes never leave the adapter). */
+export type AiStreamEvent =
+    | { type: 'text'; delta: string }
+    | { type: 'search'; query?: string }
+    | { type: 'search-done' }
+    | { type: 'source'; url: string; title?: string }
+    | { type: 'finish'; usage: AiUsage; text: string; searches: number };

@@ -1,0 +1,83 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Check, Crosshair, Heart, Bookmark, type LucideIcon } from "lucide-react";
+import { categoryStyle } from "@/config/categories";
+import type { MapMarker } from "@/stores/map";
+
+const iconCache = new Map<string, string>();
+
+/** Lucide icon as an SVG string (cached), for plain-DOM Google Advanced Markers. */
+const iconSvg = (key: string, Icon: LucideIcon, size: number, extra: Record<string, unknown> = {}) => {
+    const k = `${key}:${size}:${JSON.stringify(extra)}`;
+    let svg = iconCache.get(k);
+    if (!svg) {
+        svg = renderToStaticMarkup(createElement(Icon, { size, strokeWidth: 2.2, "aria-hidden": true, ...extra }));
+        iconCache.set(k, svg);
+    }
+    return svg;
+};
+
+export interface MarkerVisualState {
+    hovered: boolean;
+    selected: boolean;
+}
+
+/** Builds the DOM for one TripMe marker (DESIGN.MD map markers). */
+export const buildMarkerElement = (marker: MapMarker, state: MarkerVisualState): HTMLElement => {
+    const style = categoryStyle(marker.category);
+    const el = document.createElement("div");
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", marker.label);
+    el.tabIndex = 0;
+
+    if (marker.variant === "origin" || marker.variant === "destination") {
+        el.className = "tm-od";
+        el.textContent = marker.text ?? (marker.variant === "origin" ? "A" : "B");
+        return el;
+    }
+
+    if (marker.variant === "numbered") {
+        el.className = `tm-num${state.selected ? " is-selected" : ""}${state.hovered ? " is-hover" : ""}`;
+        el.style.background = style.color;
+        el.innerHTML = `${marker.number ?? ""}<span class="tm-nb" style="color:${style.color}">${iconSvg(marker.category, style.icon, 11)}</span>`;
+        return el;
+    }
+
+    el.className = `tm-marker${state.selected ? " is-selected" : ""}${state.hovered ? " is-hover" : ""}${marker.visited ? " is-visited" : ""}`;
+    const size = state.selected ? 22 : 18;
+    let badge = "";
+    if (marker.favorite) badge = `<span class="tm-badge" style="background:#d64561">${iconSvg("fav", Heart, 9, { fill: "currentColor" })}</span>`;
+    else if (marker.saved) badge = `<span class="tm-badge" style="background:#a9583e">${iconSvg("saved", Bookmark, 9, { fill: "currentColor" })}</span>`;
+    else if (marker.visited) badge = `<span class="tm-badge" style="background:#2f7d4a">${iconSvg("vis", Check, 10)}</span>`;
+    el.innerHTML = `<div class="tm-pin" style="background:${style.color}"><span>${iconSvg(marker.category, style.icon, size)}</span></div>${badge}`;
+    return el;
+};
+
+export const buildUserElement = (heading: number | null): HTMLElement => {
+    const el = document.createElement("div");
+    el.className = "tm-me";
+    el.setAttribute("aria-label", "Your location");
+    el.innerHTML = `${heading != null ? `<div class="tm-me-cone" style="transform:translate(-50%,-50%) rotate(${heading - 30}deg)"></div>` : ""}<div class="tm-me-dot"></div>`;
+    return el;
+};
+
+export const buildVirtualElement = (): HTMLElement => {
+    const el = document.createElement("div");
+    el.className = "tm-vpin";
+    el.setAttribute("aria-label", "Exploring point");
+    el.innerHTML = iconSvg("crosshair", Crosshair, 22);
+    return el;
+};
+
+export const buildClusterElement = (count: number, color: string): HTMLElement => {
+    const el = document.createElement("div");
+    const size = Math.min(52, 36 + Math.log2(count) * 3);
+    el.className = "tm-cluster";
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.style.background = color;
+    el.style.boxShadow = `0 0 0 7px ${color}40, 0 2px 4px rgba(20,20,19,.3)`;
+    el.textContent = String(count);
+    el.setAttribute("aria-label", `${count} places, zoom in`);
+    return el;
+};

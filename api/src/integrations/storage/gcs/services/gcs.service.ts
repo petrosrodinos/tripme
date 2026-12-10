@@ -24,7 +24,7 @@ export class GcsService {
             return await this.gcsAdapter.uploadImage(request);
         } catch (error) {
             this.logger.error('Upload image error:', error);
-            throw new Error(`Failed to upload image: ${error.message}`);
+            throw new Error(`Failed to upload image: ${error.message}`, { cause: error });
         }
     }
 
@@ -33,7 +33,7 @@ export class GcsService {
             return await this.gcsAdapter.deleteImage(request);
         } catch (error) {
             this.logger.error('Delete image error:', error);
-            throw new Error(`Failed to delete image: ${error.message}`);
+            throw new Error(`Failed to delete image: ${error.message}`, { cause: error });
         }
     }
 
@@ -42,7 +42,7 @@ export class GcsService {
             return await this.gcsAdapter.listImages(request);
         } catch (error) {
             this.logger.error('List images error:', error);
-            throw new Error(`Failed to list images: ${error.message}`);
+            throw new Error(`Failed to list images: ${error.message}`, { cause: error });
         }
     }
 
@@ -51,8 +51,16 @@ export class GcsService {
             return await this.gcsAdapter.getSignedUrl(filename, folder, expiresInMinutes);
         } catch (error) {
             this.logger.error('Get signed URL error:', error);
-            throw new Error(`Failed to get signed URL: ${error.message}`);
+            throw new Error(`Failed to get signed URL: ${error.message}`, { cause: error });
         }
+    }
+
+    public async getSignedUrlForPath(path: string, expiresInMinutes = 60): Promise<string> {
+        return this.gcsAdapter.getSignedUrlForPath(path, expiresInMinutes);
+    }
+
+    public isConfigured(): boolean {
+        return this.gcsAdapter.isConfigured();
     }
 
     public async uploadImageFromBuffer(
@@ -60,6 +68,7 @@ export class GcsService {
         filename: string,
         contentType: string,
         folder?: string,
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for callers; objects use the bucket default
         isPublic: boolean = false
     ): Promise<UploadImageResponse> {
         const request: UploadImageRequest = {
@@ -98,7 +107,7 @@ export class GcsService {
             return results;
         } catch (error) {
             this.logger.error('Upload multiple images error:', error.message);
-            throw new Error(`Failed to upload multiple images: ${error.message}`);
+            throw new Error(`Failed to upload multiple images: ${error.message}`, { cause: error });
         }
     }
 
@@ -107,7 +116,7 @@ export class GcsService {
             return await this.gcsAdapter.downloadImage(request);
         } catch (error) {
             this.logger.error('Download image error:', error);
-            throw new Error(`Failed to download image: ${error.message}`);
+            throw new Error(`Failed to download image: ${error.message}`, { cause: error });
         }
     }
 

@@ -54,7 +54,7 @@ export class TemplateService {
             return compiledTemplate;
         } catch (error) {
             this.logger.error(`Failed to load template ${templateName}:`, error);
-            throw new Error(`Template ${templateName} not found`);
+            throw new Error(`Template ${templateName} not found`, { cause: error });
         }
     }
 
@@ -64,7 +64,7 @@ export class TemplateService {
             return template(data);
         } catch (error) {
             this.logger.error(`Failed to render template ${templateName}:`, error);
-            throw new Error(`Failed to render template ${templateName}`);
+            throw new Error(`Failed to render template ${templateName}`, { cause: error });
         }
     }
 }

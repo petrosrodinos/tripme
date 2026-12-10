@@ -1,35 +1,26 @@
 import { z } from "zod";
 
+const email = z.string().trim().min(1, { message: "Enter your email" }).email({ message: "Enter a valid email" });
+const newPassword = z.string().min(8, { message: "Use at least 8 characters" }).max(128, { message: "Use at most 128 characters" });
+
 export const SignInSchema = z.object({
-    email: z.string().min(1, { message: "Please enter your email" }),
-    password: z
-        .string()
-        .min(1, {
-            message: "Please enter your password",
-        })
-        .min(6, {
-            message: "Password must be at least 6 characters long",
-        }),
+    email,
+    password: z.string().min(1, { message: "Enter your password" }),
 });
 
-export const SignUpSchema = z
-    .object({
-        email: z.string().min(1, { message: "Please enter your email" }),
-        password: z
-            .string()
-            .min(1, {
-                message: "Please enter your password",
-            })
-            .min(6, {
-                message: "Password must be at least 6 characters long",
-            }),
-        confirm_password: z.string(),
-    })
-    .refine((data: SignUpFormValues) => data.password === data.confirm_password, {
-        message: "Passwords don't match.",
-        path: ["confirm_password"],
-    });
+export const SignUpSchema = z.object({
+    display_name: z.string().trim().max(60, { message: "Use at most 60 characters" }).optional(),
+    email,
+    password: newPassword,
+});
 
+export const ForgotPasswordSchema = z.object({ email });
+
+export const ResetPasswordSchema = z
+    .object({ password: newPassword, confirm_password: z.string() })
+    .refine((d) => d.password === d.confirm_password, { message: "Passwords don't match", path: ["confirm_password"] });
 
 export type SignInFormValues = z.infer<typeof SignInSchema>;
 export type SignUpFormValues = z.infer<typeof SignUpSchema>;
+export type ForgotPasswordFormValues = z.infer<typeof ForgotPasswordSchema>;
+export type ResetPasswordFormValues = z.infer<typeof ResetPasswordSchema>;

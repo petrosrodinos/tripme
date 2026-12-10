@@ -1,22 +1,23 @@
-import Navbar from "@/components/layout/navbar";
-import { environments } from "@/config/environments";
 import { Outlet } from "react-router-dom";
+import { Logo } from "@/components/layout/logo";
+import { Routes } from "@/routes/routes";
+import { Link } from "react-router-dom";
 
+/** Centered single-column auth frame on the cream canvas (DESIGN.MD). */
 export default function AuthLayout() {
-  return (
-    <div className="h-full flex flex-col">
-      <Navbar />
-      <main className="flex-1 flex justify-center p-4 pt-8 sm:pt-12 overflow-y-auto">
-        <div className="w-full max-w-md space-y-6">
-          <div className="flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 h-6 w-6">
-              <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
-            </svg>
-            <h2 className="text-xl font-medium">{environments.APP_NAME}</h2>
-          </div>
-          <Outlet />
+    return (
+        <div className="min-h-dvh overflow-y-auto bg-canvas px-5 pb-10 pt-[calc(env(safe-area-inset-top)+40px)] text-ink">
+            <div className="mx-auto flex w-full max-w-[400px] flex-col gap-8">
+                <Link to={Routes.root} className="self-center">
+                    <Logo size={40} withWordmark />
+                </Link>
+                <Outlet />
+                <p className="text-center caption text-muted-soft">
+                    <Link to={Routes.privacy} className="underline-offset-2 hover:underline">
+                        Privacy
+                    </Link>
+                </p>
+            </div>
         </div>
-      </main>
-    </div>
-  );
+    );
 }
