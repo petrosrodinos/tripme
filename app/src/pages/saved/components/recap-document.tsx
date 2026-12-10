@@ -20,7 +20,7 @@ export const RecapDocument: FC<RecapDocumentProps> = ({ recap, print }) => {
     return (
         <article className={cn("flex flex-col", print && "mx-auto max-w-[720px] bg-white p-2 text-[#141413]")}>
             <header>
-                <div className="overline">TripMe · Trip recap</div>
+                <div className="eyebrow">TripMe · Trip recap</div>
                 <h1 className="display-lg mt-1.5">{recap.title}</h1>
                 <p className="caption mt-1.5 flex flex-wrap items-center gap-x-1.5 text-muted-text tabular-nums">
                     {range && (

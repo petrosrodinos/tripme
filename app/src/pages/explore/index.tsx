@@ -20,7 +20,7 @@ import { SIGHT_CATEGORIES } from "@/features/places/interfaces/places.interfaces
 import { SearchBox } from "./components/search-box";
 import { NearbyList } from "./components/nearby-list";
 import { SearchResults } from "./components/search-results";
-import { CategoryChips, FiltersSheet, MoreFiltersMenu, RadiusControl, SortMenu } from "./components/explore-filters";
+import { CategoryChips, FiltersSheet, FiltersToggle, InlineFilters, SortMenu } from "./components/explore-filters";
 import { ExploreFabs, SearchAreaPill, ZoomControls } from "./components/map-controls";
 import { WeatherBanner, WeatherChip } from "./components/weather-chip";
 import { LocationBanner } from "./components/location-banner";
@@ -57,6 +57,7 @@ export default function ExplorePage() {
     const setLayer = useMapStore((s) => s.setLayer);
     const clearLayer = useMapStore((s) => s.clearLayer);
     const [filtersOpen, setFiltersOpen] = useState(false);
+    const [inlineFiltersOpen, setInlineFiltersOpen] = useState(false);
     const [ringUntil, setRingUntil] = useState(0);
     const [introClosed, setIntroClosed] = useState(false);
     const me = useMe();
@@ -187,16 +188,6 @@ export default function ExplorePage() {
             {/* Desktop / tablet panel header */}
             <div className="hidden flex-none px-6 pb-3 pt-5 md:block">
                 <SearchBox variant="panel" ref={panelSearchRef} />
-                {!searching && (
-                    <>
-                        <div className="mt-3">
-                            <CategoryChips selected={selectedCategories} />
-                        </div>
-                        <div className="mt-3">
-                            <RadiusControl radius={radius} units={units} onChange={changeRadius} />
-                        </div>
-                    </>
-                )}
                 <div className="mt-4 flex items-center justify-between gap-2">
                     <span className="title-sm min-w-0 truncate" aria-live="polite">
                         {countLabel}
@@ -204,11 +195,12 @@ export default function ExplorePage() {
                     {!searching && (
                         <div className="-mr-2 flex flex-none items-center">
                             <PlanMyDayButton />
-                            <MoreFiltersMenu />
+                            <FiltersToggle open={inlineFiltersOpen} onToggle={() => setInlineFiltersOpen((o) => !o)} />
                             <SortMenu sort={sort} />
                         </div>
                     )}
                 </div>
+                {!searching && inlineFiltersOpen && <InlineFilters categories={selectedCategories} radius={radius} units={units} onRadius={changeRadius} />}
             </div>
 
             {/* Phone sheet header */}

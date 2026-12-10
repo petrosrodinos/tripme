@@ -137,7 +137,7 @@ export const KeyFacts: FC<{ place: PlaceDetails }> = ({ place }) => {
             <div className="mt-2.5 grid grid-cols-2 gap-2">
                 {facts.map(([k, v]) => (
                     <div key={k} className="rounded-[10px] bg-surface-soft px-3 py-2.5">
-                        <div className="overline text-[11px] text-muted-text">{k}</div>
+                        <div className="eyebrow text-[11px] text-muted-text">{k}</div>
                         <div className="mt-0.5 text-base font-medium leading-snug text-ink">{v}</div>
                     </div>
                 ))}

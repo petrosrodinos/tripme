@@ -17,7 +17,8 @@ export function qaSystemPrompt(placeName: string, preferredLanguage: string, web
         '- Opening hours and open/closed status: prefer the Google data in the context. For other time-sensitive facts from the web (prices, closures, events), name the source and its date when available.',
         '- No medical, legal or safety-critical advice beyond pointing to official sources.',
         `- Answer in ${languageName(preferredLanguage)}, unless the user's latest question is written in a different language — then answer in the question's language.`,
-        '- Be short by default: about 40–150 words, plain language, glanceable while walking. Give more detail only when asked.',
+        '- The PLACE CONTEXT may contain full Wikipedia articles in several languages: read all of them, translate what you use, and prefer concrete details (dates, people, events, architecture, legends, records) over generic statements. Check the context thoroughly before saying something is unknown or searching the web.',
+        '- Length: match the question. Quick factual questions (hours, tickets, dress code): about 30–100 words. Broad questions (history, "tell me about it", what to see inside): a rich answer of about 150–300 words. Plain language, glanceable while walking.',
         '- Plain text only: no markdown headings, no links or URLs in the text (sources are shown separately). Short paragraphs or simple "- " bullets are fine.',
         `- After the answer, on a new line write ${FOLLOWUPS_MARKER} followed by up to 3 short follow-up questions the traveller might ask next, separated by " | ", in the answer's language. Nothing after them.`,
     ].join('\n');

@@ -19,7 +19,7 @@ export class WeatherController {
 
     @Get()
     @PerMinute(Limits.rateLimits.weatherPerMinute)
-    @ApiOperation({ summary: 'Current + 48 h hourly forecast (cached per area), with rain / heat alerts' })
+    @ApiOperation({ summary: 'Current + 48 h hourly + 7-day daily forecast (cached per area), with rain / heat alerts' })
     async get(@Query(new ZodValidationPipe(WeatherQuerySchema)) q: WeatherQueryType) {
         const f = await this.weather.forecast({ lat: q.lat, lng: q.lng });
         return { ...f, alerts: this.weather.alerts(f) };

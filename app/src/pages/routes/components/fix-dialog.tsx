@@ -19,7 +19,7 @@ interface FixDialogProps {
 
 const Brief: FC<{ title: string; brief: ScheduleBrief; highlight?: boolean }> = ({ title, brief, highlight }) => (
     <div className={cn("flex-1 rounded-xl border border-hairline p-3", highlight && "border-primary bg-primary-soft")}>
-        <div className="overline">{title}</div>
+        <div className="eyebrow">{title}</div>
         <div className={cn("mt-1 text-[15px] font-semibold", brief.issues ? "text-warning" : "text-success")}>{getTimingIssuesLabel(brief.issues)}</div>
         <div className="caption text-muted-text tabular-nums">
             {formatSeconds(brief.total_s)} · ends {brief.end_local}

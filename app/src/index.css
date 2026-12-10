@@ -261,11 +261,12 @@
 @utility caption {
   font: 500 13px/1.35 var(--font-sans);
 }
-@utility overline {
+/* Uppercase section label (DESIGN.MD "overline"). Not named `overline`: that is Tailwind's built-in
+   text-decoration utility, which draws a line above the text and wins over a same-named custom utility. */
+@utility eyebrow {
   font: 600 12px/1.3 var(--font-sans);
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  text-decoration: none; /* Tailwind's built-in `overline` draws a line above the text */
   color: var(--muted-text);
 }
 @utility tab-label {

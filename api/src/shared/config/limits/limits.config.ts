@@ -30,14 +30,15 @@ export const Limits = {
         cacheMissesPerHour: 40,
     },
     qa: {
-        promptVersion: 'v1',
+        // v2: full multi-language articles in context; longer answers for broad questions.
+        promptVersion: 'v2',
         maxQuestionChars: 500,
         historyMessages: 20,
         maxMessagesPerConversation: 100,
         maxWebSearchesPerAnswer: 3,
         perHour: 30,
         perDay: 150,
-        maxOutputTokens: 700,
+        maxOutputTokens: 1200,
         groundingChars: 14000,
     },
     lists: { maxLists: 100, maxItemsPerList: 1000, nameMax: 60, noteMax: 500 },

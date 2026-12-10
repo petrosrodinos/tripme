@@ -29,7 +29,7 @@ export class WeatherService {
         const cell = Limits.weather.gridCellMeters;
         this.usage.increment(UsageMetrics.WEATHER_REQUESTS);
         return this.cache.wrap(
-            `weather:${gridKey(point, cell)}`,
+            `weather:v2:${gridKey(point, cell)}`,
             Limits.weather.cacheTtlMs,
             () => this.adapter.forecast(gridCenter(point, cell)),
             () => this.usage.increment(UsageMetrics.WEATHER_CACHE_HIT),

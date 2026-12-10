@@ -1,7 +1,7 @@
 import type { FC } from "react";
-import { ArrowDownUp, SlidersHorizontal } from "lucide-react";
+import { ArrowDownUp, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuCheckboxItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -163,39 +163,33 @@ export const SortMenu: FC<{ sort: NearbySort; compact?: boolean }> = ({ sort, co
     );
 };
 
-/** Desktop "more filters" menu: saved places and indoor only. */
-export const MoreFiltersMenu: FC = () => {
-    const savedFilter = useExploreStore((s) => s.savedFilter);
-    const setSavedFilter = useExploreStore((s) => s.setSavedFilter);
-    const indoorOnly = useExploreStore((s) => s.indoorOnly);
-    const setIndoorOnly = useExploreStore((s) => s.setIndoorOnly);
-    const { data: lists } = useLists();
-    const active = savedFilter !== SavedFilters.ALL || indoorOnly;
+/** Desktop "Filters" button: shows / hides the inline filters panel; a dot marks active filters. */
+export const FiltersToggle: FC<{ open: boolean; onToggle: () => void }> = ({ open, onToggle }) => {
+    const active = useExploreStore((s) => s.categories.length > 0 || s.radius != null || s.indoorOnly || s.savedFilter !== SavedFilters.ALL);
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="relative gap-1.5" aria-label="More filters">
-                    <SlidersHorizontal className="size-3.5" /> <span className="hidden lg:inline">Filters</span>
-                    {active && <span className="absolute right-1 top-1.5 size-2 rounded-full bg-primary" />}
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuCheckboxItem checked={indoorOnly} onCheckedChange={(v) => setIndoorOnly(!!v)}>
-                    Indoor places only
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>Saved places</DropdownMenuLabel>
-                <DropdownMenuRadioGroup value={savedFilter} onValueChange={setSavedFilter}>
-                    <DropdownMenuRadioItem value={SavedFilters.ALL}>All places</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value={SavedFilters.HIDE}>Hide places I've saved</DropdownMenuRadioItem>
-                    {(lists ?? []).map((l) => (
-                        <DropdownMenuRadioItem key={l.id} value={l.id}>
-                            Only “{l.name}”
-                        </DropdownMenuRadioItem>
-                    ))}
-                </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <Button variant="ghost" size="sm" className="relative gap-1.5" aria-expanded={open} aria-controls="explore-inline-filters" onClick={onToggle}>
+            <SlidersHorizontal className="size-3.5" /> <span className="hidden lg:inline">Filters</span>
+            <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+            {active && !open && <span className="absolute right-1 top-1.5 size-2 rounded-full bg-primary" />}
+        </Button>
     );
 };
 
+/** Desktop inline filters panel (categories, radius, indoor, saved places), shown under the results header. */
+export const InlineFilters: FC<{ categories: PlaceCategory[]; radius: number; units: Unit; onRadius: (r: number) => void }> = ({ categories, radius, units, onRadius }) => {
+    const indoorOnly = useExploreStore((s) => s.indoorOnly);
+    const setIndoorOnly = useExploreStore((s) => s.setIndoorOnly);
+    return (
+        <div id="explore-inline-filters" className="mt-3 flex flex-col gap-3">
+            <CategoryChips selected={categories} />
+            <RadiusControl radius={radius} units={units} onChange={onRadius} />
+            <div className="grid grid-cols-[1fr_auto] items-center gap-3">
+                <SavedFilterSelect />
+                <label className="flex min-h-11 items-center gap-2 whitespace-nowrap text-sm">
+                    Indoor only
+                    <Switch checked={indoorOnly} onCheckedChange={setIndoorOnly} />
+                </label>
+            </div>
+        </div>
+    );
+};
