@@ -1,19 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PostgresHealthChecker } from './checkers/postgres.health';
 import type { HealthQueryType } from './dto/health-query.schema';
-import {
-    HealthCheckStatus,
-    HealthServiceName,
-    type HealthResponse,
-} from './interfaces/health.interface';
+import { HealthCheckStatus, HealthServiceName, type HealthResponse } from './interfaces/health.interface';
 
 @Injectable()
 export class HealthService {
     private readonly startedAt = Date.now();
 
-    constructor(
-        private readonly postgresHealthChecker: PostgresHealthChecker,
-    ) {}
+    constructor(private readonly postgresHealthChecker: PostgresHealthChecker) {}
 
     async check(query: HealthQueryType): Promise<HealthResponse> {
         const timestamp = new Date().toISOString();

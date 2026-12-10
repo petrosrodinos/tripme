@@ -29,10 +29,7 @@ export class WikipediaService {
             maxlag: '5',
             origin: '*',
         });
-        const data = await this.calls.track(Integrations.WIKIPEDIA, 'geosearch', (signal) =>
-            fetchJson(`${wikipediaApi(lang)}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }),
-            { timeoutMs: 6000 },
-        );
+        const data = await this.calls.track(Integrations.WIKIPEDIA, 'geosearch', (signal) => fetchJson(`${wikipediaApi(lang)}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }), { timeoutMs: 6000 });
         const pages: any[] = data?.query?.pages ?? [];
         return pages
             .filter((p) => p.coordinates?.[0])
@@ -50,8 +47,10 @@ export class WikipediaService {
     /** Article summary (REST `page/summary`). Returns null when the article does not exist. */
     async summary(title: string, lang: string): Promise<WikiSummary | null> {
         try {
-            const data = await this.calls.track(Integrations.WIKIPEDIA, 'page_summary', (signal) =>
-                fetchJson(`${wikipediaRest(lang)}/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}?redirect=true`, { headers: WIKIMEDIA_HEADERS, signal }),
+            const data = await this.calls.track(
+                Integrations.WIKIPEDIA,
+                'page_summary',
+                (signal) => fetchJson(`${wikipediaRest(lang)}/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}?redirect=true`, { headers: WIKIMEDIA_HEADERS, signal }),
                 { timeoutMs: 6000 },
             );
             if (!data || data.type === 'disambiguation' || !data.extract) return null;
@@ -75,13 +74,19 @@ export class WikipediaService {
     /** Longer plain-text intro + first sections, used as grounding for "Read more" summaries. */
     async extract(title: string, lang: string, maxChars = 6000): Promise<string | null> {
         const params = new URLSearchParams({
-            action: 'query', format: 'json', formatversion: '2', prop: 'extracts', explaintext: '1', exsectionformat: 'plain',
-            exchars: String(Math.min(10000, maxChars)), titles: title, redirects: '1', maxlag: '5', origin: '*',
+            action: 'query',
+            format: 'json',
+            formatversion: '2',
+            prop: 'extracts',
+            explaintext: '1',
+            exsectionformat: 'plain',
+            exchars: String(Math.min(10000, maxChars)),
+            titles: title,
+            redirects: '1',
+            maxlag: '5',
+            origin: '*',
         });
-        const data = await this.calls.track(Integrations.WIKIPEDIA, 'extract', (signal) =>
-            fetchJson(`${wikipediaApi(lang)}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }),
-            { timeoutMs: 6000 },
-        );
+        const data = await this.calls.track(Integrations.WIKIPEDIA, 'extract', (signal) => fetchJson(`${wikipediaApi(lang)}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }), { timeoutMs: 6000 });
         const page = data?.query?.pages?.[0];
         return page?.missing ? null : (page?.extract ?? null);
     }

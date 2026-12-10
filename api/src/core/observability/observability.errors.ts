@@ -2,7 +2,10 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { ErrorCodes } from '@/shared/config/error-codes';
 
 export class IntegrationUnavailableError extends HttpException {
-    constructor(public readonly integration: string, reason = 'temporarily unavailable') {
+    constructor(
+        public readonly integration: string,
+        reason = 'temporarily unavailable',
+    ) {
         super({ message: `${integration} is ${reason}`, code: ErrorCodes.Integrations.UNAVAILABLE, integration }, HttpStatus.SERVICE_UNAVAILABLE);
     }
 }

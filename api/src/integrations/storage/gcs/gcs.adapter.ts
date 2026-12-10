@@ -7,7 +7,7 @@ import {
     ListImagesRequest,
     ListImagesResponse,
     DownloadImageRequest,
-    DownloadImageResponse
+    DownloadImageResponse,
 } from './interfaces/gcs.interfaces';
 import { GcsConfig } from './config/gcs.config';
 import { DEFAULT_GCS_FOLDER } from './config/gcs-folders.config';
@@ -16,9 +16,7 @@ import { DEFAULT_GCS_FOLDER } from './config/gcs-folders.config';
 export class GcsAdapter {
     private readonly logger = new Logger(GcsAdapter.name);
 
-    constructor(
-        private gcsConfig: GcsConfig,
-    ) {}
+    constructor(private gcsConfig: GcsConfig) {}
 
     public isConfigured(): boolean {
         return !!this.gcsConfig.getStorageClient();
@@ -26,7 +24,6 @@ export class GcsAdapter {
 
     public async uploadImage(request: UploadImageRequest): Promise<UploadImageResponse> {
         try {
-
             const storage = this.gcsConfig.getStorageClient();
             const bucketName = request.bucket || this.gcsConfig.getBucketName();
             const bucket = storage.bucket(bucketName);
@@ -64,7 +61,7 @@ export class GcsAdapter {
                             size: parseInt(String(metadata.size)),
                             contentType: metadata.contentType,
                             bucket: bucketName,
-                            path: filename
+                            path: filename,
                         });
                     } catch (error) {
                         this.logger.error('Error getting metadata:', error);
@@ -91,7 +88,7 @@ export class GcsAdapter {
 
             return {
                 success: true,
-                filename: request.filename
+                filename: request.filename,
             };
         } catch (error) {
             this.logger.error('Delete error:', error);
@@ -111,7 +108,7 @@ export class GcsAdapter {
 
             const [files] = await bucket.getFiles({
                 prefix,
-                maxResults
+                maxResults,
             });
 
             const documents = await Promise.all(
@@ -124,14 +121,14 @@ export class GcsAdapter {
                         url,
                         size: parseInt(String(metadata.size)),
                         contentType: metadata.contentType,
-                        created: new Date(metadata.timeCreated)
+                        created: new Date(metadata.timeCreated),
                     };
-                })
+                }),
             );
 
             return {
                 documents,
-                nextPageToken: files.length === maxResults ? 'has_more' : undefined
+                nextPageToken: files.length === maxResults ? 'has_more' : undefined,
             };
         } catch (error) {
             this.logger.error('List documents error:', error);
@@ -190,7 +187,7 @@ export class GcsAdapter {
 
             return {
                 buffer: Buffer.from(buffer),
-                contentType: metadata.contentType || 'application/octet-stream'
+                contentType: metadata.contentType || 'application/octet-stream',
             };
         } catch (error) {
             this.logger.error('Download image error:', error);

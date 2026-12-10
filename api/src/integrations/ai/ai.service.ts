@@ -126,9 +126,7 @@ export class AiService {
             ? {
                   web_search: (this.provider as any).tools.webSearch({
                       searchContextSize: 'low',
-                      ...(req.webSearch?.country || req.webSearch?.city
-                          ? { userLocation: { type: 'approximate', city: req.webSearch?.city, country: req.webSearch?.country } }
-                          : {}),
+                      ...(req.webSearch?.country || req.webSearch?.city ? { userLocation: { type: 'approximate', city: req.webSearch?.city, country: req.webSearch?.country } } : {}),
                   }),
               }
             : undefined;

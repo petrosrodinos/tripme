@@ -7,7 +7,7 @@ import { EmailTemplate } from '../interfaces/mail.interfaces';
 @Injectable()
 export class TemplateService {
     private readonly logger = new Logger(TemplateService.name);
-    private readonly templatesPath = path.join(process.cwd(), 'dist', 'integrations', 'notifications', 'templates');
+    private readonly templatesPath = path.join(__dirname, '..', '..', 'templates'); // assets are copied next to the compiled code (nest-cli.json)
     private compiledTemplates = new Map<string, HandlebarsTemplateDelegate>();
 
     constructor() {
@@ -22,13 +22,13 @@ export class TemplateService {
                 weekday: 'long',
                 year: 'numeric',
                 month: 'long',
-                day: 'numeric'
+                day: 'numeric',
             });
         });
 
         Handlebars.registerHelper('formatPrice', (price: number) => {
             if (typeof price !== 'number') return '0.00';
-            return (price).toFixed(2);
+            return price.toFixed(2);
         });
 
         Handlebars.registerHelper('eq', (a: any, b: any) => {

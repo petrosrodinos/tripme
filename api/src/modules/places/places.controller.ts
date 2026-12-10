@@ -9,12 +9,18 @@ import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { Limits } from '@/shared/config/limits/limits.config';
 import { openSse } from '@/shared/utils/sse/sse.utils';
 import {
-    AutocompleteQuerySchema, type AutocompleteQueryType,
-    NearbyQuerySchema, type NearbyQueryType,
-    PhotoQuerySchema, type PhotoQueryType,
-    PlaceDetailsQuerySchema, type PlaceDetailsQueryType,
-    SearchQuerySchema, type SearchQueryType,
-    SummaryQuerySchema, type SummaryQueryType,
+    AutocompleteQuerySchema,
+    type AutocompleteQueryType,
+    NearbyQuerySchema,
+    type NearbyQueryType,
+    PhotoQuerySchema,
+    type PhotoQueryType,
+    PlaceDetailsQuerySchema,
+    type PlaceDetailsQueryType,
+    SearchQuerySchema,
+    type SearchQueryType,
+    SummaryQuerySchema,
+    type SummaryQueryType,
 } from './dto/places-query.schema';
 import { ResolvePlaceDto } from './dto/resolve-place.dto';
 import { IdentifyPlaceDto } from './dto/identify-place.dto';

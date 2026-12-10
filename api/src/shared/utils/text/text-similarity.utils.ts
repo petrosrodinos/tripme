@@ -1,11 +1,64 @@
 const STOP_WORDS = new Set([
-    'the', 'of', 'and', 'de', 'la', 'le', 'les', 'du', 'des', 'di', 'del', 'della', 'el', 'los', 'las', 'der', 'die', 'das', 'von',
-    'st', 'saint', 'san', 'santa', 'agios', 'agia', 'ag', 'church', 'museum', 'temple', 'ancient', 'old', 'holy',
+    'the',
+    'of',
+    'and',
+    'de',
+    'la',
+    'le',
+    'les',
+    'du',
+    'des',
+    'di',
+    'del',
+    'della',
+    'el',
+    'los',
+    'las',
+    'der',
+    'die',
+    'das',
+    'von',
+    'st',
+    'saint',
+    'san',
+    'santa',
+    'agios',
+    'agia',
+    'ag',
+    'church',
+    'museum',
+    'temple',
+    'ancient',
+    'old',
+    'holy',
 ]);
 
 const GREEK_TO_LATIN: Record<string, string> = {
-    α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o',
-    π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o',
+    α: 'a',
+    β: 'v',
+    γ: 'g',
+    δ: 'd',
+    ε: 'e',
+    ζ: 'z',
+    η: 'i',
+    θ: 'th',
+    ι: 'i',
+    κ: 'k',
+    λ: 'l',
+    μ: 'm',
+    ν: 'n',
+    ξ: 'x',
+    ο: 'o',
+    π: 'p',
+    ρ: 'r',
+    σ: 's',
+    ς: 's',
+    τ: 't',
+    υ: 'y',
+    φ: 'f',
+    χ: 'ch',
+    ψ: 'ps',
+    ω: 'o',
 };
 
 /** Lowercase, strip diacritics and punctuation, transliterate Greek. */
@@ -17,7 +70,10 @@ export function normalizeName(name: string): string {
         .split('')
         .map((ch) => GREEK_TO_LATIN[ch] ?? ch)
         .join('');
-    return base.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    return base
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
 function tokens(name: string): string[] {

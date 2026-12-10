@@ -45,7 +45,11 @@ export class AdminService {
                 const errors7 = sum(rows, 'error_count');
                 const callsToday = sum(todayRows, 'call_count');
                 const errorsToday = sum(todayRows, 'error_count');
-                const lastSuccess = rows.map((r) => r.last_success_at).filter(Boolean).sort((a, b) => b!.getTime() - a!.getTime())[0] ?? null;
+                const lastSuccess =
+                    rows
+                        .map((r) => r.last_success_at)
+                        .filter(Boolean)
+                        .sort((a, b) => b!.getTime() - a!.getTime())[0] ?? null;
                 const lastErrorRow = rows.filter((r) => r.last_error_at).sort((a, b) => b.last_error_at!.getTime() - a.last_error_at!.getTime())[0];
                 const p95 = Math.max(0, ...todayRows.map((r) => r.p95_ms));
                 const state = live.find((l) => l.integration === name)!;
@@ -100,10 +104,25 @@ export class AdminService {
                     failure_rate: questions ? Math.round((metric(date, 'qa.failed') / questions) * 1000) / 10 : 0,
                     avg_latency_ms: questions ? Math.round(metric(date, 'qa.latency_ms_total') / questions) : 0,
                 },
-                summaries: { generated: metric(date, 'summary.generated'), cache_hits: metric(date, 'summary.cache_hit'), no_sources: metric(date, 'summary.no_sources'), failed: metric(date, 'summary.failed') },
+                summaries: {
+                    generated: metric(date, 'summary.generated'),
+                    cache_hits: metric(date, 'summary.cache_hit'),
+                    no_sources: metric(date, 'summary.no_sources'),
+                    failed: metric(date, 'summary.failed'),
+                },
                 nearby: { requests: nearby, cache_hit_rate: nearby ? Math.round((metric(date, 'nearby.cache_hit') / nearby) * 1000) / 10 : 0 },
-                day_plans: { success: metric(date, 'day_plan', 'success'), repaired: metric(date, 'day_plan', 'repaired'), failed: metric(date, 'day_plan', 'failed'), too_few: metric(date, 'day_plan', 'too_few') },
-                photo_lookups: { high: metric(date, 'photo_lookup', 'high'), medium: metric(date, 'photo_lookup', 'medium'), none: metric(date, 'photo_lookup', 'none'), error: metric(date, 'photo_lookup', 'error') },
+                day_plans: {
+                    success: metric(date, 'day_plan', 'success'),
+                    repaired: metric(date, 'day_plan', 'repaired'),
+                    failed: metric(date, 'day_plan', 'failed'),
+                    too_few: metric(date, 'day_plan', 'too_few'),
+                },
+                photo_lookups: {
+                    high: metric(date, 'photo_lookup', 'high'),
+                    medium: metric(date, 'photo_lookup', 'medium'),
+                    none: metric(date, 'photo_lookup', 'none'),
+                    error: metric(date, 'photo_lookup', 'error'),
+                },
                 weather: { requests: weather, cache_hit_rate: weather ? Math.round((metric(date, 'weather.cache_hit') / weather) * 1000) / 10 : 0 },
                 offline_packs: { built: packs, failed: metric(date, 'offline_pack.failed'), avg_bytes: packs ? Math.round(metric(date, 'offline_pack.bytes_total') / packs) : 0 },
             };

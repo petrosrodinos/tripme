@@ -27,9 +27,7 @@ export class PlaceSearchService {
         const results = await this.cache.wrap<GooglePlace[]>(key, 10 * 60_000, () =>
             this.google.textSearch({ query, language, bias: near ? { center: near, radiusM: 20000 } : undefined, maxResults: 10 }),
         );
-        const stored = await this.store.persist(
-            results.map((g) => ({ name: g.name, location: g.location, category: categoryFromGoogleTypes(g.primary_type, g.types), google: g })),
-        );
+        const stored = await this.store.persist(results.map((g) => ({ name: g.name, location: g.location, category: categoryFromGoogleTypes(g.primary_type, g.types), google: g })));
         return {
             data: stored.map((s, i) => ({
                 id: s.id,

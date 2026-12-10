@@ -12,8 +12,7 @@ import { validateEnv } from './env.validation';
             load: [envConfig],
             validate: validateEnv,
         }),
-
     ],
     exports: [NestConfigModule],
 })
-export class ConfigModule { }
+export class ConfigModule {}

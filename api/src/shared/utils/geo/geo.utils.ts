@@ -117,7 +117,8 @@ export function projectOntoPolyline(point: LatLng, line: LatLng[]): { offsetM: n
         const b = line[i];
         const segLen = haversineMeters(a, b);
         const cos = Math.cos(toRad(a.lat));
-        const ax = 0, ay = 0;
+        const ax = 0,
+            ay = 0;
         const bx = (b.lng - a.lng) * cos * METERS_PER_DEG_LAT;
         const by = (b.lat - a.lat) * METERS_PER_DEG_LAT;
         const px = (point.lng - a.lng) * cos * METERS_PER_DEG_LAT;

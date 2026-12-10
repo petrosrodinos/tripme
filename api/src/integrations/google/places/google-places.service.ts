@@ -80,8 +80,10 @@ export class GooglePlacesService {
         if (params.sessionToken) body.sessionToken = params.sessionToken;
         if (params.bias) body.locationBias = { circle: { center: { latitude: params.bias.lat, longitude: params.bias.lng }, radius: 20000 } };
         if (params.origin) body.origin = { latitude: params.origin.lat, longitude: params.origin.lng };
-        const data = await this.calls.track(Integrations.GOOGLE_PLACES, 'autocomplete', (signal) =>
-            fetchJson(`${GOOGLE_PLACES_BASE}/places:autocomplete`, { body, headers: { 'X-Goog-Api-Key': this.google.apiKey }, signal }),
+        const data = await this.calls.track(
+            Integrations.GOOGLE_PLACES,
+            'autocomplete',
+            (signal) => fetchJson(`${GOOGLE_PLACES_BASE}/places:autocomplete`, { body, headers: { 'X-Goog-Api-Key': this.google.apiKey }, signal }),
             { retries: 0, timeoutMs: 4000 },
         );
         return (data?.suggestions ?? [])

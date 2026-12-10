@@ -133,7 +133,9 @@ export class DayPlansService {
                     dto.list_id
                         ? `This list has only ${sights.length} place${sights.length === 1 ? '' : 's'} we can plan with.`
                         : `We found only ${sights.length} matching place${sights.length === 1 ? '' : 's'} nearby.`,
-                    dto.list_id ? ['Add more places to the list', 'Plan from your location instead'] : ['Choose more categories', 'Pick a longer time or a different travel mode for a wider area', 'Start from a more central place'],
+                    dto.list_id
+                        ? ['Add more places to the list', 'Plan from your location instead']
+                        : ['Choose more categories', 'Pick a longer time or a different travel mode for a wider area', 'Start from a more central place'],
                 );
             }
             if (signal.aborted) return;
@@ -142,7 +144,10 @@ export class DayPlansService {
             yield { event: 'progress', data: { step: 'checking_hours', message: 'Checking hours and weather…' } satisfies PlanProgress };
             const all = [...sights, ...food];
             const [hoursMap, forecast] = await Promise.all([
-                this.sources.hoursFor(all.map((c) => ({ id: c.id, google_place_id: c.google_place_id })), language),
+                this.sources.hoursFor(
+                    all.map((c) => ({ id: c.id, google_place_id: c.google_place_id })),
+                    language,
+                ),
                 this.weather.forecast(dto.start).catch(() => null),
             ]);
             const sun = SunCalc.getTimes(new Date(windowStart.getTime() + 6 * 3600_000), dto.start.lat, dto.start.lng);
@@ -331,9 +336,7 @@ export class DayPlansService {
         }
         let food: Candidate[] = [];
         if (dto.coffee_break || dto.lunch_break) {
-            const r = await this.nearby
-                .nearby({ center: dto.start, radiusM: Math.min(radius, 2000), categories: ['FOOD'], sort: 'top_rated', language, limit: 15, prewarm: false })
-                .catch(() => null);
+            const r = await this.nearby.nearby({ center: dto.start, radiusM: Math.min(radius, 2000), categories: ['FOOD'], sort: 'top_rated', language, limit: 15, prewarm: false }).catch(() => null);
             food = (r?.data ?? []).map((p) => ({
                 id: p.id,
                 name: p.name,
@@ -364,7 +367,18 @@ export class DayPlansService {
     }
 
     private async askAi(
-        ctx: { dto: DayPlanDto; pace: Pace; hours: number; windowStart: Date; windowEnd: Date; offset: number; sun: ReturnType<typeof SunCalc.getTimes>; rainy: { time: string }[]; forecast: WeatherForecast | null; language: string },
+        ctx: {
+            dto: DayPlanDto;
+            pace: Pace;
+            hours: number;
+            windowStart: Date;
+            windowEnd: Date;
+            offset: number;
+            sun: ReturnType<typeof SunCalc.getTimes>;
+            rainy: { time: string }[];
+            forecast: WeatherForecast | null;
+            language: string;
+        },
         sights: Candidate[],
         food: Candidate[],
         hoursMap: Map<string, CachedHours>,
@@ -404,7 +418,9 @@ export class DayPlansService {
             !dto.coffee_break && !dto.lunch_break ? '- Do not include breaks.' : '',
             rainy.length && dto.prefer_indoor_if_rain !== false ? '- Rain is likely during some hours: put indoor places during rainy hours.' : '',
             `- Viewpoints are best near golden hour (from ${local(sun.goldenHour)}; sunset ${local(sun.sunset)}).`,
-            dto.free_only ? '- The traveller wants free entry only: prefer places that are typically free to visit (parks, viewpoints, squares, churches, landmarks seen from outside); avoid paid museums and attractions.' : '',
+            dto.free_only
+                ? '- The traveller wants free entry only: prefer places that are typically free to visit (parks, viewpoints, squares, churches, landmarks seen from outside); avoid paid museums and attractions.'
+                : '',
             dto.wheelchair_only ? '- The traveller needs wheelchair access: avoid places that are obviously not accessible (hilltop ruins, towers with stairs).' : '',
             `- "why" is one short sentence (≤ 18 words) in ${languageName(language)} on why this stop fits. "title" is a short plan title in ${languageName(language)}.`,
         ]
@@ -422,7 +438,16 @@ export class DayPlansService {
         ]
             .filter(Boolean)
             .join('\n\n');
-        const { object } = await this.ai.generateObject({ model: this.ai.models.planner, sku: repair ? 'day_plan_repair' : 'day_plan', schema: PlanSchema, system, prompt, maxOutputTokens: 1500, signal, timeoutMs: 30000 });
+        const { object } = await this.ai.generateObject({
+            model: this.ai.models.planner,
+            sku: repair ? 'day_plan_repair' : 'day_plan',
+            schema: PlanSchema,
+            system,
+            prompt,
+            maxOutputTokens: 1500,
+            signal,
+            timeoutMs: 30000,
+        });
         return object;
     }
 
@@ -433,9 +458,19 @@ export class DayPlansService {
      * lengthen visits. Every change is re-checked against legs and opening hours.
      */
     private async fitWindow(
-        ctx: { dto: DayPlanDto; end: (LatLng & { label?: string }) | undefined; departure: Date; hoursMap: Map<string, CachedHours>; offset: number; windowEnd: Date; rainy: boolean; forecast: WeatherForecast | null; signal: AbortSignal },
+        ctx: {
+            dto: DayPlanDto;
+            end: (LatLng & { label?: string }) | undefined;
+            departure: Date;
+            hoursMap: Map<string, CachedHours>;
+            offset: number;
+            windowEnd: Date;
+            rainy: boolean;
+            forecast: WeatherForecast | null;
+            signal: AbortSignal;
+        },
         stops: (ScheduleStop & { visit_minutes: number; notability: number })[],
-        result: Awaited<ReturnType<DayPlansService["evaluate"]>>,
+        result: Awaited<ReturnType<DayPlansService['evaluate']>>,
         sights: Candidate[],
         notes: string[],
     ) {
@@ -502,7 +537,11 @@ export class DayPlansService {
                 const victim = stops[i];
                 let done = false;
                 // Try other positions, nearest first.
-                const positions = stops.map((_, j) => j).filter((j) => j !== i).sort((a, b) => Math.abs(a - i) - Math.abs(b - i)).slice(0, 4);
+                const positions = stops
+                    .map((_, j) => j)
+                    .filter((j) => j !== i)
+                    .sort((a, b) => Math.abs(a - i) - Math.abs(b - i))
+                    .slice(0, 4);
                 for (const j of positions) {
                     if (budget-- <= 0) break;
                     const moved = stops.filter((_, k) => k !== i);
@@ -523,7 +562,18 @@ export class DayPlansService {
                     for (const c of indoor) {
                         if (budget-- <= 0) break;
                         tried.add(c.id);
-                        const swap: Stop = { label: c.name, lat: c.lat, lng: c.lng, place_id: c.id, google_place_id: c.google_place_id ?? undefined, category: c.category, visit_minutes: Math.max(15, Math.round(defaultVisitMinutes(c.category) * PACE[ctx.dto.pace ?? 'NORMAL'].visitFactor)), why: 'Indoors while rain is likely.', is_break: false, notability: c.notability };
+                        const swap: Stop = {
+                            label: c.name,
+                            lat: c.lat,
+                            lng: c.lng,
+                            place_id: c.id,
+                            google_place_id: c.google_place_id ?? undefined,
+                            category: c.category,
+                            visit_minutes: Math.max(15, Math.round(defaultVisitMinutes(c.category) * PACE[ctx.dto.pace ?? 'NORMAL'].visitFactor)),
+                            why: 'Indoors while rain is likely.',
+                            is_break: false,
+                            notability: c.notability,
+                        };
                         const next = stops.map((x, k) => (k === i ? swap : x));
                         const r = await tryEval(next);
                         if (r && r.schedule.issues <= result.schedule.issues && endAt(r) <= target + tol && wet(r) < wet(result)) {
@@ -625,7 +675,9 @@ export class DayPlansService {
             const room = visits.reduce((n, x) => n + Math.min(360, Math.round(x.visit_minutes * 1.5)) - x.visit_minutes, 0);
             if (room > 0) {
                 const share = Math.min(1, slackMin / room);
-                const longer = stops.map((x) => (x.is_break ? { ...x } : { ...x, visit_minutes: x.visit_minutes + Math.floor((Math.min(360, Math.round(x.visit_minutes * 1.5)) - x.visit_minutes) * share) }));
+                const longer = stops.map((x) =>
+                    x.is_break ? { ...x } : { ...x, visit_minutes: x.visit_minutes + Math.floor((Math.min(360, Math.round(x.visit_minutes * 1.5)) - x.visit_minutes) * share) },
+                );
                 const r = await tryEval(longer);
                 if (r && r.schedule.issues <= result.schedule.issues && endAt(r) <= target + tol && wet(r) <= wet(result)) {
                     stops = longer;
@@ -660,7 +712,14 @@ export class DayPlansService {
         return out.slice(0, Limits.routes.maxDayPlanStops);
     }
 
-    private async evaluate(dto: DayPlanDto, end: LatLng & { label?: string } | undefined, stops: (ScheduleStop & { visit_minutes: number })[], departure: Date, hoursMap: Map<string, CachedHours>, offset: number) {
+    private async evaluate(
+        dto: DayPlanDto,
+        end: (LatLng & { label?: string }) | undefined,
+        stops: (ScheduleStop & { visit_minutes: number })[],
+        departure: Date,
+        hoursMap: Map<string, CachedHours>,
+        offset: number,
+    ) {
         const anywhere = !end;
         const destination = anywhere ? stops[stops.length - 1] : { ...end!, label: end!.label ?? 'End' };
         const intermediates = anywhere ? stops.slice(0, -1) : stops;

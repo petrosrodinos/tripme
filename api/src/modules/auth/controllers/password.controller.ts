@@ -8,7 +8,7 @@ import { ResetPasswordDto } from '../dto/reset-password.dto';
 @ApiTags('Password Reset')
 @Controller('auth')
 export class PasswordController {
-    constructor(private readonly passwordService: PasswordService) { }
+    constructor(private readonly passwordService: PasswordService) {}
 
     @Post('forgot-password')
     @HttpCode(200)

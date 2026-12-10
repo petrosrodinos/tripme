@@ -24,10 +24,7 @@ export class TokenService {
     }
 
     private async signAccess(user: Pick<User, 'id' | 'role'>) {
-        const token = await this.jwt.signAsync(
-            { id: user.id, role: user.role },
-            { secret: this.config.get('JWT_SECRET'), expiresIn: (this.config.get('ACCESS_TOKEN_TTL') ?? '15m') as any },
-        );
+        const token = await this.jwt.signAsync({ id: user.id, role: user.role }, { secret: this.config.get('JWT_SECRET'), expiresIn: (this.config.get('ACCESS_TOKEN_TTL') ?? '15m') as any });
         const decoded = this.jwt.decode(token) as { exp: number };
         return { token, exp: decoded.exp };
     }

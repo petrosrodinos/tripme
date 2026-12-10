@@ -93,7 +93,11 @@ export class SummariesService implements OnModuleInit {
                 select: { place_uuid: true },
             });
             const done = new Set(existing.map((e) => e.place_uuid));
-            await this.queue(event.placeIds.filter((id) => !done.has(id)), language, JobPriorities.NORMAL);
+            await this.queue(
+                event.placeIds.filter((id) => !done.has(id)),
+                language,
+                JobPriorities.NORMAL,
+            );
         } catch (e) {
             this.logger.warn(`Prewarm failed: ${(e as Error).message}`);
         }
@@ -255,11 +259,7 @@ export class SummariesService implements OnModuleInit {
         const res = await this.prisma.placeSummary.updateMany({
             where: {
                 id: existing.id,
-                OR: [
-                    { status: 'FAILED' },
-                    { status: 'GENERATING', generated_at: { lt: staleBefore } },
-                    ...(force ? [{ status: { in: ['READY', 'NO_SOURCES', 'HIDDEN'] as any } }] : []),
-                ],
+                OR: [{ status: 'FAILED' }, { status: 'GENERATING', generated_at: { lt: staleBefore } }, ...(force ? [{ status: { in: ['READY', 'NO_SOURCES', 'HIDDEN'] as any } }] : [])],
             },
             data: { status: 'GENERATING', generated_at: new Date() },
         });

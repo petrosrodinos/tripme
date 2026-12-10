@@ -4,17 +4,14 @@ export const HealthCheckStatus = {
     NOT_CONFIGURED: 'not_configured',
 } as const;
 
-export type HealthCheckStatusType =
-    (typeof HealthCheckStatus)[keyof typeof HealthCheckStatus];
+export type HealthCheckStatusType = (typeof HealthCheckStatus)[keyof typeof HealthCheckStatus];
 
 export const HealthServiceName = {
     API: 'api',
     POSTGRES: 'postgres',
-
 } as const;
 
-export type HealthServiceNameType =
-    (typeof HealthServiceName)[keyof typeof HealthServiceName];
+export type HealthServiceNameType = (typeof HealthServiceName)[keyof typeof HealthServiceName];
 
 export interface HealthCheckResult {
     status: HealthCheckStatusType;

@@ -7,12 +7,7 @@ import { GcsConfig } from './config/gcs.config';
 @Global()
 @Module({
     imports: [ConfigModule],
-    providers: [
-        GcsService,
-        GcsAdapter,
-        GcsConfig,
-        Logger
-    ],
+    providers: [GcsService, GcsAdapter, GcsConfig, Logger],
     exports: [GcsService],
 })
-export class GcsIntegrationModule { }
+export class GcsIntegrationModule {}

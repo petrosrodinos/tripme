@@ -197,9 +197,7 @@ export function normalizeGoogleHours(regular: any, current: any, utcOffsetMinute
             .filter((p) => p?.open)
             .map((p) => ({
                 open: { day: p.open.day ?? 0, hour: p.open.hour ?? 0, minute: p.open.minute ?? 0, ...(p.open.date ? { date: p.open.date } : {}) },
-                close: p.close
-                    ? { day: p.close.day ?? 0, hour: p.close.hour ?? 0, minute: p.close.minute ?? 0, ...(p.close.date ? { date: p.close.date } : {}) }
-                    : null,
+                close: p.close ? { day: p.close.day ?? 0, hour: p.close.hour ?? 0, minute: p.close.minute ?? 0, ...(p.close.date ? { date: p.close.date } : {}) } : null,
             }));
     return {
         periods: mapPeriods(regular?.periods ?? current?.periods),

@@ -81,7 +81,7 @@ export class PlaceStoreService {
             const g = c.google;
             const w = c.wiki;
             const googleRow = g ? existing.byGid.get(g.google_place_id) : undefined;
-            const wikiRow = w ? (w.wikidata_id ? existing.byWd.get(w.wikidata_id) : undefined) ?? existing.byTitle.get(`${w.lang}:${w.title}`) : undefined;
+            const wikiRow = w ? ((w.wikidata_id ? existing.byWd.get(w.wikidata_id) : undefined) ?? existing.byTitle.get(`${w.lang}:${w.title}`)) : undefined;
             const row = googleRow ?? wikiRow;
             // Both exist as different rows (e.g. a Wikipedia-only place later found on Google): keep them
             // separate to avoid moving user data, but don't claim the wiki identifiers twice.
@@ -95,9 +95,19 @@ export class PlaceStoreService {
             if (w) sources.push('WIKIPEDIA');
             if (w?.wikidata_id) sources.push('WIKIDATA');
             const thumbnailRef = g?.photos?.[0]?.name?.split('/photos/')[1] ?? null;
-            const wikiFields = w && !conflict ? { wikipedia_title: w.title, wikipedia_lang: w.lang, ...(w.wikidata_id ? { wikidata_id: w.wikidata_id } : {}), ...(w.thumbnail_url ? { thumbnail_url: w.thumbnail_url } : {}) } : {};
+            const wikiFields =
+                w && !conflict
+                    ? { wikipedia_title: w.title, wikipedia_lang: w.lang, ...(w.wikidata_id ? { wikidata_id: w.wikidata_id } : {}), ...(w.thumbnail_url ? { thumbnail_url: w.thumbnail_url } : {}) }
+                    : {};
             const googleFields = g
-                ? { google_place_id: g.google_place_id, google_types: g.types.slice(0, 15), rating: g.rating ?? null, rating_count: g.rating_count ?? null, thumbnail_ref: thumbnailRef, google_cached_until: googleUntil }
+                ? {
+                      google_place_id: g.google_place_id,
+                      google_types: g.types.slice(0, 15),
+                      rating: g.rating ?? null,
+                      rating_count: g.rating_count ?? null,
+                      thumbnail_ref: thumbnailRef,
+                      google_cached_until: googleUntil,
+                  }
                 : {};
             const notability = notabilityScore({
                 hasWikipedia: !!(w || row?.wikipedia_title),
@@ -139,7 +149,8 @@ export class PlaceStoreService {
             for (const p of toCreate) {
                 const g = p.c.google;
                 const w = p.c.wiki;
-                p.row = (g && created.byGid.get(g.google_place_id)) || (w?.wikidata_id && created.byWd.get(w.wikidata_id)) || (w ? created.byTitle.get(`${w.lang}:${w.title}`) : undefined) || undefined;
+                p.row =
+                    (g && created.byGid.get(g.google_place_id)) || (w?.wikidata_id && created.byWd.get(w.wikidata_id)) || (w ? created.byTitle.get(`${w.lang}:${w.title}`) : undefined) || undefined;
             }
         }
         const toUpdate = planned.filter((p) => p.update && p.row);
@@ -171,11 +182,7 @@ export class PlaceStoreService {
         const gids = candidates.map((c) => c.google?.google_place_id).filter(Boolean) as string[];
         const wdids = candidates.map((c) => c.wiki?.wikidata_id).filter(Boolean) as string[];
         const titles = candidates.filter((c) => c.wiki && !c.wiki.wikidata_id).map((c) => ({ wikipedia_lang: c.wiki!.lang, wikipedia_title: c.wiki!.title }));
-        const or: Prisma.PlaceWhereInput[] = [
-            ...(gids.length ? [{ google_place_id: { in: gids } }] : []),
-            ...(wdids.length ? [{ wikidata_id: { in: wdids } }] : []),
-            ...titles,
-        ];
+        const or: Prisma.PlaceWhereInput[] = [...(gids.length ? [{ google_place_id: { in: gids } }] : []), ...(wdids.length ? [{ wikidata_id: { in: wdids } }] : []), ...titles];
         const rows = or.length ? await this.prisma.place.findMany({ where: { OR: or } }) : [];
         return {
             byGid: new Map(rows.filter((p) => p.google_place_id).map((p) => [p.google_place_id!, p])),

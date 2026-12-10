@@ -14,7 +14,10 @@ export class PhotoUrlService {
     constructor(private readonly config: ConfigService) {}
 
     private sign(placeId: string, ref: string, width: number, exp: number) {
-        return createHmac('sha256', `${this.config.get('JWT_SECRET')}:photos`).update(`${placeId}|${ref}|${width}|${exp}`).digest('base64url').slice(0, 32);
+        return createHmac('sha256', `${this.config.get('JWT_SECRET')}:photos`)
+            .update(`${placeId}|${ref}|${width}|${exp}`)
+            .digest('base64url')
+            .slice(0, 32);
     }
 
     /** Relative API path (client prefixes the API base URL). */

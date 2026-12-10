@@ -1,9 +1,14 @@
 import { EmailTemplates } from '@/integrations/notifications/resend/interfaces/mail.interfaces';
 
 export const EmailConfig = {
+    // Sender comes from RESEND_FROM (a domain verified in Resend); read lazily so the env is loaded first.
     email_addresses: {
-        verification: 'info@logiqdev.com',
-        alert: 'info@logiqdev.com',
+        get verification() {
+            return process.env.RESEND_FROM ?? '';
+        },
+        get alert() {
+            return process.env.RESEND_FROM ?? '';
+        },
     },
     templates: {
         waitlist: {
@@ -14,5 +19,5 @@ export const EmailConfig = {
             subject: 'Reset your password',
             template_id: EmailTemplates.PASSWORD_RESET,
         },
-    }
-}
+    },
+};

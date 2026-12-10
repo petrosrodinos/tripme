@@ -203,9 +203,7 @@ export class ListsService {
     }
 
     private async writeOrder(listId: string, placeIds: string[]) {
-        await this.prisma.$transaction(
-            placeIds.map((pid, i) => this.prisma.placeListItem.update({ where: { list_uuid_place_uuid: { list_uuid: listId, place_uuid: pid } }, data: { position: i } })),
-        );
+        await this.prisma.$transaction(placeIds.map((pid, i) => this.prisma.placeListItem.update({ where: { list_uuid_place_uuid: { list_uuid: listId, place_uuid: pid } }, data: { position: i } })));
     }
 
     /** Which of the user's lists contain this place (for "Save to list…"). */
@@ -230,7 +228,15 @@ export class ListsService {
         });
         const map = new Map<string, { place_id: string; name: string; category: string; lat: number; lng: number; list_ids: string[]; is_favorite: boolean }>();
         for (const i of items) {
-            const e = map.get(i.place_uuid) ?? { place_id: i.place_uuid, name: i.snapshot_name, category: i.snapshot_category, lat: i.snapshot_lat, lng: i.snapshot_lng, list_ids: [], is_favorite: false };
+            const e = map.get(i.place_uuid) ?? {
+                place_id: i.place_uuid,
+                name: i.snapshot_name,
+                category: i.snapshot_category,
+                lat: i.snapshot_lat,
+                lng: i.snapshot_lng,
+                list_ids: [],
+                is_favorite: false,
+            };
             e.list_ids.push(i.list_uuid);
             e.is_favorite ||= i.list.is_default;
             map.set(i.place_uuid, e);

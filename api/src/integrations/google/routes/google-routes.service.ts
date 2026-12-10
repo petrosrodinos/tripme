@@ -8,8 +8,7 @@ import type { ComputedRoute, GoogleTravelMode, RouteMatrixElement } from '../int
 
 const parseDuration = (d?: string) => (d ? Math.round(parseFloat(d.replace('s', ''))) : 0);
 
-const waypoint = (p: LatLng & { google_place_id?: string }) =>
-    p.google_place_id ? { placeId: p.google_place_id } : { location: { latLng: { latitude: p.lat, longitude: p.lng } } };
+const waypoint = (p: LatLng & { google_place_id?: string }) => (p.google_place_id ? { placeId: p.google_place_id } : { location: { latLng: { latitude: p.lat, longitude: p.lng } } });
 
 @Injectable()
 export class GoogleRoutesService {
@@ -32,7 +31,7 @@ export class GoogleRoutesService {
             destination: waypoint(params.destination),
             intermediates: (params.intermediates ?? []).map(waypoint),
             travelMode: params.mode,
-            computeAlternativeRoutes: !!params.alternatives && !(params.intermediates?.length),
+            computeAlternativeRoutes: !!params.alternatives && !params.intermediates?.length,
             languageCode: params.language ?? 'en',
             polylineQuality: 'OVERVIEW',
         };
@@ -41,12 +40,15 @@ export class GoogleRoutesService {
             if (params.departureTime && params.departureTime.getTime() > Date.now() + 60_000) body.departureTime = params.departureTime.toISOString();
         }
         const fieldMask = 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.legs.distanceMeters,routes.legs.duration,routes.description,routes.warnings';
-        const data = await this.calls.track(Integrations.GOOGLE_ROUTES, params.mode === 'DRIVE' ? 'compute_routes_traffic' : 'compute_routes', (signal) =>
-            fetchJson(`${GOOGLE_ROUTES_BASE}/directions/v2:computeRoutes`, {
-                body,
-                headers: { 'X-Goog-Api-Key': this.google.apiKey, 'X-Goog-FieldMask': fieldMask },
-                signal,
-            }),
+        const data = await this.calls.track(
+            Integrations.GOOGLE_ROUTES,
+            params.mode === 'DRIVE' ? 'compute_routes_traffic' : 'compute_routes',
+            (signal) =>
+                fetchJson(`${GOOGLE_ROUTES_BASE}/directions/v2:computeRoutes`, {
+                    body,
+                    headers: { 'X-Goog-Api-Key': this.google.apiKey, 'X-Goog-FieldMask': fieldMask },
+                    signal,
+                }),
             { timeoutMs: 10000 },
         );
         return (data?.routes ?? []).map((r: any) => ({
@@ -67,12 +69,15 @@ export class GoogleRoutesService {
             body.routingPreference = 'TRAFFIC_AWARE';
             if (params.departureTime && params.departureTime.getTime() > Date.now() + 60_000) body.departureTime = params.departureTime.toISOString();
         }
-        const data = await this.calls.track(Integrations.GOOGLE_ROUTES, 'route_matrix', (signal) =>
-            fetchJson(`${GOOGLE_ROUTES_BASE}/distanceMatrix/v2:computeRouteMatrix`, {
-                body,
-                headers: { 'X-Goog-Api-Key': this.google.apiKey, 'X-Goog-FieldMask': 'originIndex,destinationIndex,duration,distanceMeters,condition' },
-                signal,
-            }),
+        const data = await this.calls.track(
+            Integrations.GOOGLE_ROUTES,
+            'route_matrix',
+            (signal) =>
+                fetchJson(`${GOOGLE_ROUTES_BASE}/distanceMatrix/v2:computeRouteMatrix`, {
+                    body,
+                    headers: { 'X-Goog-Api-Key': this.google.apiKey, 'X-Goog-FieldMask': 'originIndex,destinationIndex,duration,distanceMeters,condition' },
+                    signal,
+                }),
             { timeoutMs: 12000 },
         );
         const rows: any[] = Array.isArray(data) ? data : [];

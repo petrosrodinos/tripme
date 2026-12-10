@@ -60,6 +60,9 @@ export class AuditService {
     }
 
     private hashIp(ip: string) {
-        return createHash('sha256').update(`${this.config.get('JWT_SECRET')}:${ip}`).digest('hex').slice(0, 32);
+        return createHash('sha256')
+            .update(`${this.config.get('JWT_SECRET')}:${ip}`)
+            .digest('hex')
+            .slice(0, 32);
     }
 }

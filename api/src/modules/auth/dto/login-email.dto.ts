@@ -6,7 +6,7 @@ export class LoginEmailDto {
     @ApiProperty({
         description: 'User email address',
         example: 'user@example.com',
-        format: 'email'
+        format: 'email',
     })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
     @IsEmail()
@@ -14,7 +14,7 @@ export class LoginEmailDto {
 
     @ApiProperty({
         description: 'User password',
-        example: 'password123'
+        example: 'password123',
     })
     @IsString()
     password: string;

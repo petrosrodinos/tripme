@@ -242,20 +242,37 @@ export class IntegrationCallService implements OnModuleInit, OnApplicationShutdo
                 await this.prisma.integrationCallLog.upsert({
                     where: { integration_sku_date: { integration: b.integration, sku: b.sku, date: new Date(b.date) } },
                     create: {
-                        integration: b.integration, sku: b.sku, date: new Date(b.date), call_count: delta.calls, error_count: delta.errors,
-                        cache_hits: delta.hits, tokens: delta.tokens, p95_ms: p95, avg_ms: avg,
-                        last_success_at: b.lastSuccessAt, last_error_at: b.lastErrorAt, last_error: b.lastError,
+                        integration: b.integration,
+                        sku: b.sku,
+                        date: new Date(b.date),
+                        call_count: delta.calls,
+                        error_count: delta.errors,
+                        cache_hits: delta.hits,
+                        tokens: delta.tokens,
+                        p95_ms: p95,
+                        avg_ms: avg,
+                        last_success_at: b.lastSuccessAt,
+                        last_error_at: b.lastErrorAt,
+                        last_error: b.lastError,
                     },
                     update: {
-                        call_count: { increment: delta.calls }, error_count: { increment: delta.errors }, cache_hits: { increment: delta.hits },
-                        tokens: { increment: delta.tokens }, p95_ms: p95, avg_ms: avg,
+                        call_count: { increment: delta.calls },
+                        error_count: { increment: delta.errors },
+                        cache_hits: { increment: delta.hits },
+                        tokens: { increment: delta.tokens },
+                        p95_ms: p95,
+                        avg_ms: avg,
                         ...(b.lastSuccessAt ? { last_success_at: b.lastSuccessAt } : {}),
                         ...(b.lastErrorAt ? { last_error_at: b.lastErrorAt, last_error: b.lastError } : {}),
                     },
                 });
             } catch (e) {
                 // Put the deltas back so they are not lost.
-                b.dCalls += delta.calls; b.dErrors += delta.errors; b.dCacheHits += delta.hits; b.dTokens += delta.tokens; b.dirty = true;
+                b.dCalls += delta.calls;
+                b.dErrors += delta.errors;
+                b.dCacheHits += delta.hits;
+                b.dTokens += delta.tokens;
+                b.dirty = true;
                 this.logger.warn(`Failed to flush integration stats: ${(e as Error).message}`);
             }
             if (b.date !== today() && !b.dirty) this.buckets.delete(key);

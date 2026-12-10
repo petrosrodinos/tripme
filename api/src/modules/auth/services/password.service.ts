@@ -22,7 +22,7 @@ export class PasswordService {
         private readonly tokens: TokenService,
         private readonly audit: AuditService,
         private readonly rateLimit: RateLimitService,
-    ) { }
+    ) {}
 
     async forgotPassword(dto: ForgotPasswordDto) {
         // Per-email limit (the controller also limits per IP). Silently skip to avoid account enumeration.

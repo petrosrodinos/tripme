@@ -230,7 +230,13 @@ export class ScheduleService {
         const score = (order: number[], dep: Date) => {
             const legs = legsFor(order);
             if (legs.some((l) => !isFinite(l))) return null;
-            return this.evaluate(order.map((i) => stops[i]), legs, dep, hours, offset);
+            return this.evaluate(
+                order.map((i) => stops[i]),
+                legs,
+                dep,
+                hours,
+                offset,
+            );
         };
 
         const identity = stops.map((_, i) => i);
@@ -248,7 +254,13 @@ export class ScheduleService {
             }
         }
         if (best && best.res.issues === 0 && best.order.some((v, i) => v !== i)) {
-            return this.proposal('reorder', before, best.res, best.order.map((i) => stops[i]), departure);
+            return this.proposal(
+                'reorder',
+                before,
+                best.res,
+                best.order.map((i) => stops[i]),
+                departure,
+            );
         }
 
         // 2. Departure shift (original order first, then the best order).
@@ -259,7 +271,15 @@ export class ScheduleService {
                 const dep = new Date(departure.getTime() + m * 60_000);
                 if (dep.getTime() < Date.now() - 60_000 || dep.getTime() > maxDep) continue;
                 const res = score(order, dep);
-                if (res && res.issues === 0) return this.proposal('depart', before, res, order.map((i) => stops[i]), dep, m);
+                if (res && res.issues === 0)
+                    return this.proposal(
+                        'depart',
+                        before,
+                        res,
+                        order.map((i) => stops[i]),
+                        dep,
+                        m,
+                    );
             }
         }
 
@@ -270,7 +290,16 @@ export class ScheduleService {
         const remaining = baseOrder.filter((i) => !problematic.includes(i));
         const res = score(remaining, departure);
         if (res) {
-            return { ...this.proposal('remove', before, res, remaining.map((i) => stops[i]), departure), removed: problematic.map((i) => ({ label: stops[i].label, place_id: stops[i].place_id })) };
+            return {
+                ...this.proposal(
+                    'remove',
+                    before,
+                    res,
+                    remaining.map((i) => stops[i]),
+                    departure,
+                ),
+                removed: problematic.map((i) => ({ label: stops[i].label, place_id: stops[i].place_id })),
+            };
         }
         return { type: 'none' as const, reason: 'No better schedule found', before: this.brief(before) };
     }

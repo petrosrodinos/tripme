@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable jsx-a11y/role-supports-aria-props */
 import { cn } from "@/lib/utils";
 import { Slot } from "@radix-ui/react-slot";
 import { FileArchiveIcon, FileAudioIcon, FileCodeIcon, FileCogIcon, FileIcon, FileTextIcon, FileVideoIcon } from "lucide-react";
@@ -288,6 +287,8 @@ interface FileUploadRootProps extends Omit<React.ComponentPropsWithoutRef<"div">
 }
 
 const FileUploadRoot = React.forwardRef<HTMLDivElement, FileUploadRootProps>((props, forwardedRef) => {
+  // Store-level props are pulled out so they are not spread onto the DOM element.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { value, defaultValue, onValueChange, onAccept, onFileAccept, onFileReject, onFileValidate, onUpload, accept, maxFiles, maxSize, dir: dirProp, label, name, asChild, disabled = false, invalid = false, multiple = false, required = false, children, className, ...rootProps } = props;
 
   const inputId = React.useId();

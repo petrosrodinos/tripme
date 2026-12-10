@@ -134,7 +134,10 @@ export class OfflinePacksService implements OnModuleInit {
             const h = haversineMeters({ lat: b.minLat, lng: b.minLng }, { lat: b.maxLat, lng: b.minLng });
             const w = haversineMeters({ lat: (b.minLat + b.maxLat) / 2, lng: b.minLng }, { lat: (b.minLat + b.maxLat) / 2, lng: b.maxLng });
             if (h > Limits.offline.maxSideKm * 1000 + 100 || w > Limits.offline.maxSideKm * 1000 + 100) {
-                throw new BadRequestException({ message: `Zoom in — an offline area can be up to ${Limits.offline.maxSideKm} × ${Limits.offline.maxSideKm} km`, code: ErrorCodes.OfflinePacks.AREA_TOO_LARGE });
+                throw new BadRequestException({
+                    message: `Zoom in — an offline area can be up to ${Limits.offline.maxSideKm} × ${Limits.offline.maxSideKm} km`,
+                    code: ErrorCodes.OfflinePacks.AREA_TOO_LARGE,
+                });
             }
             return b;
         }
@@ -162,7 +165,10 @@ export class OfflinePacksService implements OnModuleInit {
                     await this.nearby.fetchArea(p, Math.min(5000, Math.max(1000, route.corridor_m * 2)), cats, language).catch(() => undefined);
                 }
             }
-            const box = this.bboxOf(line.map((p) => ({ lat: p.lat, lng: p.lng })), route.corridor_m);
+            const box = this.bboxOf(
+                line.map((p) => ({ lat: p.lat, lng: p.lng })),
+                route.corridor_m,
+            );
             const rows = await this.prisma.place.findMany({ where: { ...bboxWhere(box), primary_category: { in: cats } }, take: 3000 });
             const places = rows
                 .filter((r) => projectOntoPolyline({ lat: r.lat, lng: r.lng }, line).offsetM <= route.corridor_m)
@@ -211,7 +217,12 @@ export class OfflinePacksService implements OnModuleInit {
         const pack = await this.prisma.offlinePack.findUnique({ where: { id: packId } });
         if (!pack || pack.status !== 'BUILDING') return;
         try {
-            const { places } = await this.collect(pack.user_uuid, { source: pack.source, source_id: pack.source_id ?? undefined, bbox: this.toBBoxDto(pack.bbox), include_food: pack.include_food }, pack.language, { warm: false, dense: true });
+            const { places } = await this.collect(
+                pack.user_uuid,
+                { source: pack.source, source_id: pack.source_id ?? undefined, bbox: this.toBBoxDto(pack.bbox), include_food: pack.include_food },
+                pack.language,
+                { warm: false, dense: true },
+            );
             const ids = places.map((p) => p.id);
             await this.prisma.offlinePack.update({ where: { id: pack.id }, data: { place_ids: ids, place_count: ids.length } });
             const sights = places.filter((p) => p.primary_category !== 'FOOD').map((p) => p.id);
@@ -220,7 +231,11 @@ export class OfflinePacksService implements OnModuleInit {
                 select: { place_uuid: true },
             });
             const done = new Set(ready.map((r) => r.place_uuid));
-            await this.summaries.queue(sights.filter((id) => !done.has(id)), pack.language, JobPriorities.LOW);
+            await this.summaries.queue(
+                sights.filter((id) => !done.has(id)),
+                pack.language,
+                JobPriorities.LOW,
+            );
             await this.jobs.enqueue({ type: JobTypes.OFFLINE_PACK_FINALIZE, payload: { packId: pack.id, startedAt: Date.now() }, dedupeKey: `pack-finalize:${pack.id}`, maxAttempts: 3 });
         } catch (e) {
             await this.prisma.offlinePack.update({ where: { id: pack.id }, data: { status: 'FAILED', error: String((e as Error).message).slice(0, 500) } });
@@ -277,7 +292,10 @@ export class OfflinePacksService implements OnModuleInit {
             this.prisma.placeSummary.findMany({ where: { place_uuid: { in: ids }, language: pack.language, length: 'SHORT', prompt_version: SUMMARY_PROMPT_VERSION, status: 'READY' } }),
             this.prisma.placeSourceSnapshot.findMany({ where: { place_uuid: { in: ids }, source: { in: ['WIKIPEDIA', 'WIKIDATA'] }, language: pack.language } }),
             this.prisma.userPlace.findMany({ where: { user_uuid: userId, place_uuid: { in: ids } } }),
-            this.prisma.placeListItem.findMany({ where: { place_uuid: { in: ids }, list: { user_uuid: userId } }, select: { place_uuid: true, list_uuid: true, list: { select: { is_default: true } } } }),
+            this.prisma.placeListItem.findMany({
+                where: { place_uuid: { in: ids }, list: { user_uuid: userId } },
+                select: { place_uuid: true, list_uuid: true, list: { select: { is_default: true } } },
+            }),
             this.prisma.placeConversation.findMany({
                 where: { user_uuid: userId, place_uuid: { in: ids } },
                 include: { messages: { orderBy: { created_at: 'asc' }, take: Limits.qa.maxMessagesPerConversation } },
@@ -313,7 +331,11 @@ export class OfflinePacksService implements OnModuleInit {
                         // Only Wikimedia thumbnails (≤ 200 px); Google photos are excluded from packs.
                         thumbnail_url: p!.thumbnail_url,
                         summary: s ? { content: s.content, source_refs: s.source_refs, generated_at: s.generated_at, language: s.language } : null,
-                        wikipedia: w ? { title: w.title, lang: w.lang, url: w.url, description: w.description ?? null } : p!.wikipedia_title ? { title: p!.wikipedia_title, lang: p!.wikipedia_lang, url: null, description: null } : null,
+                        wikipedia: w
+                            ? { title: w.title, lang: w.lang, url: w.url, description: w.description ?? null }
+                            : p!.wikipedia_title
+                              ? { title: p!.wikipedia_title, lang: p!.wikipedia_lang, url: null, description: null }
+                              : null,
                         facts: f ? { inception: f.inception ?? null, architects: f.architects, heritage: f.heritage, height_m: f.height_m ?? null, instance_of: f.instance_of, url: f.url } : null,
                         user_state: {
                             note: up.get(p!.id)?.note ?? null,

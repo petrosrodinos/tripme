@@ -189,7 +189,13 @@ export class IdentifyService {
 
     /** Google sometimes lists one landmark several times; keep the best-known listing per name within 250 m. */
     private collapseDuplicates(items: PoiListItem[]) {
-        const key = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const key = (n: string) =>
+            n
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
         const byFame = [...items].sort((a, b) => (b.rating_count ?? 0) - (a.rating_count ?? 0) || b.notability - a.notability);
         const kept: PoiListItem[] = [];
         for (const c of byFame) {

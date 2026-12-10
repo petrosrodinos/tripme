@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { parseCorsUrls } from '../cors';
 
-const bool = (fallback: boolean) =>
-    z.preprocess((v) => (v === undefined || v === '' ? fallback : v === true || v === 'true' || v === '1'), z.boolean());
+const bool = (fallback: boolean) => z.preprocess((v) => (v === undefined || v === '' ? fallback : v === true || v === 'true' || v === '1'), z.boolean());
 
 const EnvSchema = z.object({
     NODE_ENV: z.enum(['local', 'development', 'test', 'staging', 'production']),
@@ -19,6 +18,7 @@ const EnvSchema = z.object({
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(30),
 
     RESEND_API_KEY: z.string().optional(),
+    RESEND_FROM: z.string().optional(),
     ADMIN_EMAILS: z.string().optional(),
     WIKIMEDIA_CONTACT: z.string().optional(),
     SWAGGER_ENABLED: z.string().optional(),

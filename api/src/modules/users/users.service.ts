@@ -60,10 +60,7 @@ export class UsersService {
         const results = await Promise.allSettled(documents.map((d) => this.gcs.deleteImage({ filename: d.path })));
         const failed = results.filter((r) => r.status === 'rejected').length;
         if (failed) this.logger.warn(`Account deletion: ${failed} stored file(s) could not be removed and will be orphaned`);
-        await this.prisma.$transaction([
-            this.prisma.document.deleteMany({ where: { user_uuid: userId } }),
-            this.prisma.user.delete({ where: { id: userId } }),
-        ]);
+        await this.prisma.$transaction([this.prisma.document.deleteMany({ where: { user_uuid: userId } }), this.prisma.user.delete({ where: { id: userId } })]);
         this.audit.log({ action: AuditActions.ACCOUNT_DELETED, actorId: null, targetType: 'user', targetId: userId, ip, metadata: { files_removed: documents.length - failed } });
         return { message: 'Account deleted' };
     }

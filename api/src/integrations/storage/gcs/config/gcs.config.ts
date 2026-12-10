@@ -13,10 +13,7 @@ export class GcsConfig {
         this.initGcs();
     }
 
-    private parseCredentials(
-        credentialsJsonBase64?: string,
-        credentialsJson?: string,
-    ): object | undefined {
+    private parseCredentials(credentialsJsonBase64?: string, credentialsJson?: string): object | undefined {
         if (credentialsJsonBase64) {
             const decoded = Buffer.from(credentialsJsonBase64, 'base64').toString('utf-8');
             return JSON.parse(decoded);

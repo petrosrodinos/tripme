@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-const isoDate = z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/));
+const isoDate = z
+    .string()
+    .datetime({ offset: true })
+    .or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/));
 
 export const JournalQuerySchema = z.object({
     from: isoDate.optional(),

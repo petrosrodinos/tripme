@@ -80,9 +80,7 @@ export class NearbyService {
         if (!cached && area.degraded.length) setTimeout(() => void this.cache.delete(areaKey), 60_000);
 
         const now = new Date();
-        const items: PoiListItem[] = area.pois
-            .map((p) => this.toListItem(p, q.center, now))
-            .filter((p) => p.distance_m <= q.radiusM * 1.05);
+        const items: PoiListItem[] = area.pois.map((p) => this.toListItem(p, q.center, now)).filter((p) => p.distance_m <= q.radiusM * 1.05);
         this.rank(items, q.sort, q.radiusM, !!q.boostIndoor);
 
         const limit = Math.min(200, q.limit ?? 100);
@@ -90,7 +88,10 @@ export class NearbyService {
         const page = items.slice(offset, offset + limit);
 
         if (q.prewarm !== false && !cached && page.length) {
-            const top = [...items].sort((a, b) => b.notability - a.notability).slice(0, Limits.nearby.prewarmTopN).map((p) => p.id);
+            const top = [...items]
+                .sort((a, b) => b.notability - a.notability)
+                .slice(0, Limits.nearby.prewarmTopN)
+                .map((p) => p.id);
             this.events.emit(PlaceEvents.SUMMARY_PREWARM_REQUESTED, { placeIds: top, language: q.language });
         }
         this.logger.log(`nearby area=${coarse(q.center)} r=${q.radiusM} cats=${categories.length} results=${items.length} cached=${cached}`);
@@ -138,9 +139,7 @@ export class NearbyService {
 
         const [google, wiki] = await Promise.all([googlePromise, wikiPromise]);
         const known = await this.store.knownLinks(center, radiusM).catch(() => []);
-        const candidates = mergeSources(google, wiki, known).filter(
-            (c) => categories.includes(c.category) && haversineMeters(center, c.location) <= radiusM + Limits.nearby.gridCellMeters,
-        );
+        const candidates = mergeSources(google, wiki, known).filter((c) => categories.includes(c.category) && haversineMeters(center, c.location) <= radiusM + Limits.nearby.gridCellMeters);
         const pois = await this.store.persist(candidates);
         return { pois, degraded };
     }
@@ -151,12 +150,14 @@ export class NearbyService {
         const langs = language === 'en' ? ['en'] : [language, 'en'];
         const lists = await Promise.all(
             langs.map((lang) =>
-                this.cache.wrap<WikiGeoResult[]>(`w:geo:${gridKey(center, 100)}:${radius}:${lang}`, Limits.nearby.cacheTtlMs, () =>
-                    this.wikipedia.geosearch(center, radius, lang, Limits.nearby.maxWikipediaResults),
-                ).catch((e) => {
-                    if (lang === language) throw e;
-                    return [] as WikiGeoResult[];
-                }),
+                this.cache
+                    .wrap<WikiGeoResult[]>(`w:geo:${gridKey(center, 100)}:${radius}:${lang}`, Limits.nearby.cacheTtlMs, () =>
+                        this.wikipedia.geosearch(center, radius, lang, Limits.nearby.maxWikipediaResults),
+                    )
+                    .catch((e) => {
+                        if (lang === language) throw e;
+                        return [] as WikiGeoResult[];
+                    }),
             ),
         );
         const seen = new Set<string>();

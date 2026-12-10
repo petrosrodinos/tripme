@@ -6,8 +6,8 @@ import { ResendMailService } from './services/mail.service';
 import { TemplateService } from './utils/templates.utils';
 
 @Module({
-  imports: [ConfigModule],
-  providers: [ResendMailService, ResendConfig, ResendAdapter, TemplateService, Logger],
-  exports: [ResendMailService],
+    imports: [ConfigModule],
+    providers: [ResendMailService, ResendConfig, ResendAdapter, TemplateService, Logger],
+    exports: [ResendMailService],
 })
 export class ResendModule {}

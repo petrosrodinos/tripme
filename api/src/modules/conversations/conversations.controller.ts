@@ -11,9 +11,12 @@ import { ConversationsService } from './services/conversations.service';
 import { QaService, type QaEvent } from './services/qa.service';
 import { AskQuestionDto, RetryDto, StartConversationDto } from './dto/conversation.dto';
 import {
-    ConversationsQuerySchema, type ConversationsQueryType,
-    MessagesQuerySchema, type MessagesQueryType,
-    SuggestedQuestionsQuerySchema, type SuggestedQuestionsQueryType,
+    ConversationsQuerySchema,
+    type ConversationsQueryType,
+    MessagesQuerySchema,
+    type MessagesQueryType,
+    SuggestedQuestionsQuerySchema,
+    type SuggestedQuestionsQueryType,
 } from './dto/conversations-query.schema';
 
 @ApiTags('Conversations')
@@ -41,13 +44,7 @@ export class ConversationsController {
     @Post('places/:id/conversations')
     @PerHourAndDay(Limits.qa.perHour, Limits.qa.perDay)
     @ApiOperation({ summary: 'Start a conversation; with `content` the answer streams as SSE' })
-    async start(
-        @CurrentUser('id') userId: string,
-        @Param('id', ParseUUIDPipe) placeId: string,
-        @Body() dto: StartConversationDto,
-        @Req() req: Request,
-        @Res() res: Response,
-    ) {
+    async start(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) placeId: string, @Body() dto: StartConversationDto, @Req() req: Request, @Res() res: Response) {
         if (!dto.content) {
             const conversation = await this.qa.createConversation(userId, placeId);
             return res.status(HttpStatus.CREATED).json(conversation);

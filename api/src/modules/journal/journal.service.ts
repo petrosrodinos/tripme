@@ -94,7 +94,10 @@ export class JournalService implements OnModuleInit {
         ]);
         const missing = rows.filter((r) => !r.place.locality_checked_at).map((r) => r.place_uuid);
         if (missing.length) void this.fillLocality(missing.slice(0, 10));
-        const photos = await this.photosFor(userId, rows.map((r) => r.place_uuid));
+        const photos = await this.photosFor(
+            userId,
+            rows.map((r) => r.place_uuid),
+        );
         return {
             data: rows.map((r) => ({
                 place_id: r.place_uuid,
@@ -143,7 +146,11 @@ export class JournalService implements OnModuleInit {
         let image: Buffer;
         try {
             // sharp drops EXIF/GPS metadata unless withMetadata() is called.
-            image = await sharp(file.buffer, { failOn: 'error' }).rotate().resize({ width: 2048, height: 2048, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+            image = await sharp(file.buffer, { failOn: 'error' })
+                .rotate()
+                .resize({ width: 2048, height: 2048, fit: 'inside', withoutEnlargement: true })
+                .jpeg({ quality: 82, mozjpeg: true })
+                .toBuffer();
         } catch {
             throw new BadRequestException('The image could not be read');
         }
@@ -183,7 +190,12 @@ export class JournalService implements OnModuleInit {
 
     /** Trip recap: visited places in visit order, first photo each, and a static map of them. */
     async recap(userId: string, q: RecapQueryType) {
-        let rows: { place_uuid: string; note: string | null; visited_at: Date | null; place: { name: string; primary_category: string; lat: number; lng: number; city: string | null; country: string | null } }[];
+        let rows: {
+            place_uuid: string;
+            note: string | null;
+            visited_at: Date | null;
+            place: { name: string; primary_category: string; lat: number; lng: number; city: string | null; country: string | null };
+        }[];
         let title: string;
         if (q.list_id) {
             const list = await this.lists.resolve(userId, q.list_id);
@@ -191,7 +203,12 @@ export class JournalService implements OnModuleInit {
             const ups = await this.prisma.userPlace.findMany({ where: { user_uuid: userId, place_uuid: { in: items.map((i) => i.place_uuid) } } });
             const up = new Map(ups.map((u) => [u.place_uuid, u]));
             rows = items
-                .map((i) => ({ place_uuid: i.place_uuid, note: up.get(i.place_uuid)?.note ?? null, visited_at: up.get(i.place_uuid)?.visited ? up.get(i.place_uuid)!.visited_at : null, place: i.place }))
+                .map((i) => ({
+                    place_uuid: i.place_uuid,
+                    note: up.get(i.place_uuid)?.note ?? null,
+                    visited_at: up.get(i.place_uuid)?.visited ? up.get(i.place_uuid)!.visited_at : null,
+                    place: i.place,
+                }))
                 .sort((a, b) => (a.visited_at && b.visited_at ? a.visited_at.getTime() - b.visited_at.getTime() : a.visited_at ? -1 : b.visited_at ? 1 : 0));
             title = list.name;
         } else {
@@ -203,7 +220,11 @@ export class JournalService implements OnModuleInit {
             });
             title = 'Trip recap';
         }
-        const photos = await this.photosFor(userId, rows.map((r) => r.place_uuid), 1);
+        const photos = await this.photosFor(
+            userId,
+            rows.map((r) => r.place_uuid),
+            1,
+        );
         let staticMap: string | null = null;
         if (rows.length) {
             try {

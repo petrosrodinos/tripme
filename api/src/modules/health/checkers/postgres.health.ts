@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import {
-    HealthCheckResult,
-    HealthCheckStatus,
-} from '../interfaces/health.interface';
+import { HealthCheckResult, HealthCheckStatus } from '../interfaces/health.interface';
 
 @Injectable()
 export class PostgresHealthChecker {
@@ -36,10 +33,7 @@ export class PostgresHealthChecker {
             return {
                 status: HealthCheckStatus.DOWN,
                 ms: Date.now() - startedAt,
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : 'Postgres health check failed',
+                message: error instanceof Error ? error.message : 'Postgres health check failed',
             };
         }
     }

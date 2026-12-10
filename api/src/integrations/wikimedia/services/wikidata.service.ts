@@ -5,8 +5,7 @@ import { fetchJson } from '@/shared/utils/http/http.utils';
 import { WIKIDATA_API, WIKIMEDIA_HEADERS, WikidataProps } from '../config/wikimedia.config';
 import type { WikidataFacts } from '../interfaces/wikimedia.interfaces';
 
-const itemIds = (claims: any[] | undefined): string[] =>
-    (claims ?? []).map((c) => c?.mainsnak?.datavalue?.value?.id).filter(Boolean);
+const itemIds = (claims: any[] | undefined): string[] => (claims ?? []).map((c) => c?.mainsnak?.datavalue?.value?.id).filter(Boolean);
 
 function formatInception(claims: any[] | undefined): string | undefined {
     const v = claims?.[0]?.mainsnak?.datavalue?.value;
@@ -42,13 +41,16 @@ export class WikidataService {
     private async getEntities(ids: string[], props: string, languages: string[]) {
         if (!ids.length) return {};
         const params = new URLSearchParams({
-            action: 'wbgetentities', format: 'json', ids: ids.slice(0, 50).join('|'), props,
-            languages: [...new Set(languages)].join('|'), languagefallback: '1', maxlag: '5', origin: '*',
+            action: 'wbgetentities',
+            format: 'json',
+            ids: ids.slice(0, 50).join('|'),
+            props,
+            languages: [...new Set(languages)].join('|'),
+            languagefallback: '1',
+            maxlag: '5',
+            origin: '*',
         });
-        const data = await this.calls.track(Integrations.WIKIDATA, 'wbgetentities', (signal) =>
-            fetchJson(`${WIKIDATA_API}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }),
-            { timeoutMs: 6000 },
-        );
+        const data = await this.calls.track(Integrations.WIKIDATA, 'wbgetentities', (signal) => fetchJson(`${WIKIDATA_API}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }), { timeoutMs: 6000 });
         return (data?.entities ?? {}) as Record<string, any>;
     }
 

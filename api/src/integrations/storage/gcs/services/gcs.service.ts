@@ -8,16 +8,14 @@ import {
     ListImagesRequest,
     ListImagesResponse,
     DownloadImageRequest,
-    DownloadImageResponse
+    DownloadImageResponse,
 } from '../interfaces/gcs.interfaces';
 
 @Injectable()
 export class GcsService {
     private readonly logger = new Logger(GcsService.name);
 
-    constructor(
-        private gcsAdapter: GcsAdapter
-    ) { }
+    constructor(private gcsAdapter: GcsAdapter) {}
 
     public async uploadImage(request: UploadImageRequest): Promise<UploadImageResponse> {
         try {
@@ -69,7 +67,7 @@ export class GcsService {
         contentType: string,
         folder?: string,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for callers; objects use the bucket default
-        isPublic: boolean = false
+        isPublic: boolean = false,
     ): Promise<UploadImageResponse> {
         const request: UploadImageRequest = {
             file: buffer,
@@ -81,25 +79,18 @@ export class GcsService {
         return this.uploadImage(request);
     }
 
-    public async uploadImageFromBase64(
-        base64Data: string,
-        filename: string,
-        contentType: string,
-        folder?: string,
-        isPublic: boolean = false
-    ): Promise<UploadImageResponse> {
+    public async uploadImageFromBase64(base64Data: string, filename: string, contentType: string, folder?: string, isPublic: boolean = false): Promise<UploadImageResponse> {
         const buffer = Buffer.from(base64Data, 'base64');
         return this.uploadImageFromBuffer(buffer, filename, contentType, folder, isPublic);
     }
 
     public async uploadMultipleImages(requests: UploadImageRequest[]): Promise<UploadImageResponse[]> {
         try {
-
             const uploadPromises = requests.map((request, index) =>
-                this.uploadImage(request).catch(error => {
+                this.uploadImage(request).catch((error) => {
                     this.logger.error(`Failed to upload image ${index + 1} (${request.filename}):`, error);
                     return null;
-                })
+                }),
             );
 
             const results = await Promise.all(uploadPromises);
@@ -119,5 +110,4 @@ export class GcsService {
             throw new Error(`Failed to download image: ${error.message}`, { cause: error });
         }
     }
-
 }

@@ -28,8 +28,11 @@ export class WeatherService {
     async forecast(point: LatLng): Promise<WeatherForecast> {
         const cell = Limits.weather.gridCellMeters;
         this.usage.increment(UsageMetrics.WEATHER_REQUESTS);
-        return this.cache.wrap(`weather:${gridKey(point, cell)}`, Limits.weather.cacheTtlMs, () => this.adapter.forecast(gridCenter(point, cell)), () =>
-            this.usage.increment(UsageMetrics.WEATHER_CACHE_HIT),
+        return this.cache.wrap(
+            `weather:${gridKey(point, cell)}`,
+            Limits.weather.cacheTtlMs,
+            () => this.adapter.forecast(gridCenter(point, cell)),
+            () => this.usage.increment(UsageMetrics.WEATHER_CACHE_HIT),
         );
     }
 
