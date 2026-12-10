@@ -7,7 +7,7 @@ import { PlacesFieldMasks } from '@/integrations/google/config/google.config';
 import { WikipediaService } from '@/integrations/wikimedia/services/wikipedia.service';
 import { WikidataService } from '@/integrations/wikimedia/services/wikidata.service';
 import type { WikidataFacts, WikiSummary } from '@/integrations/wikimedia/interfaces/wikimedia.interfaces';
-import { SUPPORTED_WIKI_LANGS } from '@/integrations/wikimedia/config/wikimedia.config';
+import { COUNTRY_WIKI_LANG, SUPPORTED_WIKI_LANGS } from '@/integrations/wikimedia/config/wikimedia.config';
 import { Limits } from '@/shared/config/limits/limits.config';
 import { CacheService } from '@/shared/services/cache/cache.service';
 import { haversineMeters } from '@/shared/utils/geo/geo.utils';
@@ -21,6 +21,14 @@ export interface SourceBundle {
     wikidata: { data: WikidataFacts; fetched_at: Date } | null;
     /** Sources that failed to refresh; stale data (if any) is used instead. */
     failed: PlaceSource[];
+}
+
+/** Full article text from one Wikipedia language edition, used as AI grounding. */
+export interface WikiArticle {
+    lang: string;
+    title: string;
+    url: string;
+    text: string;
 }
 
 const NO_MATCH = { none: true };
@@ -186,6 +194,49 @@ export class PlaceSourcesService {
             },
         });
         return { wikidataId: best.r.wikidata_id ?? null, wikiTitle: best.r.title, wikiLang: best.r.lang };
+    }
+
+    /**
+     * Full article texts for AI grounding: the user's language first, then the other language editions
+     * (English, the place's local language, other supported languages) richest first, until `budgetChars`.
+     * A popular local landmark often has a short English article and a much longer local one.
+     */
+    async articles(place: Place, bundle: SourceBundle, language: string, budgetChars: number): Promise<WikiArticle[]> {
+        const titles: Record<string, string> = { ...(bundle.wikidata?.data.wikipedia_titles ?? {}) };
+        if (bundle.wikipedia) titles[bundle.wikipedia.data.lang] ??= bundle.wikipedia.data.title;
+        if (place.wikipedia_title && place.wikipedia_lang) titles[place.wikipedia_lang] ??= place.wikipedia_title;
+
+        const localLang = place.country_code ? COUNTRY_WIKI_LANG[place.country_code.toUpperCase()] : undefined;
+        const langs = [...new Set([language, 'en', localLang, place.wikipedia_lang, ...SUPPORTED_WIKI_LANGS])].filter((l): l is string => !!l && !!titles[l]);
+        if (!langs.length) return [];
+
+        const fetched = await Promise.all(
+            langs.map(async (lang): Promise<WikiArticle | null> => {
+                const title = titles[lang];
+                const text = await this.cache
+                    .wrap<string | null>(`w:article:${lang}:${title}`, Limits.wikimedia.ttlMs, () => this.wikipedia.extract(title, lang, Limits.wikimedia.articleMaxChars))
+                    .catch((e) => {
+                        this.logger.warn(`Wikipedia article ${lang}:${title} failed: ${(e as Error).message}`);
+                        return null;
+                    });
+                return text ? { lang, title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`, text } : null;
+            }),
+        );
+        const found = fetched.filter((a): a is WikiArticle => !!a);
+        const own = found.find((a) => a.lang === language);
+        const ordered = [...(own ? [own] : []), ...found.filter((a) => a !== own).sort((a, b) => b.text.length - a.text.length)];
+
+        const out: WikiArticle[] = [];
+        let used = 0;
+        for (const a of ordered) {
+            if (out.length >= Limits.wikimedia.maxArticles || used >= budgetChars) break;
+            // Skip editions that add little next to what we already have.
+            if (out.length && a.text.length < 400) continue;
+            const text = a.text.length > budgetChars - used ? a.text.slice(0, budgetChars - used) : a.text;
+            out.push({ ...a, text });
+            used += text.length;
+        }
+        return out;
     }
 
     /** Opening hours for a set of places (cache → snapshot → hours-only Place Details). */

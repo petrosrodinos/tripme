@@ -96,6 +96,19 @@ export class GcsAdapter {
         }
     }
 
+    /** Deletes every object under a prefix (e.g. `journal/<userId>/`); returns how many were removed. */
+    public async deleteByPrefix(prefix: string): Promise<number> {
+        try {
+            const bucket = this.gcsConfig.getStorageClient().bucket(this.gcsConfig.getBucketName());
+            const [files] = await bucket.getFiles({ prefix });
+            await Promise.all(files.map((f) => f.delete({ ignoreNotFound: true })));
+            return files.length;
+        } catch (error) {
+            this.logger.error('Delete by prefix error:', error);
+            throw new Error(`Failed to delete files by prefix: ${error.message}`, { cause: error });
+        }
+    }
+
     public async listImages(request?: ListImagesRequest): Promise<ListImagesResponse> {
         try {
             const storage = this.gcsConfig.getStorageClient();

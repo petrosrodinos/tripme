@@ -14,9 +14,17 @@ export const Limits = {
         detailsTtlMs: 24 * 60 * 60 * 1000,
         coordinatesTtlMs: 30 * 24 * 60 * 60 * 1000,
     },
-    wikimedia: { ttlMs: 7 * 24 * 60 * 60 * 1000 },
+    wikimedia: {
+        ttlMs: 7 * 24 * 60 * 60 * 1000,
+        /** Max characters of one article used as AI grounding. */
+        articleMaxChars: 8000,
+        /** Max articles (different language editions of the same topic) read for one place. */
+        maxArticles: 3,
+    },
     summary: {
-        promptVersion: 'v1',
+        // v2: grounded on full articles (all language editions) instead of the lead paragraph only.
+        promptVersion: 'v2',
+        groundingChars: { SHORT: 10000, LONG: 16000 },
         shortWords: [60, 120],
         longWords: 250,
         cacheMissesPerHour: 40,
@@ -30,6 +38,7 @@ export const Limits = {
         perHour: 30,
         perDay: 150,
         maxOutputTokens: 700,
+        groundingChars: 14000,
     },
     lists: { maxLists: 100, maxItemsPerList: 1000, nameMax: 60, noteMax: 500 },
     journal: { maxPhotosPerPlace: 10, maxBytesPerUser: 200 * 1024 * 1024, maxUploadBytes: 8 * 1024 * 1024 },

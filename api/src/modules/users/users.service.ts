@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException, UnauthorizedException } from '@n
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AuditActions, AuditService } from '@/core/audit/audit.service';
 import { GcsService } from '@/integrations/storage/gcs/services/gcs.service';
+import { GcsFolders } from '@/integrations/storage/gcs/config/gcs-folders.config';
 import { PasswordService } from '@/modules/auth/services/password.service';
 import { LANGUAGE_CODES } from '@/shared/config/languages/languages.config';
 import { UpdateMeDto } from './dto/update-me.dto';
@@ -58,7 +59,14 @@ export class UsersService {
         }
         const documents = await this.prisma.document.findMany({ where: { user_uuid: userId }, select: { id: true, path: true } });
         const results = await Promise.allSettled(documents.map((d) => this.gcs.deleteImage({ filename: d.path })));
-        const failed = results.filter((r) => r.status === 'rejected').length;
+        let failed = results.filter((r) => r.status === 'rejected').length;
+        // Sweep the user's whole storage folder too: catches files with no document row (failed uploads) and retries any delete above that failed.
+        try {
+            await this.gcs.deleteByPrefix(`${GcsFolders.journal}/${userId}/`);
+            failed = 0;
+        } catch (e) {
+            this.logger.warn(`Account deletion: could not sweep storage folder for ${userId}: ${(e as Error).message}`);
+        }
         if (failed) this.logger.warn(`Account deletion: ${failed} stored file(s) could not be removed and will be orphaned`);
         await this.prisma.$transaction([this.prisma.document.deleteMany({ where: { user_uuid: userId } }), this.prisma.user.delete({ where: { id: userId } })]);
         this.audit.log({ action: AuditActions.ACCOUNT_DELETED, actorId: null, targetType: 'user', targetId: userId, ip, metadata: { files_removed: documents.length - failed } });

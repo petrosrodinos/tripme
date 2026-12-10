@@ -4,6 +4,9 @@ import type { LatLng, PlaceCategory } from "@/features/places/interfaces/places.
 
 const STORE_KEY = "tripme-map";
 
+/** "roadmap" = the styled map; "satellite" = Earth-style imagery (labels on, tilted 3D view). */
+export type MapType = "roadmap" | "satellite";
+
 export type MarkerVariant = "default" | "numbered" | "origin" | "destination";
 
 export interface MapMarker {
@@ -68,6 +71,8 @@ interface MapState {
     /** Persisted last camera so the map reopens where the user left it. */
     lastCenter: LatLng | null;
     lastZoom: number | null;
+    mapType: MapType;
+    setMapType: (mapType: MapType) => void;
     setLayer: (owner: string, layer: MapLayer) => void;
     clearLayer: (owner: string) => void;
     panTo: (center: LatLng, zoom?: number) => void;
@@ -91,6 +96,8 @@ export const useMapStore = create<MapState>()(
                 clickHandler: null,
                 lastCenter: null,
                 lastZoom: null,
+                mapType: "roadmap",
+                setMapType: (mapType) => set({ mapType }),
                 setLayer: (owner, layer) => set((s) => ({ layers: { ...s.layers, [owner]: layer } })),
                 clearLayer: (owner) =>
                     set((s) => {
@@ -106,7 +113,7 @@ export const useMapStore = create<MapState>()(
                 setHovered: (hoveredId) => set({ hoveredId }),
                 setClickHandler: (clickHandler) => set({ clickHandler }),
             }),
-            { name: STORE_KEY, partialize: (s) => ({ lastCenter: s.lastCenter, lastZoom: s.lastZoom }) },
+            { name: STORE_KEY, partialize: (s) => ({ lastCenter: s.lastCenter, lastZoom: s.lastZoom, mapType: s.mapType }) },
         ),
         { name: STORE_KEY },
     ),

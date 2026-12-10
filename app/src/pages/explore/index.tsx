@@ -45,7 +45,7 @@ export default function ExplorePage() {
     useSheetSnap("half");
     const explore = useExplore();
     const { isDefault } = useExploreFilters();
-    const { items, savedById, nearby, center, radius, sort, categories, indoorOnly, prefs, weather } = explore;
+    const { items, savedById, nearby, center, radius, sort, selectedCategories, indoorOnly, prefs, weather } = explore;
     const units = prefs.units;
     const q = useExploreStore((s) => s.q);
     const searching = q.trim().length > 0;
@@ -190,7 +190,7 @@ export default function ExplorePage() {
                 {!searching && (
                     <>
                         <div className="mt-3">
-                            <CategoryChips selected={categories} />
+                            <CategoryChips selected={selectedCategories} />
                         </div>
                         <div className="mt-3">
                             <RadiusControl radius={radius} units={units} onChange={changeRadius} />
@@ -234,7 +234,7 @@ export default function ExplorePage() {
                         </div>
                     )}
                 </div>
-                {!searching && <CategoryChips selected={categories} categories={chipCategories} scroll />}
+                {!searching && <CategoryChips selected={selectedCategories} categories={chipCategories} scroll />}
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{list}</div>
@@ -258,7 +258,7 @@ export default function ExplorePage() {
             <FiltersSheet
                 open={filtersOpen}
                 onOpenChange={setFiltersOpen}
-                categories={categories}
+                categories={selectedCategories}
                 radius={radius}
                 sort={sort}
                 units={units}

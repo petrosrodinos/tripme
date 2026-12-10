@@ -9,8 +9,8 @@ export const SavedFilters = { ALL: "all", HIDE: "hide" } as const;
 export type SavedFilter = string;
 
 interface ExploreState {
-    /** null = use the default categories from preferences. */
-    categories: PlaceCategory[] | null;
+    /** Selected category filters. Empty = none selected (the default): results use the categories from preferences. */
+    categories: PlaceCategory[];
     radius: number | null;
     sort: NearbySort;
     indoorOnly: boolean;
@@ -22,7 +22,7 @@ interface ExploreState {
     /** Search text (not persisted). */
     q: string;
     setQ: (q: string) => void;
-    setCategories: (categories: PlaceCategory[] | null) => void;
+    setCategories: (categories: PlaceCategory[]) => void;
     setRadius: (radius: number | null) => void;
     setSort: (sort: NearbySort) => void;
     setIndoorOnly: (indoorOnly: boolean) => void;
@@ -32,7 +32,7 @@ interface ExploreState {
     reset: () => void;
 }
 
-const defaults = { categories: null, radius: null, sort: "recommended" as NearbySort, indoorOnly: false, savedFilter: SavedFilters.ALL };
+const defaults = { categories: [] as PlaceCategory[], radius: null, sort: "recommended" as NearbySort, indoorOnly: false, savedFilter: SavedFilters.ALL };
 
 export const useExploreStore = create<ExploreState>()(
     devtools(
@@ -52,7 +52,13 @@ export const useExploreStore = create<ExploreState>()(
                 setAreaCenter: (areaCenter) => set({ areaCenter }),
                 reset: () => set(defaults),
             }),
-            { name: STORE_KEY, partialize: (s) => ({ categories: s.categories, radius: s.radius, sort: s.sort, savedFilter: s.savedFilter }) },
+            {
+                name: STORE_KEY,
+                version: 1,
+                // v0 stored every default category as "selected"; filters are now off by default.
+                migrate: (state) => ({ ...(state as { radius: number | null; sort: NearbySort; savedFilter: string }), categories: [] as PlaceCategory[] }),
+                partialize: (s) => ({ categories: s.categories, radius: s.radius, sort: s.sort, savedFilter: s.savedFilter }),
+            },
         ),
         { name: STORE_KEY },
     ),

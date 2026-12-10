@@ -18,6 +18,7 @@ const SavedSection = lazy(() => import("@/pages/saved"));
 const ProfileSection = lazy(() => import("@/pages/profile"));
 const AdminSection = lazy(() => import("@/pages/admin"));
 const PrivacyPage = lazy(() => import("@/pages/privacy"));
+const LandingPage = lazy(() => import("@/pages/landing"));
 
 const PageFallback = () => (
     <div className="flex flex-col gap-3 p-6">
@@ -89,7 +90,11 @@ export default function AppRoutes() {
                     <Route path={`${Routes.profile.root}/*`} element={<Suspense fallback={<PageFallback />}><ProfileSection /></Suspense>} />
                 </Route>
 
-                <Route path={Routes.root} element={<Navigate to={Routes.explore} replace />} />
+                {/* Landing page for everyone; signed-in users get an "Open the map" link instead of sign-in. */}
+                <Route
+                    path={Routes.root}
+                    element={<LandingPage />}
+                />
                 <Route path="*" element={<Navigate to={Routes.explore} replace />} />
             </RouterRoutes>
         </Suspense>

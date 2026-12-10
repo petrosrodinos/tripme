@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FC } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Copy, Globe, Loader2, MoreHorizontal, Plus, RefreshCw, SendHorizontal, Sparkles, Square, Trash2, Volume2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Copy, Globe, Loader2, MoreHorizontal, Mic, Plus, RefreshCw, SendHorizontal, Sparkles, Square, Trash2, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
@@ -9,6 +9,7 @@ import { useConversationMessages, useDeleteConversation, useQaStream, useSuggest
 import { MAX_MESSAGES_PER_CONVERSATION, QUESTION_MAX_LENGTH, type Citation, type Conversation, type ConversationMessage } from "@/features/conversations/interfaces/conversations.interfaces";
 import type { PlaceDetails } from "@/features/places/interfaces/places.interfaces";
 import { useOnline } from "@/hooks/use-online";
+import { useDictation } from "@/hooks/use-dictation";
 import { useSpeech } from "@/hooks/use-speech";
 import { toast } from "@/hooks/use-toast";
 import { CONVERSATION_PARAM } from "@/routes/routes";
@@ -40,6 +41,13 @@ export const ConversationView: FC<ConversationViewProps> = ({ place, lang, conve
     const [draft, setDraft] = useState("");
     const scrollRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
+    const [interim, setInterim] = useState("");
+    const dictation = useDictation({
+        lang,
+        onText: (t) => setDraft((d) => `${d}${d && !/\s$/.test(d) ? " " : ""}${t.trim()}`.slice(0, QUESTION_MAX_LENGTH)),
+        onInterim: setInterim,
+        onError: (e) => toast({ title: e === "not-allowed" || e === "service-not-allowed" ? "Microphone access is blocked" : "Couldn't hear you, try again", variant: "destructive" }),
+    });
 
     const onConversation = useCallback(
         (c: Conversation) => {
@@ -63,6 +71,7 @@ export const ConversationView: FC<ConversationViewProps> = ({ place, lang, conve
     const ask = (text: string) => {
         const content = text.trim().slice(0, QUESTION_MAX_LENGTH);
         if (!content || !canAsk) return;
+        dictation.stop();
         setDraft("");
         void qa.ask(isNew ? null : conversationId, content);
     };
@@ -229,7 +238,7 @@ export const ConversationView: FC<ConversationViewProps> = ({ place, lang, conve
                             <textarea
                                 ref={inputRef}
                                 rows={1}
-                                value={draft}
+                                value={dictation.listening && interim ? `${draft}${draft && !/\s$/.test(draft) ? " " : ""}${interim}` : draft}
                                 disabled={!online}
                                 onChange={(e) => setDraft(e.target.value.slice(0, QUESTION_MAX_LENGTH))}
                                 onKeyDown={(e) => {
@@ -248,6 +257,20 @@ export const ConversationView: FC<ConversationViewProps> = ({ place, lang, conve
                                 </div>
                             )}
                         </div>
+                        {dictation.supported && !qa.streaming && (
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant={dictation.listening ? "default" : "secondary"}
+                                disabled={!online}
+                                onClick={dictation.toggle}
+                                aria-pressed={dictation.listening}
+                                aria-label={dictation.listening ? "Stop dictating" : "Dictate your question"}
+                                className={cn(dictation.listening && "animate-pulse")}
+                            >
+                                <Mic />
+                            </Button>
+                        )}
                         {qa.streaming ? (
                             <Button type="button" size="icon" variant="secondary" onClick={qa.stop} aria-label="Stop answer">
                                 <Square className="size-4 fill-current" />

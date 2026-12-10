@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Locate, LocateFixed, LocateOff, Minus, Plus, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { Globe, Locate, Map as MapIcon, LocateFixed, LocateOff, Minus, Plus, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { MapFab, MapFabs } from "@/components/layout/map-overlay";
 import { LocationPermissions, useLocationStore } from "@/stores/location";
 import { useMapStore } from "@/stores/map";
@@ -33,6 +33,18 @@ export const RecenterFab: FC = () => {
     );
 };
 
+/** Switches between the styled map and the Earth-style satellite view. */
+export const MapStyleFab: FC = () => {
+    const mapType = useMapStore((s) => s.mapType);
+    const setMapType = useMapStore((s) => s.setMapType);
+    const satellite = mapType === "satellite";
+    return (
+        <MapFab label={satellite ? "Switch to map view" : "Switch to satellite view"} active={satellite} onClick={() => setMapType(satellite ? "roadmap" : "satellite")}>
+            {satellite ? <MapIcon className="size-5" /> : <Globe className="size-5" />}
+        </MapFab>
+    );
+};
+
 export const ExploreFabs: FC<{ onFilters: () => void; filtersActive: boolean }> = ({ onFilters, filtersActive }) => (
     <MapFabs>
         <div className="md:hidden">
@@ -40,6 +52,7 @@ export const ExploreFabs: FC<{ onFilters: () => void; filtersActive: boolean }> 
                 <SlidersHorizontal className="size-5" />
             </MapFab>
         </div>
+        <MapStyleFab />
         <RecenterFab />
     </MapFabs>
 );

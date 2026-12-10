@@ -12,24 +12,36 @@ import { FILTER_CATEGORIES, RADIUS_OPTIONS, type NearbySort, type PlaceCategory 
 import { toggleCategory } from "@/lib/categories";
 import { NearbySortFormOptions, getNearbySortLabel } from "@/config/constants/dropdowns/places/nearby-sort-form.options";
 import { useLists } from "@/features/lists/hooks/use-lists";
+import { useExploreFilters } from "@/features/places/hooks/use-explore";
+import { cn } from "@/lib/utils";
 import { useExploreStore, SavedFilters } from "@/stores/explore";
 import { formatRadius } from "@/lib/format";
 import type { Unit } from "@/features/users/interfaces/users.interfaces";
 
 
+/** "N selected": category chips plus indoor-only and saved-places filters that are switched on. */
+const SelectedCount: FC<{ className?: string }> = ({ className }) => {
+    const { selectedCategories, indoorOnly, savedFilter } = useExploreFilters();
+    const count = selectedCategories.length + (indoorOnly ? 1 : 0) + (savedFilter !== SavedFilters.ALL ? 1 : 0);
+    if (!count) return null;
+    return (
+        <span className={cn("flex-none whitespace-nowrap caption text-muted-text tabular-nums", className)} aria-live="polite">
+            {count} selected
+        </span>
+    );
+};
+
 export const CategoryChips: FC<{ selected: PlaceCategory[]; categories?: PlaceCategory[]; scroll?: boolean }> = ({ selected, categories = FILTER_CATEGORIES, scroll }) => {
     const setCategories = useExploreStore((s) => s.setCategories);
     return (
-        <div className={scroll ? "no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3" : "flex flex-wrap gap-2"} role="group" aria-label="Categories">
+        <div className={scroll ? "no-scrollbar flex items-center gap-2 overflow-x-auto px-4 pb-3" : "flex flex-wrap items-center gap-2"} role="group" aria-label="Categories">
+            <SelectedCount className={scroll ? "" : "w-full"} />
             {categories.map((c) => (
                 <CategoryFilterChip
                     key={c}
                     category={c}
                     selected={selected.includes(c)}
-                    onToggle={() => {
-                        const next = toggleCategory(selected, c);
-                        setCategories(next.length ? next : [c]);
-                    }}
+                    onToggle={() => setCategories(toggleCategory(selected, c))}
                 />
             ))}
         </div>

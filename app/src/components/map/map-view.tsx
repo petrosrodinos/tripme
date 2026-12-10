@@ -60,6 +60,7 @@ export const MapView: FC = () => {
     const setViewport = useMapStore((s) => s.setViewport);
     const setHovered = useMapStore((s) => s.setHovered);
     const clickHandler = useMapStore((s) => s.clickHandler);
+    const mapType = useMapStore((s) => s.mapType);
 
     const position = useLocationStore((s) => s.position);
     const compass = useLocationStore((s) => s.compass);
@@ -160,6 +161,16 @@ export const MapView: FC = () => {
     }, [theme, online && failed]);
 
     const userMovedRef = useRef(false);
+
+    // ── Map style: styled roadmap, or Earth-style satellite imagery (hybrid keeps labels) with a tilted 3D view ──
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!ready || !map) return;
+        const satellite = mapType === "satellite";
+        map.setMapTypeId(satellite ? "hybrid" : "roadmap");
+        map.setTilt(satellite ? 45 : 0);
+        if (!satellite) map.setHeading(0);
+    }, [mapType, ready]);
 
     // ── Markers (diffed by id) ──
     useEffect(() => {

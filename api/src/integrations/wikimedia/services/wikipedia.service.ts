@@ -71,23 +71,50 @@ export class WikipediaService {
         }
     }
 
-    /** Longer plain-text intro + first sections, used as grounding for "Read more" summaries. */
-    async extract(title: string, lang: string, maxChars = 6000): Promise<string | null> {
+    /**
+     * Full plain-text article (all sections), with reference / link sections removed, cut to `maxChars`.
+     * TextExtracts only accepts `exchars` ≤ 1200, so the whole page is fetched and trimmed here.
+     */
+    async extract(title: string, lang: string, maxChars = 8000): Promise<string | null> {
         const params = new URLSearchParams({
             action: 'query',
             format: 'json',
             formatversion: '2',
             prop: 'extracts',
             explaintext: '1',
-            exsectionformat: 'plain',
-            exchars: String(Math.min(10000, maxChars)),
+            exsectionformat: 'wiki',
             titles: title,
             redirects: '1',
             maxlag: '5',
             origin: '*',
         });
-        const data = await this.calls.track(Integrations.WIKIPEDIA, 'extract', (signal) => fetchJson(`${wikipediaApi(lang)}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }), { timeoutMs: 6000 });
+        const data = await this.calls.track(Integrations.WIKIPEDIA, 'extract', (signal) => fetchJson(`${wikipediaApi(lang)}?${params}`, { headers: WIKIMEDIA_HEADERS, signal }), { timeoutMs: 8000 });
         const page = data?.query?.pages?.[0];
-        return page?.missing ? null : (page?.extract ?? null);
+        if (!page || page.missing || !page.extract) return null;
+        return cleanArticleText(page.extract, maxChars) || null;
     }
 }
+
+/** Drops trailing non-content sections (references, see also, external links…) and collapses whitespace. */
+export function cleanArticleText(text: string, maxChars: number): string {
+    const sections = text.split(/\n(?==+ )/);
+    const kept: string[] = [];
+    for (const section of sections) {
+        const heading = section.match(/^=+\s*(.+?)\s*=+/)?.[1];
+        if (heading && NON_CONTENT_SECTIONS.test(heading)) continue;
+        const body = section.replace(/^(=+)\s*(.+?)\s*=+\s*$/m, (_m, _eq, h) => `## ${h}`).trim();
+        if (heading && !body.replace(/^## .*$/m, '').trim()) continue;
+        kept.push(body);
+    }
+    const out = kept
+        .join('\n\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    if (out.length <= maxChars) return out;
+    const cut = out.slice(0, maxChars);
+    const lastStop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.\n'));
+    return (lastStop > maxChars * 0.7 ? cut.slice(0, lastStop + 1) : cut).trim();
+}
+
+const NON_CONTENT_SECTIONS =
+    /^(references|notes|see also|external links|further reading|bibliography|sources|citations|footnotes|gallery|παραπομπές|σημειώσεις|βιβλιογραφία|εξωτερικοί σύνδεσμοι|δείτε επίσης|πηγές|referencias|notas|véase también|enlaces externos|bibliografía|références|notes et références|voir aussi|liens externes|bibliographie|einzelnachweise|anmerkungen|literatur|weblinks|siehe auch|note|bibliografia|voci correlate|altri progetti|collegamenti esterni)$/i;

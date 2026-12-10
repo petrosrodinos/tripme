@@ -10,7 +10,7 @@ import { ErrorCodes } from '@/shared/config/error-codes';
 import { Limits } from '@/shared/config/limits/limits.config';
 import { normalizeLanguage } from '@/shared/config/languages/languages.config';
 import { domainOf, truncate } from '@/shared/utils/text/text-similarity.utils';
-import { PlaceSourcesService, type SourceBundle } from '@/modules/places/services/place-sources.service';
+import { PlaceSourcesService, type SourceBundle, type WikiArticle } from '@/modules/places/services/place-sources.service';
 import { PlaceStoreService } from '@/modules/places/services/place-store.service';
 import { SummariesService } from '@/modules/places/services/summaries.service';
 import { FOLLOWUPS_MARKER, QA_PROMPT_VERSION, qaSystemPrompt } from '../qa.prompt';
@@ -151,9 +151,10 @@ export class QaService {
                 }),
             ]);
             bundle = b;
+            const articles = await this.sources.articles(place, b, language, Limits.qa.groundingChars);
             const webSearch = this.ai.webSearchAvailable();
             webSearchUnavailable = !webSearch;
-            const context = this.buildContext(place, b, summary?.status === 'READY' ? summary.content : null);
+            const context = this.buildContext(place, b, articles, summary?.status === 'READY' ? summary.content : null);
             const messages = history
                 .reverse()
                 .filter((m) => m.content.trim())
@@ -290,7 +291,7 @@ export class QaService {
         return out;
     }
 
-    private buildContext(place: Place, b: SourceBundle, summary: string | null): string {
+    private buildContext(place: Place, b: SourceBundle, articles: WikiArticle[], summary: string | null): string {
         const g = b.google?.data;
         const w = b.wikipedia?.data;
         const f = b.wikidata?.data;
@@ -310,7 +311,9 @@ export class QaService {
             f?.architects.length && `Architect (Wikidata): ${f.architects.join(', ')}`,
             f?.heritage.length && `Heritage designation (Wikidata): ${f.heritage.join(', ')}`,
             f?.height_m && `Height (Wikidata): ${f.height_m} m`,
-            w && `Wikipedia extract ("${w.title}"):\n${truncate(w.extract, 3500)}`,
+            ...(articles.length
+                ? articles.map((a) => `Wikipedia article "${a.title}" (${a.lang}; translate as needed):\n${a.text}`)
+                : [w && `Wikipedia extract ("${w.title}"):\n${truncate(w.extract, 3500)}`]),
             summary && `Current AI summary shown to the user:\n${summary}`,
         ].filter(Boolean);
         return lines.join('\n');

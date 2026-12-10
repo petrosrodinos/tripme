@@ -35,6 +35,10 @@ export class GcsService {
         }
     }
 
+    public async deleteByPrefix(prefix: string): Promise<number> {
+        return this.gcsAdapter.deleteByPrefix(prefix);
+    }
+
     public async listImages(request?: ListImagesRequest): Promise<ListImagesResponse> {
         try {
             return await this.gcsAdapter.listImages(request);

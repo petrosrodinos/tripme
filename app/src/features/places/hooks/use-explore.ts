@@ -14,13 +14,15 @@ export const refreshThreshold = (mode: string) => (mode === "DRIVE" ? 1000 : mod
 /** Effective Explore filters: the user's choices, falling back to their preferences. */
 export const useExploreFilters = () => {
     const prefs = usePreferences();
-    const categories = useExploreStore((s) => s.categories) ?? prefs.default_categories;
+    const selectedCategories = useExploreStore((s) => s.categories);
+    // Nothing selected = no explicit filter: fall back to the categories from preferences.
+    const categories = selectedCategories.length ? selectedCategories : prefs.default_categories;
     const radius = useExploreStore((s) => s.radius) ?? prefs.default_radius_m;
     const sort = useExploreStore((s) => s.sort);
     const indoorOnly = useExploreStore((s) => s.indoorOnly);
     const savedFilter = useExploreStore((s) => s.savedFilter);
-    const isDefault = useExploreStore((s) => s.categories == null && s.radius == null && s.sort === "recommended" && !s.indoorOnly && s.savedFilter === SavedFilters.ALL);
-    return { categories, radius, sort, indoorOnly, savedFilter, isDefault, prefs };
+    const isDefault = useExploreStore((s) => s.categories.length === 0 && s.radius == null && s.sort === "recommended" && !s.indoorOnly && s.savedFilter === SavedFilters.ALL);
+    return { categories, selectedCategories, radius, sort, indoorOnly, savedFilter, isDefault, prefs };
 };
 
 /**
@@ -28,7 +30,7 @@ export const useExploreFilters = () => {
  * threshold (or picked a new virtual location / "Search this area"), so GPS ticks don't refetch.
  */
 export const useExplore = () => {
-    const { categories, radius, sort, indoorOnly, savedFilter, prefs } = useExploreFilters();
+    const { categories, selectedCategories, radius, sort, indoorOnly, savedFilter, prefs } = useExploreFilters();
     const active = useActiveLocation();
     const fetchCenter = useExploreStore((s) => s.fetchCenter);
     const areaCenter = useExploreStore((s) => s.areaCenter);
@@ -67,5 +69,5 @@ export const useExplore = () => {
         return list;
     }, [nearby.data, indoorOnly, savedFilter, savedById]);
 
-    return { center, query, nearby, items, savedById, weather, alerts, radius, sort, categories, indoorOnly, prefs, active };
+    return { center, query, nearby, items, savedById, weather, alerts, radius, sort, categories, selectedCategories, indoorOnly, prefs, active };
 };

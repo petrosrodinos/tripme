@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { Prisma, type PlaceSummary, type SummaryLength } from 'generated/prisma';
+import { Prisma, type Place, type PlaceSummary, type SummaryLength } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { JobsService } from '@/core/jobs/jobs.service';
 import { JobPriorities, JobTypes } from '@/core/jobs/jobs.constants';
@@ -8,7 +8,6 @@ import { UsageService } from '@/core/observability/usage.service';
 import { UsageMetrics } from '@/core/observability/observability.constants';
 import { isDegradation } from '@/core/observability/observability.errors';
 import { AiService } from '@/integrations/ai/ai.service';
-import { WikipediaService } from '@/integrations/wikimedia/services/wikipedia.service';
 import { CATEGORIES } from '@/shared/config/categories/categories.config';
 import { languageName, normalizeLanguage } from '@/shared/config/languages/languages.config';
 import { Limits } from '@/shared/config/limits/limits.config';
@@ -66,7 +65,6 @@ export class SummariesService implements OnModuleInit {
         private readonly ai: AiService,
         private readonly sources: PlaceSourcesService,
         private readonly store: PlaceStoreService,
-        private readonly wikipedia: WikipediaService,
         private readonly jobs: JobsService,
         private readonly usage: UsageService,
         private readonly rateLimit: RateLimitService,
@@ -180,7 +178,7 @@ export class SummariesService implements OnModuleInit {
             opts.onStatus?.('gathering_sources');
             const place = await this.store.getOrThrow(placeId);
             const bundle = await this.sources.ensure(place, language);
-            const grounding = await this.buildGrounding(place.name, place.primary_category, bundle, length);
+            const grounding = await this.buildGrounding(place, language, bundle, length);
 
             if (grounding.chars < MIN_SOURCE_CHARS) {
                 const row = await this.prisma.placeSummary.update({
@@ -192,7 +190,7 @@ export class SummariesService implements OnModuleInit {
             }
 
             opts.onStatus?.('writing');
-            const thin = grounding.chars < 500;
+            const thin = grounding.chars < 400;
             const { system, prompt } = this.buildPrompt(place.name, language, length, grounding.text, thin);
             const model = this.ai.models.summary;
             let content = '';
@@ -266,20 +264,20 @@ export class SummariesService implements OnModuleInit {
         return res.count === 1 ? this.prisma.placeSummary.findUnique({ where }) : null;
     }
 
-    private async buildGrounding(name: string, category: string, b: SourceBundle, length: SummaryLength): Promise<GroundingContext> {
+    private async buildGrounding(place: Place, language: string, b: SourceBundle, length: SummaryLength): Promise<GroundingContext> {
         const parts: string[] = [];
         const refs: SourceRef[] = [];
-        let usesWikipedia = false;
-        if (b.wikipedia) {
-            let extract = b.wikipedia.data.extract;
-            if (length === 'LONG') {
-                const longer = await this.wikipedia.extract(b.wikipedia.data.title, b.wikipedia.data.lang, 6000).catch(() => null);
-                if (longer && longer.length > extract.length) extract = longer;
-            }
-            parts.push(`[Wikipedia: "${b.wikipedia.data.title}" (${b.wikipedia.data.lang})]\n${extract}`);
-            refs.push({ source: 'WIKIPEDIA', title: `Wikipedia: ${b.wikipedia.data.title}`, url: b.wikipedia.data.url });
-            usesWikipedia = true;
+        const articles = await this.sources.articles(place, b, language, Limits.summary.groundingChars[length]);
+        for (const a of articles) {
+            parts.push(`[Wikipedia article "${a.title}" (${a.lang})]\n${a.text}`);
+            refs.push({ source: 'WIKIPEDIA', title: `Wikipedia: ${a.title}`, url: a.url });
         }
+        // Fall back to the lead paragraph if no full article could be read.
+        if (!articles.length && b.wikipedia) {
+            parts.push(`[Wikipedia: "${b.wikipedia.data.title}" (${b.wikipedia.data.lang})]\n${b.wikipedia.data.extract}`);
+            refs.push({ source: 'WIKIPEDIA', title: `Wikipedia: ${b.wikipedia.data.title}`, url: b.wikipedia.data.url });
+        }
+        const usesWikipedia = refs.length > 0;
         if (b.wikidata) {
             const f = b.wikidata.data;
             const facts = [
@@ -310,8 +308,10 @@ export class SummariesService implements OnModuleInit {
             }
         }
         // Only editorial / encyclopedic text counts as "usable source text"; a bare type/address is not enough.
-        const substantive = (b.wikipedia?.data.extract ?? '') + (b.google?.data.editorial_summary ?? '') + (b.wikidata?.data.description ?? '');
-        return { text: `Place: ${name} (category: ${CATEGORIES[category as keyof typeof CATEGORIES]?.label ?? category})\n\n${parts.join('\n\n')}`, refs, usesWikipedia, chars: substantive.length };
+        const wikiChars = articles.length ? articles.reduce((n, a) => n + a.text.length, 0) : (b.wikipedia?.data.extract.length ?? 0);
+        const chars = wikiChars + (b.google?.data.editorial_summary?.length ?? 0) + (b.wikidata?.data.description?.length ?? 0);
+        const category = CATEGORIES[place.primary_category as keyof typeof CATEGORIES]?.label ?? place.primary_category;
+        return { text: `Place: ${place.name} (category: ${category})\n\n${parts.join('\n\n')}`, refs, usesWikipedia, chars };
     }
 
     private buildPrompt(name: string, language: string, length: SummaryLength, sources: string, thin: boolean) {
@@ -319,9 +319,11 @@ export class SummariesService implements OnModuleInit {
         const words = length === 'SHORT' ? `${Limits.summary.shortWords[0]}–${Limits.summary.shortWords[1]} words` : `about ${Limits.summary.longWords} words`;
         const system = [
             'You write short, accurate summaries of places for travellers exploring on foot.',
-            'Rules (prompt v1):',
+            `Rules (prompt ${SUMMARY_PROMPT_VERSION}):`,
             '- Use ONLY facts stated in the SOURCES. Never add names, dates, numbers, opinions or claims that are not in the sources. If unsure, leave it out.',
             `- Write in ${lang}, in plain language, as continuous prose (no headings, no lists, no markdown, no links).`,
+            '- The SOURCES may include full articles in several languages about the same place: read all of them and translate what you use. Where they disagree, prefer the more detailed one.',
+            '- Pick the most interesting, specific facts (dates, people, events, architecture, records, legends) rather than generic statements.',
             '- Structure: what it is → why it is notable (history / significance) → one practical tip only if the sources support it.',
             `- Length: ${words}.${thin ? ' The sources are thin: write fewer words (it may be well under the minimum) and end with one short sentence saying that little detailed information is available.' : ''}`,
             '- Do not mention "sources", "Wikipedia" or "Google" in the text.',
