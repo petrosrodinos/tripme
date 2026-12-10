@@ -1,6 +1,9 @@
-import type { FC } from "react";
-import { NavLink } from "react-router-dom";
-import { Compass, Heart, Route, User } from "lucide-react";
+import { useState, type FC } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { CloudDownload, Compass, Download, Heart, Route, Settings, User } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { InstallAppDialog } from "@/components/pwa/install-app-dialog";
+import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { Routes } from "@/routes/routes";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -57,9 +60,51 @@ export const NavBar: FC = () => {
                 </NavLink>
             ))}
             <span className="hidden flex-1 md:block" />
-            <NavLink to={Routes.profile.root} aria-label="Account" className="hidden md:grid size-9 place-items-center rounded-full bg-primary-soft font-serif text-[15px] font-semibold text-primary-pressed">
-                {initial}
-            </NavLink>
+            <AccountMenu initial={initial} name={user?.display_name || null} email={user?.email ?? null} />
         </nav>
+    );
+};
+
+/** Avatar menu on tablet / desktop: account shortcuts and "Install app". */
+const AccountMenu: FC<{ initial: string; name: string | null; email: string | null }> = ({ initial, name, email }) => {
+    const navigate = useNavigate();
+    const install = useInstallPrompt();
+    const [stepsOpen, setStepsOpen] = useState(false);
+    const onInstall = async () => {
+        if ((await install.install()) === "manual") setStepsOpen(true);
+    };
+    return (
+        <>
+            <DropdownMenu>
+                <DropdownMenuTrigger
+                    aria-label="Account menu"
+                    className="hidden md:grid size-9 place-items-center rounded-full bg-primary-soft font-serif text-[15px] font-semibold text-primary-pressed outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                    {initial}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" align="end" sideOffset={10} className="w-56">
+                    <DropdownMenuLabel className="font-normal">
+                        {name && <div className="truncate font-medium text-ink">{name}</div>}
+                        {email && <div className="truncate text-[13px] text-muted-text">{email}</div>}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => navigate(Routes.profile.root)}>
+                        <Settings /> Profile & settings
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => navigate(Routes.profile.offline)}>
+                        <CloudDownload /> Offline areas
+                    </DropdownMenuItem>
+                    {!install.installed && (
+                        <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={() => void onInstall()}>
+                                <Download /> Install TripMe
+                            </DropdownMenuItem>
+                        </>
+                    )}
+                </DropdownMenuContent>
+            </DropdownMenu>
+            <InstallAppDialog open={stepsOpen} ios={install.ios} onClose={() => setStepsOpen(false)} />
+        </>
     );
 };

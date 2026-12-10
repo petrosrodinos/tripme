@@ -4,6 +4,7 @@ import {
     Bell,
     CircleDot,
     CloudDownload,
+    Download,
     Footprints,
     KeyRound,
     Languages,
@@ -28,6 +29,8 @@ import { useMe, useUpdatePreferences } from "@/features/users/hooks/use-users";
 import { useSignout } from "@/features/auth/hooks/use-auth";
 import { useDeleteAllConversations } from "@/features/conversations/hooks/use-conversations";
 import { useOfflinePacks } from "@/features/offline-packs/hooks/use-offline-packs";
+import { useInstallPrompt } from "@/hooks/use-install-prompt";
+import { InstallAppDialog } from "@/components/pwa/install-app-dialog";
 import { RoleTypes } from "@/features/user/interfaces/user.interface";
 import { FILTER_CATEGORIES, RADIUS_OPTIONS } from "@/features/places/interfaces/places.interfaces";
 import type { Theme, TravelMode, Unit, UpdatePreferencesInput } from "@/features/users/interfaces/users.interfaces";
@@ -59,6 +62,11 @@ export default function SettingsPage() {
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [deleteAllOpen, setDeleteAllOpen] = useState(false);
     const [logoutOpen, setLogoutOpen] = useState(false);
+    const install = useInstallPrompt();
+    const [installStepsOpen, setInstallStepsOpen] = useState(false);
+    const onInstall = async () => {
+        if ((await install.install()) === "manual") setInstallStepsOpen(true);
+    };
 
     if (me.isPending) return <SettingsSkeleton />;
     if (!me.data) {
@@ -135,6 +143,17 @@ export default function SettingsPage() {
                 </SettingRow>
             </SettingGroup>
 
+            <SettingGroup title="App">
+                <SettingButton
+                    icon={Download}
+                    label="Install TripMe"
+                    value={install.installed ? "Installed" : undefined}
+                    chevron={!install.installed}
+                    disabled={install.installed}
+                    onClick={() => void onInstall()}
+                />
+            </SettingGroup>
+
             <SettingGroup title="Your data">
                 <SettingButton icon={MessagesSquare} label="Conversations" onClick={() => navigate(Routes.profile.conversations)} />
                 <SettingButton icon={CloudDownload} label="Offline areas" value={offlineValue} onClick={() => navigate(Routes.profile.offline)} />
@@ -154,6 +173,8 @@ export default function SettingsPage() {
                 </Button>
                 {!online && <p className="mt-2 text-[13px] text-muted-text">You're offline — reconnect to change these settings.</p>}
             </SettingGroup>
+
+            <InstallAppDialog open={installStepsOpen} ios={install.ios} onClose={() => setInstallStepsOpen(false)} />
 
             <CategoriesDialog
                 open={categoriesOpen}

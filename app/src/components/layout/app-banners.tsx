@@ -49,17 +49,17 @@ export const AppBanners: FC = () => {
                 </div>
             )}
 
-            {install.visible && (
+            {install.bannerVisible && (
                 <div className="fixed inset-x-4 bottom-[calc(var(--nav-h,0px)+var(--sheet-h,0px)+12px)] z-[55] flex items-center gap-3 rounded-lg bg-surface-card p-3 shadow-raised md:inset-x-auto md:bottom-6 md:right-6 md:w-[380px]">
                     <Logo size={36} />
                     <div className="flex-1">
                         <div className="title-sm">Install TripMe</div>
                         <div className="text-sm text-muted-text">Open it from your home screen, even offline.</div>
                     </div>
-                    <Button size="sm" onClick={install.install}>
+                    <Button size="sm" onClick={() => void install.install()}>
                         <Download /> Install
                     </Button>
-                    <Button size="icon-sm" variant="ghost" aria-label="Dismiss" onClick={install.dismiss}>
+                    <Button size="icon-sm" variant="ghost" aria-label="Dismiss" onClick={install.dismissBanner}>
                         <X />
                     </Button>
                 </div>
