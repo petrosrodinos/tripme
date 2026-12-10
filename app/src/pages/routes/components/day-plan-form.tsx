@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Sparkles } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Segmented } from "@/components/ui/segmented";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -112,13 +113,7 @@ export const DayPlanForm: FC<DayPlanFormProps> = ({ defaultValues, lang, near, l
                             <FormItem>
                                 <FormLabel>Date</FormLabel>
                                 <FormControl>
-                                    <input
-                                        type="date"
-                                        {...field}
-                                        min={toLocalDateValue(today)}
-                                        max={maxDate}
-                                        className="h-11 w-full rounded-md border border-hairline bg-canvas px-3 text-base text-ink tabular-nums focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/20"
-                                    />
+                                    <DatePicker {...field} min={toLocalDateValue(today)} max={maxDate} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

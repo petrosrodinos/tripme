@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FC } from "react";
 import { Camera, Check, ImagePlus, Trash2 } from "lucide-react";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Overline } from "@/components/ui/overline";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
@@ -72,20 +73,16 @@ export const JournalSection: FC<{ place: PlaceDetails }> = ({ place }) => {
                         {state.visited ? "Visited" : "Mark as visited"}
                     </button>
                     {state.visited && (
-                        <label className="inline-flex items-center gap-1.5 text-sm text-muted-text">
+                        <div className="inline-flex items-center gap-1.5 text-sm text-muted-text">
                             on
-                            <input
-                                type="date"
+                            <DatePicker
                                 value={toDateInput(state.visited_at)}
                                 max={new Date().toISOString().slice(0, 10)}
-                                onChange={(e) =>
-                                    e.target.value &&
-                                    update.mutate({ placeId: place.id, data: { visited: true, visited_at: new Date(`${e.target.value}T12:00:00`).toISOString() }, message: "Visit date updated" })
-                                }
+                                onChange={(v) => v && update.mutate({ placeId: place.id, data: { visited: true, visited_at: new Date(`${v}T12:00:00`).toISOString() }, message: "Visit date updated" })}
                                 aria-label="Visit date"
-                                className="h-9 rounded-md border border-hairline bg-canvas px-2 text-sm text-ink tabular-nums"
+                                className="h-9 w-auto rounded-md px-2 text-sm"
                             />
-                        </label>
+                        </div>
                     )}
                 </div>
                 <span className="caption text-muted-text tabular-nums">
