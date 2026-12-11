@@ -127,7 +127,7 @@ const AppShell: FC = () => {
             >
                 {isMobile && (
                     <div
-                        className="flex-none cursor-grab touch-none pb-1 pt-2"
+                        className="flex-none cursor-grab touch-none select-none pb-3 pt-3"
                         onPointerDown={onPointerDown}
                         onPointerMove={onPointerMove}
                         onPointerUp={onPointerUp}

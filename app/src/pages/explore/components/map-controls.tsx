@@ -1,5 +1,5 @@
-import type { FC } from "react";
-import { Globe, Locate, Map as MapIcon, LocateFixed, LocateOff, Minus, Plus, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { useState, type FC } from "react";
+import { Globe, Layers, X, Locate, Map as MapIcon, LocateFixed, LocateOff, Minus, Plus, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { MapFab, MapFabs } from "@/components/layout/map-overlay";
 import { LocationPermissions, useLocationStore } from "@/stores/location";
 import { useMapStore } from "@/stores/map";
@@ -45,17 +45,44 @@ export const MapStyleFab: FC = () => {
     );
 };
 
-export const ExploreFabs: FC<{ onFilters: () => void; filtersActive: boolean }> = ({ onFilters, filtersActive }) => (
-    <MapFabs>
-        <div className="md:hidden">
-            <MapFab label="Filters" onClick={onFilters} badge={filtersActive}>
-                <SlidersHorizontal className="size-5" />
-            </MapFab>
-        </div>
-        <MapStyleFab />
-        <RecenterFab />
-    </MapFabs>
-);
+/** Phones: one toggle button that fans the other map buttons out above it. Desktop: always-visible stack. */
+export const ExploreFabs: FC<{ onFilters: () => void; filtersActive: boolean }> = ({ onFilters, filtersActive }) => {
+    const [open, setOpen] = useState(false);
+    return (
+        <MapFabs>
+            <div
+                className={cn(
+                    "absolute bottom-full right-0 mb-3 flex origin-bottom-right flex-col gap-3 transition-[opacity,transform] duration-200 ease-standard",
+                    "md:pointer-events-auto md:static md:mb-0 md:translate-y-0 md:scale-100 md:opacity-100",
+                    open ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-90 opacity-0",
+                )}
+            >
+                <div className="md:hidden">
+                    <MapFab
+                        label="Filters"
+                        onClick={() => {
+                            setOpen(false);
+                            onFilters();
+                        }}
+                        badge={filtersActive}
+                    >
+                        <SlidersHorizontal className="size-5" />
+                    </MapFab>
+                </div>
+                <MapStyleFab />
+                <RecenterFab />
+            </div>
+            <div className="md:hidden">
+                <MapFab label={open ? "Close map options" : "Map options"} onClick={() => setOpen((o) => !o)} active={open} badge={!open && filtersActive}>
+                    <span className="relative grid size-5 place-items-center">
+                        <Layers className={cn("absolute size-5 transition-[opacity,transform] duration-200", open ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100")} />
+                        <X className={cn("absolute size-5 transition-[opacity,transform] duration-200", open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0")} />
+                    </span>
+                </MapFab>
+            </div>
+        </MapFabs>
+    );
+};
 
 /** Desktop zoom buttons (top right). */
 export const ZoomControls: FC = () => {

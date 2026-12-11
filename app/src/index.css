@@ -206,6 +206,11 @@
   #root {
     height: 100%;
   }
+  /* Stop mobile pull-to-refresh / rubber-banding when dragging the bottom sheet. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
     -webkit-tap-highlight-color: transparent;

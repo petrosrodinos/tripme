@@ -34,7 +34,7 @@ const PlanMyDayButton = () => (
     <Button asChild variant="ghost" size="sm" className="gap-1.5 text-primary">
         <Link to={Routes.routes.day_plan} aria-label="Plan my day">
             <Sparkles className="size-3.5" />
-            <span className="md:hidden">Plan my day</span>
+            <span className="hidden sm:inline md:hidden">Plan my day</span>
         </Link>
     </Button>
 );
@@ -204,8 +204,8 @@ export default function ExplorePage() {
             {/* Phone sheet header */}
             <div className="flex-none md:hidden">
                 <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-0.5">
-                    <div className="min-w-0">
-                        <div className="title-sm truncate" aria-live="polite">
+                    <div className="min-w-0 flex-1">
+                        <div className="title-sm whitespace-nowrap" aria-live="polite">
                             {countLabel}
                         </div>
                         {!searching && (
