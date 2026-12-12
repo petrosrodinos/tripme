@@ -1,0 +1,38 @@
+<html lang='en'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>{{agencyName}} invited you to their team on TripMe</title>
+    <style>
+      body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; margin: 0; padding: 20px; color: #111827; }
+      .email { background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); max-width: 640px; margin: auto; overflow: hidden; }
+      .header { background: #a9583e; color: #fff; padding: 24px 32px; }
+      .header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+      .body { padding: 32px; }
+      .body p { font-size: 15px; line-height: 1.6; color: #374151; margin: 0 0 16px; }
+      .button { display: inline-block; background: #a9583e; color: #fff !important; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-weight: 600; font-size: 15px; }
+      .link { word-break: break-all; font-size: 13px; color: #6b7280; }
+      .footer { background: #f9fafb; padding: 24px; font-size: 13px; color: #6b7280; text-align: center; border-top: 1px solid #e5e7eb; }
+    </style>
+  </head>
+  <body>
+    <div class='email'>
+      <div class='header'>
+        <h1>{{agencyName}}</h1>
+      </div>
+
+      <div class='body'>
+        <p>Hi,</p>
+        <p>{{#if inviterName}}{{inviterName}} invited you{{else}}You've been invited{{/if}} to join <strong>{{agencyName}}</strong> on TripMe as {{roleLabel}}.</p>
+        <p>Open the invite to join: create your TripMe account with this email address, or sign in if you already have one. You'll see the agency's trips, lead your groups and follow who has reached the meeting point.</p>
+        <p style='margin: 24px 0;'><a class='button' href='{{inviteUrl}}'>Open the invite</a></p>
+        <p class='link'>Or open this link: {{inviteUrl}}</p>
+        <p class='link'>This invite expires in 14 days.</p>
+      </div>
+
+      <div class='footer'>
+        <p>You got this email because someone at {{agencyName}} added your address to their team. If you weren't expecting it, you can ignore it.</p>
+      </div>
+    </div>
+  </body>
+</html>

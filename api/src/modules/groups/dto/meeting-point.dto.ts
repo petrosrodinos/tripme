@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsDateString, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const trimOrNull = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || undefined : (value ?? undefined));
@@ -38,4 +38,9 @@ export class SetMeetingPointDto {
     @IsString()
     @MaxLength(300)
     google_place_id?: string;
+
+    @ApiProperty({ required: false, nullable: true, example: '2026-05-14T17:00:00.000Z', description: 'When the group should be there (omit or null for no time)' })
+    @IsOptional()
+    @IsDateString()
+    meet_at?: string | null;
 }

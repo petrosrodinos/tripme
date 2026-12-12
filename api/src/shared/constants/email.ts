@@ -23,5 +23,11 @@ export const EmailConfig = {
             subject: 'Your TripMe email was changed',
             template_id: EmailTemplates.EMAIL_CHANGED,
         },
+        trip_invite: {
+            template_id: EmailTemplates.TRIP_INVITE,
+        },
+        agency_invite: {
+            template_id: EmailTemplates.AGENCY_INVITE,
+        },
     },
 };

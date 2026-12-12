@@ -10,9 +10,16 @@ import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { Routes } from "@/routes/routes";
 import { GroupsHeader } from "@/pages/groups/components/groups-header";
 import { JoinSharingChoice } from "@/pages/groups/components/join-dialog";
+import { useAuthStore } from "@/stores/auth";
+import { JoinLanding } from "./components/join-landing";
 
-/** `/join/:token` — a group invite link. Signed-out visitors come back here after signing in or up. */
+/** `/join/:token`: a group invite link. Signed out it shows the invite and offers sign-up / sign-in, which come back here. */
 export default function JoinPage() {
+    const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+    return isLoggedIn ? <JoinSignedIn /> : <JoinLanding />;
+}
+
+function JoinSignedIn() {
     const { token = "" } = useParams();
     usePageMetadata({ title: "Join group" });
     useSheetSnap("page");
@@ -46,14 +53,14 @@ export default function JoinPage() {
         );
     }
 
-    const { group, invited_by, already_member } = preview.data;
+    const { group, invited_by, already_member, trip } = preview.data;
 
     return (
         <>
-            <GroupsHeader title={group.name} subtitle={invited_by ? `${invited_by} invited you to travel together` : "You're invited to travel together"} />
+            <GroupsHeader title={group.name} subtitle={trip ? `${trip.organization_name} · ${trip.name}` : invited_by ? `${invited_by} invited you to travel together` : "You're invited to travel together"} />
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 md:px-6">
                 <div className="flex items-center gap-2 text-muted-text">
-                    <Users className="size-4" /> {group.member_count} member{group.member_count === 1 ? "" : "s"}
+                    <Users className="size-4" /> {trip ? "Your trip group" : `${group.member_count} member${group.member_count === 1 ? "" : "s"}`}
                 </div>
                 {already_member ? (
                     <>
@@ -64,7 +71,11 @@ export default function JoinPage() {
                     </>
                 ) : (
                     <>
-                        <p className="mt-4 text-body text-muted-text">Members of a group can see each other on the map — but only those who choose to share their location.</p>
+                        <p className="mt-4 text-body text-muted-text">
+                            {trip
+                                ? "See the meeting point and your guides on the map. If you share your location, only your guides see it, not other travellers."
+                                : "Members of a group can see each other on the map — but only those who choose to share their location."}
+                        </p>
                         <div className="mt-4">
                             <JoinSharingChoice id="join-link-share" checked={sharing} onCheckedChange={setSharing} />
                         </div>

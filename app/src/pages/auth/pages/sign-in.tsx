@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { useSignin } from "@/features/auth/hooks/use-auth";
-import { Routes } from "@/routes/routes";
+import { Routes, returnPathFrom } from "@/routes/routes";
 import { SignInSchema, type SignInFormValues } from "../validation-schemas/auth";
 import { AuthCard } from "../components/auth-card";
 
@@ -21,7 +21,7 @@ export default function SignInPage() {
             footer={
                 <>
                     New to TripMe?{" "}
-                    <Link to={Routes.auth.sign_up} state={useLocation().state} className="font-medium text-primary hover:underline">
+                    <Link to={signUpPath(useLocation().state)} state={useLocation().state} className="font-medium text-primary hover:underline">
                         Create an account
                     </Link>
                 </>
@@ -68,3 +68,13 @@ export default function SignInPage() {
         </AuthCard>
     );
 }
+
+/** Sign-up keeps the invite the person came from, so an invited email is filled in for them. */
+const signUpPath = (state: unknown) => {
+    const from = returnPathFrom(state);
+    const group = /^\/join\/([^/?#]+)$/.exec(from)?.[1];
+    if (group) return `${Routes.auth.sign_up}?group_invite=${group}`;
+    const agency = /^\/agency-invite\/([^/?#]+)$/.exec(from)?.[1];
+    if (agency) return `${Routes.auth.sign_up}?agency_invite=${agency}`;
+    return Routes.auth.sign_up;
+};

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FC } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "@/config/api/axios";
-import { Crown, EyeOff, LocateFixed, LogOut, Map as MapIcon, MapPin, MoreHorizontal, Pencil, RotateCw, Share2, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { BadgeCheck, Crown, EyeOff, ShieldCheck, LocateFixed, LogOut, Map as MapIcon, MapPin, MoreHorizontal, Pencil, RotateCw, Share2, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Overline } from "@/components/ui/overline";
@@ -13,8 +13,8 @@ import { useSheetSnap } from "@/components/layout/sheet-context";
 import { useClearMeetingPoint, useDeleteGroup, useGroup, useLeaveGroup, useRemoveMember, useRevokeInvite, useSetSharing } from "@/features/groups/hooks/use-groups";
 import { useGroupStream } from "@/features/groups/hooks/use-group-stream";
 import { getInviteLink } from "@/features/groups/services/groups.services";
-import { GroupRoles, type GroupDetail, type GroupMember } from "@/features/groups/interfaces/groups.interfaces";
-import { isStale, memberStatus } from "@/features/groups/utils/members.utils";
+import { GroupAccessTypes, GroupRoles, type GroupDetail, type GroupMember } from "@/features/groups/interfaces/groups.interfaces";
+import { isStale, memberStatus, mergeLiveMembers } from "@/features/groups/utils/members.utils";
 import { requestLocation } from "@/hooks/use-location-tracking";
 import { useOnline } from "@/hooks/use-online";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { Routes } from "@/routes/routes";
 import { GroupsHeader } from "../components/groups-header";
 import { GroupFormDialog } from "../components/group-form-dialog";
+import { HeadcountCard } from "../components/headcount-card";
 import { InviteDialog } from "../components/invite-dialog";
 import { MeetingPointCard } from "../components/meeting-point-card";
 import { MeetingPointDialog } from "../components/meeting-point-dialog";
@@ -73,14 +74,7 @@ export default function GroupDetailPage() {
         return () => clearInterval(t);
     }, []);
 
-    const members = useMemo(() => {
-        const base = group.data?.members ?? [];
-        if (!live) return base;
-        // Live data wins for members it knows; order stays the server's (by join date).
-        const merged = base.map((m) => live[m.user_id] ?? m).filter((m) => !!live[m.user_id] || !Object.keys(live).length);
-        const extra = Object.values(live).filter((m) => !base.some((b) => b.user_id === m.user_id));
-        return [...merged, ...extra];
-    }, [group.data, live]);
+    const members = useMemo(() => mergeLiveMembers(group.data?.members ?? [], live), [group.data, live]);
 
     if (group.isPending) return <DetailSkeleton />;
     // Not (or no longer) a member: back to the list.
@@ -104,7 +98,13 @@ export default function GroupDetailPage() {
     }
 
     const g: GroupDetail = group.data;
+    const isTrip = !!g.trip;
+    // Agency staff who aren't in the group (owners) see it but have no sharing or "Leave".
+    const inGroup = members.some((m) => m.user_id === me);
+    const isStaff = g.access === GroupAccessTypes.STAFF;
+    // Own groups: any member invites, the owner removes; trip groups: the agency's staff.
     const isOwner = g.role === GroupRoles.OWNER;
+    const canInvite = isTrip ? g.can_manage : true;
     const onMap = activeGroupId === g.id;
     const located = members.filter((m) => m.user_id !== me && m.sharing_enabled && m.location);
 
@@ -116,7 +116,7 @@ export default function GroupDetailPage() {
 
     // The meeting point is managed by whoever set it; once they've left the group, by anyone.
     const meetingCreator = g.meeting_point?.set_by?.user_id ?? null;
-    const canManageMeeting = !meetingCreator || meetingCreator === me || !members.some((m) => m.user_id === meetingCreator);
+    const canManageMeeting = isTrip ? g.can_manage : !meetingCreator || meetingCreator === me || !members.some((m) => m.user_id === meetingCreator);
 
     const showMeetingPoint = () => {
         const point = g.meeting_point;
@@ -162,15 +162,17 @@ export default function GroupDetailPage() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                            {isOwner && (
+                            {g.can_edit && (
                                 <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
                                     <Pencil /> Rename
                                 </DropdownMenuItem>
                             )}
-                            <DropdownMenuItem onSelect={() => setConfirm({ kind: "leave" })}>
-                                <LogOut /> Leave group
-                            </DropdownMenuItem>
-                            {isOwner && (
+                            {inGroup && (
+                                <DropdownMenuItem onSelect={() => setConfirm({ kind: "leave" })}>
+                                    <LogOut /> Leave group
+                                </DropdownMenuItem>
+                            )}
+                            {g.can_edit && (
                                 <>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem className="text-error focus:text-error" onSelect={() => setConfirm({ kind: "delete" })}>
@@ -181,16 +183,25 @@ export default function GroupDetailPage() {
                         </DropdownMenuContent>
                     </DropdownMenu>
                 }
-                subtitle={`${g.member_count} member${g.member_count === 1 ? "" : "s"} · ${g.sharing_count} sharing`}
+                subtitle={
+                    isTrip
+                        ? `${g.trip!.organization.name} · ${g.trip!.name}${isStaff ? ` · ${g.member_count} in group · ${g.sharing_count} sharing` : ""}`
+                        : `${g.member_count} member${g.member_count === 1 ? "" : "s"} · ${g.sharing_count} sharing`
+                }
             />
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 md:px-6">
+                {inGroup && (
                 <div className="flex items-start gap-3 rounded-lg border border-hairline p-3.5">
                     <MapPin className={cn("mt-0.5 size-5 flex-none", g.sharing_enabled ? "text-success" : "text-muted-text")} />
                     <label htmlFor="group-share" className="min-w-0 flex-1 cursor-pointer">
                         <span className="block font-medium">Share my location</span>
                         <span className="block text-[13px] text-muted-text">
-                            {g.sharing_enabled
+                            {isTrip && !isStaff
+                                ? g.sharing_enabled
+                                    ? "Only your guides see where you are, not other travellers."
+                                    : "Your guides can't see where you are."
+                                : g.sharing_enabled
                                 ? permission === LocationPermissions.GRANTED
                                     ? "Members see where you are while TripMe is open."
                                     : "Location is off on this device — members see your last position."
@@ -199,6 +210,7 @@ export default function GroupDetailPage() {
                     </label>
                     <Switch id="group-share" checked={g.sharing_enabled} onCheckedChange={(v) => void toggleSharing(v)} disabled={!online || setSharing.isPending} />
                 </div>
+                )}
 
                 <div className="mt-3 flex gap-2">
                     {onMap ? (
@@ -210,9 +222,11 @@ export default function GroupDetailPage() {
                             <MapIcon /> Show on map
                         </Button>
                     )}
-                    <Button className="flex-1" onClick={() => setInviteOpen(true)} disabled={!online}>
-                        <UserPlus /> Invite
-                    </Button>
+                    {canInvite && (
+                        <Button className="flex-1" onClick={() => (isTrip ? navigate(Routes.agency.trip(g.trip!.id)) : setInviteOpen(true))} disabled={!online}>
+                            <UserPlus /> {isTrip ? "Travellers" : "Invite"}
+                        </Button>
+                    )}
                 </div>
 
                 <MeetingPointCard
@@ -224,8 +238,10 @@ export default function GroupDetailPage() {
                     onShowOnMap={showMeetingPoint}
                 />
 
+                {isStaff && g.meeting_point && g.headcount && <HeadcountCard groupId={g.id} point={g.meeting_point} headcount={g.headcount} members={members} online={online} />}
+
                 <Overline className="mt-6">
-                    <Users /> Members
+                    <Users /> {isTrip && !isStaff ? "Your guides" : "Members"}
                 </Overline>
                 <ul className="mt-1">
                     {members.map((m) => {
@@ -246,12 +262,18 @@ export default function GroupDetailPage() {
                                             {m.name}
                                             {self && <span className="font-normal text-muted-text">(you)</span>}
                                             {m.role === GroupRoles.OWNER && <Crown className="size-3.5 flex-none text-primary" aria-label="Owner" />}
+                                            {m.role === GroupRoles.GUIDE && (
+                                                <span className="inline-flex flex-none items-center gap-0.5 rounded-full bg-primary-soft px-1.5 text-[11px] font-semibold text-primary-pressed">
+                                                    <ShieldCheck className="size-3" /> Guide
+                                                </span>
+                                            )}
+                                            {isStaff && m.arrival && <BadgeCheck className="size-3.5 flex-none text-success" aria-label="At the meeting point" />}
                                         </div>
                                         <div className={cn("truncate text-[13px]", m.sharing_enabled && !stale ? "text-success" : "text-muted-text")}>{memberStatus(m)}</div>
                                     </div>
                                     {m.location && !self && <LocateFixed className="size-4 flex-none text-muted-text" />}
                                 </button>
-                                {isOwner && !self && (
+                                {g.can_manage && !self && (!isTrip || m.role === GroupRoles.MEMBER) && (
                                     <Button variant="ghost" size="icon-sm" aria-label={`Remove ${m.name}`} onClick={() => setConfirm({ kind: "remove", member: m })} disabled={!online}>
                                         <UserMinus />
                                     </Button>
@@ -270,7 +292,7 @@ export default function GroupDetailPage() {
                             {g.invites.map((i) => (
                                 <li key={i.id} className="flex min-h-[56px] items-center gap-2 border-b border-hairline-soft py-2">
                                     <div className="min-w-0 flex-1">
-                                        <div className="truncate font-medium">{i.invitee_name ?? i.phone}</div>
+                                        <div className="truncate font-medium">{i.name ?? i.invitee_name ?? i.phone ?? i.email}</div>
                                         <div className="truncate text-[13px] text-muted-text">
                                             {i.invitee_name ? "On TripMe" : "Not on TripMe yet"}
                                             {i.invited_by ? ` · invited by ${i.invited_by}` : ""} · {formatAgo(i.created_at)}
@@ -279,7 +301,7 @@ export default function GroupDetailPage() {
                                     <Button variant="ghost" size="icon-sm" aria-label="Share the invite link" onClick={() => void shareLink(i.id)} disabled={!online}>
                                         <Share2 />
                                     </Button>
-                                    {isOwner && (
+                                    {g.can_manage && (
                                         <Button variant="ghost" size="icon-sm" aria-label="Cancel invite" onClick={() => revoke.mutate({ id: g.id, inviteId: i.id })} disabled={!online || revoke.isPending}>
                                             <X />
                                         </Button>
@@ -293,7 +315,7 @@ export default function GroupDetailPage() {
 
             <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} group={g} />
             <GroupFormDialog open={renameOpen} onOpenChange={setRenameOpen} group={g} />
-            <MeetingPointDialog open={meetingOpen} onOpenChange={setMeetingOpen} groupId={g.id} current={g.meeting_point} />
+            <MeetingPointDialog open={meetingOpen} onOpenChange={setMeetingOpen} groupId={g.id} current={g.meeting_point} withTime={isTrip} />
             <ConfirmationDialog
                 isOpen={confirm?.kind === "clear-meeting"}
                 onClose={() => setConfirm(null)}
@@ -309,7 +331,9 @@ export default function GroupDetailPage() {
                 onClose={() => setConfirm(null)}
                 title={`Leave ${g.name}?`}
                 description={
-                    isOwner && g.member_count > 1
+                    isTrip
+                        ? `You'll stop sharing your location with the group. Ask ${g.trip!.organization.name} if you want to come back.`
+                        : isOwner && g.member_count > 1
                         ? "You'll stop seeing the group and sharing your location with it. Ownership passes to the member who joined first."
                         : g.member_count === 1
                           ? "You're the only member, so the group will be deleted."

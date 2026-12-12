@@ -25,6 +25,13 @@ export const Routes = {
         detail: (id: string) => `/groups/${id}`,
     },
     join: (token: string) => `/join/${token}`,
+    agency: {
+        root: "/agency",
+        detail: (id: string) => `/agency/${id}`,
+        trip: (id: string) => `/agency/trips/${id}`,
+        /** Staff invite link (works signed in or out). */
+        invite: (token: string) => `/agency-invite/${token}`,
+    },
     profile: {
         root: "/profile",
         conversations: "/profile/conversations",

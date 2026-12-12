@@ -70,7 +70,9 @@ export default function GroupsListPage() {
                                 <li key={invite.id} className="rounded-lg bg-surface-card p-3.5">
                                     <div className="title-sm truncate">{invite.group.name}</div>
                                     <div className="text-sm text-muted-text">
-                                        {invite.invited_by ? `${invite.invited_by} invited you` : "You're invited"} · {invite.group.member_count} member{invite.group.member_count === 1 ? "" : "s"}
+                                        {invite.trip
+                                            ? `${invite.trip.organization_name} · ${invite.trip.name}`
+                                            : `${invite.invited_by ? `${invite.invited_by} invited you` : "You're invited"} · ${invite.group.member_count} member${invite.group.member_count === 1 ? "" : "s"}`}
                                     </div>
                                     <div className="mt-3 flex justify-end gap-2">
                                         <Button size="sm" variant="ghost" onClick={() => decline.mutate(invite.id)} disabled={!online || decline.isPending}>
@@ -162,7 +164,7 @@ const GroupRow: FC<{ group: GroupSummary; onMap: boolean; onOpen: () => void }> 
             <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{group.name}</div>
                 <div className="truncate text-sm text-muted-text">
-                    {group.member_count} member{group.member_count === 1 ? "" : "s"} · {group.sharing_count} sharing
+                    {group.trip ? `${group.trip.organization.name} · ${group.trip.name}` : `${group.member_count} member${group.member_count === 1 ? "" : "s"} · ${group.sharing_count} sharing`}
                     {onMap && " · on the map"}
                 </div>
             </div>

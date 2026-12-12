@@ -418,6 +418,8 @@ exports.Prisma.TravelGroupScalarFieldEnum = {
   id: 'id',
   name: 'name',
   created_by_uuid: 'created_by_uuid',
+  trip_uuid: 'trip_uuid',
+  join_token: 'join_token',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -430,6 +432,7 @@ exports.Prisma.GroupMeetingPointScalarFieldEnum = {
   address: 'address',
   place_id: 'place_id',
   google_place_id: 'google_place_id',
+  meet_at: 'meet_at',
   set_by_uuid: 'set_by_uuid',
   updated_at: 'updated_at'
 };
@@ -449,6 +452,8 @@ exports.Prisma.GroupInviteScalarFieldEnum = {
   group_uuid: 'group_uuid',
   inviter_uuid: 'inviter_uuid',
   phone: 'phone',
+  email: 'email',
+  name: 'name',
   invitee_uuid: 'invitee_uuid',
   token: 'token',
   status: 'status',
@@ -464,6 +469,50 @@ exports.Prisma.UserLocationScalarFieldEnum = {
   accuracy: 'accuracy',
   heading: 'heading',
   updated_at: 'updated_at'
+};
+
+exports.Prisma.OrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.OrganizationInviteScalarFieldEnum = {
+  id: 'id',
+  org_uuid: 'org_uuid',
+  email: 'email',
+  role: 'role',
+  token: 'token',
+  inviter_uuid: 'inviter_uuid',
+  expires_at: 'expires_at',
+  created_at: 'created_at'
+};
+
+exports.Prisma.OrganizationMemberScalarFieldEnum = {
+  id: 'id',
+  org_uuid: 'org_uuid',
+  user_uuid: 'user_uuid',
+  role: 'role',
+  created_at: 'created_at'
+};
+
+exports.Prisma.TripScalarFieldEnum = {
+  id: 'id',
+  org_uuid: 'org_uuid',
+  name: 'name',
+  starts_on: 'starts_on',
+  ends_on: 'ends_on',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.GroupArrivalScalarFieldEnum = {
+  group_uuid: 'group_uuid',
+  user_uuid: 'user_uuid',
+  source: 'source',
+  marked_by_uuid: 'marked_by_uuid',
+  arrived_at: 'arrived_at'
 };
 
 exports.Prisma.SortOrder = {
@@ -597,7 +646,8 @@ exports.JobStatus = exports.$Enums.JobStatus = {
 
 exports.GroupRole = exports.$Enums.GroupRole = {
   OWNER: 'OWNER',
-  MEMBER: 'MEMBER'
+  MEMBER: 'MEMBER',
+  GUIDE: 'GUIDE'
 };
 
 exports.GroupInviteStatus = exports.$Enums.GroupInviteStatus = {
@@ -606,6 +656,16 @@ exports.GroupInviteStatus = exports.$Enums.GroupInviteStatus = {
   DECLINED: 'DECLINED',
   REVOKED: 'REVOKED',
   EXPIRED: 'EXPIRED'
+};
+
+exports.OrgRole = exports.$Enums.OrgRole = {
+  OWNER: 'OWNER',
+  GUIDE: 'GUIDE'
+};
+
+exports.ArrivalSource = exports.$Enums.ArrivalSource = {
+  AUTO: 'AUTO',
+  MANUAL: 'MANUAL'
 };
 
 exports.Prisma.ModelName = {
@@ -634,7 +694,12 @@ exports.Prisma.ModelName = {
   GroupMeetingPoint: 'GroupMeetingPoint',
   GroupMember: 'GroupMember',
   GroupInvite: 'GroupInvite',
-  UserLocation: 'UserLocation'
+  UserLocation: 'UserLocation',
+  Organization: 'Organization',
+  OrganizationInvite: 'OrganizationInvite',
+  OrganizationMember: 'OrganizationMember',
+  Trip: 'Trip',
+  GroupArrival: 'GroupArrival'
 };
 
 /**

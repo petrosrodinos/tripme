@@ -24,16 +24,27 @@ interface MeetingPointDialogProps {
     groupId: string;
     /** The current one, when changing it. */
     current: MeetingPoint | null;
+    /** Trip groups: also ask when to meet (for the headcount and the travellers' reminder). */
+    withTime?: boolean;
 }
+
+/** ISO → the "YYYY-MM-DDTHH:mm" a datetime-local input takes, in this device's time zone. */
+const toLocalInput = (iso: string | null | undefined) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 const defaults = (current: MeetingPoint | null): MeetingPointFormValues => ({
     name: current?.name ?? "",
     source: current ? MeetingSources.SEARCH : MeetingSources.CURRENT,
     spot: current ? { lat: current.lat, lng: current.lng, label: current.name, place_id: current.place_id ?? undefined, google_place_id: current.google_place_id ?? undefined } : null,
+    meet_at: toLocalInput(current?.meet_at),
 });
 
 /** Set or move a group's meeting point: where I am now, or a place found by search; plus a name. */
-export const MeetingPointDialog: FC<MeetingPointDialogProps> = ({ open, onOpenChange, groupId, current }) => {
+export const MeetingPointDialog: FC<MeetingPointDialogProps> = ({ open, onOpenChange, groupId, current, withTime = false }) => {
     const save = useSetMeetingPoint();
     const online = useOnline();
     const prefs = usePreferences();
@@ -70,7 +81,7 @@ export const MeetingPointDialog: FC<MeetingPointDialogProps> = ({ open, onOpenCh
         if (!form.getValues("name").trim()) form.setValue("name", endpoint.label.slice(0, MEETING_NAME_MAX), { shouldValidate: true });
     };
 
-    const onSubmit = ({ name, spot: where }: MeetingPointFormValues) => {
+    const onSubmit = ({ name, spot: where, meet_at }: MeetingPointFormValues) => {
         if (!where) return;
         save.mutate(
             {
@@ -83,6 +94,7 @@ export const MeetingPointDialog: FC<MeetingPointDialogProps> = ({ open, onOpenCh
                     ...(where.place_id && where.label !== name.trim() ? { address: where.label } : {}),
                     ...(where.place_id ? { place_id: where.place_id } : {}),
                     ...(where.google_place_id ? { google_place_id: where.google_place_id } : {}),
+                    ...(withTime ? { meet_at: meet_at ? new Date(meet_at).toISOString() : null } : {}),
                 },
             },
             { onSuccess: () => onOpenChange(false) },
@@ -156,6 +168,21 @@ export const MeetingPointDialog: FC<MeetingPointDialogProps> = ({ open, onOpenCh
                                 </FormItem>
                             )}
                         />
+                        {withTime && (
+                            <FormField
+                                control={form.control}
+                                name="meet_at"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Meet at (optional)</FormLabel>
+                                        <FormControl>
+                                            <Input type="datetime-local" {...field} value={field.value ?? ""} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
                         <DialogFooter>
                             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                                 Cancel

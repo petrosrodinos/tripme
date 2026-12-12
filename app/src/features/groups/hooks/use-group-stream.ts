@@ -6,8 +6,8 @@ import { ApiError } from "@/config/api/axios";
 import { getGroupsStoreState } from "@/stores/groups";
 import { toast } from "@/hooks/use-toast";
 import { useOnline } from "@/hooks/use-online";
-import { GROUPS_KEY, groupKey, patchMeetingPoint } from "./use-groups";
-import { GroupStreamEvents, type GroupDetail, type GroupMember, type GroupSnapshot, type GroupSummary, type LocationEvent, type MeetingPoint } from "../interfaces/groups.interfaces";
+import { GROUPS_KEY, groupKey, patchHeadcount, patchMeetingPoint } from "./use-groups";
+import { GroupStreamEvents, type GroupDetail, type GroupMember, type GroupSnapshot, type GroupSummary, type HeadcountEvent, type LocationEvent, type MeetingPoint } from "../interfaces/groups.interfaces";
 
 const MAX_BACKOFF_MS = 30_000;
 
@@ -31,13 +31,29 @@ export const useGroupStream = (groupId: string | null) => {
         const onEvent = ({ event, data }: { event: string; data: unknown }) => {
             attempt = 0;
             switch (event) {
-                case GroupStreamEvents.SNAPSHOT:
-                    store.setMembers(groupId, (data as GroupSnapshot).members);
-                    patchMeetingPoint(qc, groupId, (data as GroupSnapshot).meeting_point ?? null);
+                case GroupStreamEvents.SNAPSHOT: {
+                    const snapshot = data as GroupSnapshot;
+                    store.setMembers(groupId, snapshot.members);
+                    patchMeetingPoint(qc, groupId, snapshot.meeting_point ?? null);
+                    if (snapshot.headcount) patchHeadcount(qc, groupId, { headcount: snapshot.headcount });
                     break;
+                }
                 case GroupStreamEvents.MEETING_POINT:
                     patchMeetingPoint(qc, groupId, (data as { meeting_point: MeetingPoint | null }).meeting_point);
                     break;
+                case GroupStreamEvents.HEADCOUNT: {
+                    const event = data as HeadcountEvent;
+                    patchHeadcount(qc, groupId, event);
+                    // Live members win over the cached detail on screen: keep their arrival in step.
+                    const live = getGroupsStoreState().live[groupId] ?? {};
+                    if (event.user_id) {
+                        const m = live[event.user_id];
+                        if (m) store.upsertMember(groupId, { ...m, arrival: event.arrival ?? null });
+                    } else {
+                        for (const m of Object.values(live)) if (m.arrival) store.upsertMember(groupId, { ...m, arrival: null });
+                    }
+                    break;
+                }
                 case GroupStreamEvents.LOCATION:
                     store.applyLocation(groupId, data as LocationEvent);
                     break;

@@ -19,11 +19,15 @@ export const useGroupMapLayer = () => {
     const activeGroupId = useGroupsStore((s) => s.activeGroupId);
     const groups = useGroups();
     const setActiveGroup = useGroupsStore((s) => s.setActiveGroup);
+    // Agency staff can follow a trip group they aren't in: it's in their reach when it loads.
+    const inList = !!activeGroupId && !!groups.data?.some((g) => g.id === activeGroupId);
+    const staffView = useGroup(activeGroupId && groups.data && !inList ? activeGroupId : null);
     // A group left / deleted on another device stops being the active one.
-    const valid = !!activeGroupId && (!groups.data || groups.data.some((g) => g.id === activeGroupId));
+    const valid = !!activeGroupId && (!groups.data || inList || !!staffView.data);
+    const gone = !!activeGroupId && !!groups.data && !inList && !staffView.data && !staffView.isPending;
     useEffect(() => {
-        if (activeGroupId && groups.data && !valid) setActiveGroup(null);
-    }, [activeGroupId, groups.data, valid, setActiveGroup]);
+        if (gone) setActiveGroup(null);
+    }, [gone, setActiveGroup]);
 
     const groupId = valid ? activeGroupId : null;
     useGroupStream(groupId);

@@ -9,12 +9,13 @@ import { usePreferences } from "@/features/users/hooks/use-users";
 import { formatAgo, formatDistance } from "@/lib/format";
 import { distanceMeters } from "@/lib/geo";
 import { Routes } from "@/routes/routes";
+import { formatMeetTime } from "@/pages/agency/utils/meet-time";
 import { LocationPermissions, useLocationStore } from "@/stores/location";
 import { useAuthStore } from "@/stores/auth";
 
 interface MeetingPointCardProps {
     point: MeetingPoint | null;
-    /** Only whoever set it can rename, move or clear it (anyone, once they've left the group). */
+    /** Own groups: whoever set it (anyone, once they've left); trip groups: the agency's staff. */
     canManage: boolean;
     online: boolean;
     onSet: () => void;
@@ -61,7 +62,10 @@ export const MeetingPointCard: FC<MeetingPointCardProps> = ({ point, canManage, 
                 </span>
                 <div className="min-w-0 flex-1">
                     <div className="text-[12px] font-semibold uppercase tracking-wide text-muted-text">Meeting point</div>
-                    <div className="title-sm truncate">{point.name}</div>
+                    <div className="title-sm truncate">
+                        {point.name}
+                        {point.meet_at && <span className="font-normal text-muted-text"> · {formatMeetTime(point.meet_at)}</span>}
+                    </div>
                     {point.address && <div className="truncate text-[13px] text-muted-text">{point.address}</div>}
                     <div className="truncate text-[13px] text-muted-text">
                         {[away != null ? `${formatDistance(away, prefs.units)} away` : null, setBy ? `set by ${setBy} ${formatAgo(point.updated_at)}` : formatAgo(point.updated_at)]

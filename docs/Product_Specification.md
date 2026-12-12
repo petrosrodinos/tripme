@@ -36,13 +36,16 @@ Users can:
 
 ### 1.3 Out of scope (v1)
 
-- Social features (sharing lists — no share links yet — following, reviews, comments, sharing AI conversations or journals). The lists model is designed so private share links can be added later.
-- Calendar export of day plans.
+These are planned for **Phase B** (§12), not built in v1:
+
+- Agency edition: selling TripMe as SaaS to travel agencies and tour operators (§12.7–12.11). This replaces the single-tenant rule in §1.2.
+
+- Sharing lists by private link.
 - Turn-by-turn voice navigation (we show the route; navigation is handed off to Google Maps / Apple Maps).
-- Booking or tickets.
-- Native iOS/Android apps (the PWA covers mobile).
+- Native iOS/Android apps, including background GPS tracking while the app is closed (the PWA covers mobile in v1).
 - Offline map tiles (offline packs keep places and summaries, but the base map itself needs a connection).
-- Background GPS tracking while the app is closed (browsers do not allow it reliably).
+- UI languages other than English.
+- Automatic expiry of place conversations.
 
 ---
 
@@ -74,7 +77,7 @@ Users can:
 - Register with email + password; log in; log out; forgot / reset password (reuse the template's existing auth module and `PasswordResetToken` flow).
 - After registration the user lands directly on the map (no onboarding wall). A short, skippable 3-step intro explains location permission, favorites and routes.
 - Session persists across visits (refresh tokens per the template). Logging out on one device does not affect others.
-- **Guest access is not supported in v1** — the map requires login (keeps API cost under control and ties usage to accounts for rate limiting).
+- **Login is required** to use the map (keeps API cost under control and ties usage to accounts for rate limiting).
 - Account settings: change password, preferred language, distance units (km / mi), default travel mode, default POI categories, delete account (hard-deletes the user and all their data after confirmation).
 
 ### 3.2 Live location (GPS tracking)
@@ -175,7 +178,7 @@ Saved places are organised in **lists**.
 - **Notes and visited state belong to the place, not the list:** each place may have a **personal note** (max 500 chars) and a **visited** state with date (§3.12). Both show in every list containing the place.
 - **On the map:** places in "Favorites" show the **heart badge** marker variant; places only in other lists show a **bookmark badge**. Saved places stay visible even when outside the current category filter. A map filter offers "Saved places: all lists / one list / hide".
 - **Snapshots:** list items store a snapshot of name, category, coordinates and thumbnail so lists render fast and still work if the upstream source later changes; details are re-fetched when opened.
-- **Private only in v1:** lists cannot be shared yet (no share links). The model keeps lists self-contained so a share link can be added later.
+- **Private only in v1:** lists cannot be shared yet. The model keeps lists self-contained so private share links can be added in Phase B (§12.1).
 - Limits (config-driven): 100 lists per user, 1,000 places per list. List and item endpoints are cursor-paginated.
 
 ### 3.7 Routes & POIs along the route
@@ -724,9 +727,126 @@ Assumptions made so the build can proceed; revisit if wrong:
 - **AI provider:** uses the template's existing AI SDK integration (currently OpenAI). Swappable via config.
 - **Language list** for summaries starts with EN, EL, ES, FR, DE, IT.
 - **Web search** uses the AI provider's built-in web search tool through the AI SDK when the configured provider supports it (e.g. OpenAI); otherwise a search API adapter. Revisit if cost per answer is too high.
-- **Conversation retention:** kept until the user deletes them; no automatic expiry in v1.
+- **Conversation retention:** kept until the user deletes them; automatic expiry is planned for Phase B (§12.6).
 - **Google terms for offline packs and hours checks:** confirm with the current Google Maps Platform terms which Place fields may be stored on the device for offline use and for how long. Until confirmed, packs include only `place_id` and coordinates (≤ 30 days) from Google, plus Wikipedia/Wikidata data and AI summaries.
 - **Weather provider licensing:** Open-Meteo's free API is for non-commercial use; a commercial deployment needs its paid plan or another provider behind the same adapter.
 - **Journal photo storage:** uses the template's existing file storage behind the `Document` module; confirm storage limits (default 10 photos per place, 200 MB per user).
 - **Day plan stop limit:** 12 stops max per plan (manually planned routes keep the 5-stop limit).
-- **Guest mode** is excluded in v1 to control API cost; could be added later with stricter rate limits.
+
+---
+
+## 12. Phase B (planned, not built in v1)
+
+Features mentioned in this spec but deliberately left out of v1. Each one builds on what v1 already has.
+
+### Consumer features
+
+### 12.1 Share lists by private link
+
+- The owner of a list can create a **private share link** (unguessable token) and revoke it at any time.
+- Anyone with the link and an account sees a read-only copy of the list (name, places, map, notes are **not** shared) and can "Save a copy" to their own lists.
+- No public profiles, following, comments or reviews.
+
+### 12.2 Turn-by-turn voice navigation
+
+- In-app navigation along a saved route or day plan: next maneuver banner, spoken instructions, automatic re-routing when the user leaves the route.
+- Spoken "you are passing *X*" notices for points of interest along the route, reusing the proximity alerts (§3.7) and the existing read-aloud of summaries.
+- Hand-off to Google Maps / Apple Maps stays available.
+
+### 12.3 Native iOS and Android apps (Capacitor), with background GPS
+
+Ship TripMe to the App Store and Google Play by wrapping the **same React app** with **Capacitor**. One codebase serves the PWA, iOS and Android. Every device feature goes through a small platform layer in the app (`isNativePlatform()` → Capacitor plugin, otherwise the web API), so features never check the platform themselves.
+
+**Device features that must work natively:**
+
+| Feature | Web (v1) | Native (Phase B) |
+|---|---|---|
+| Live location (§3.2) | Geolocation API, foreground only | `@capacitor/geolocation`, high accuracy, with the native permission prompts |
+| Background location | Not possible | Background geolocation plugin: keeps tracking while the app is closed or the screen is off, for group location sharing, route proximity alerts (§3.7) and "Are you here?" visited suggestions (§3.12) |
+| Push notifications (rain alerts, group invites, meeting points, proximity) | Web Push (VAPID) | `@capacitor/push-notifications` via **APNs** (iOS) and **FCM** (Android) |
+| Local notifications (proximity, "running late", visit suggestions) | Shown only while the app is open | `@capacitor/local-notifications`, also from background location events |
+| Photo lookup (§3.11) | `<input capture>` | `@capacitor/camera` (camera + gallery), EXIF still stripped before upload |
+| Compass heading (map cone, photo lookup ranking) | DeviceOrientation, where allowed | Native heading from the motion sensors |
+| Haptics | `navigator.vibrate` (Android only) | `@capacitor/haptics` on both platforms |
+| Share sheet (list links, recap export) | Web Share API | `@capacitor/share` |
+| Invite and share links | Open in the browser | **Universal Links / App Links** open the app directly at the right screen |
+| Session storage (refresh token) | Browser storage | Secure storage (Keychain / Keystore) |
+| Offline detection | `navigator.onLine` | `@capacitor/network` |
+| Offline data (§3.13) | IndexedDB | Same IndexedDB inside the WebView; packs survive app restarts |
+
+**Background location rules:**
+
+- Off by default. The user turns it on per purpose (share with my group, alerts on this route, visit suggestions) and sees why before the OS asks for "Always" permission.
+- A persistent notification on Android and the blue location indicator on iOS show while it is on. One tap turns it off.
+- Battery-aware: distance filter (default 50 m walking / 250 m driving), lower accuracy when stationary, automatic stop when the route, plan or group sharing ends.
+- The §3.2 privacy rule still holds: no location history stored server-side. Group sharing keeps only each member's latest position, as in v1.
+
+**API changes:**
+
+- A **device token** model per user and device (platform `ios` / `android` / `web`, token, app version, last seen), registered on login and removed on logout and account deletion.
+- The notifications module sends through one interface with **Web Push** and **FCM/APNs** adapters (FCM can deliver to both platforms), so every existing notification (rain alerts, group invites, etc.) reaches native devices without changes to the senders.
+- Notification payloads carry a deep link so a tap opens the right screen (place sheet, group, route).
+
+**Release:**
+
+- App Store and Play Store listings, icons, splash screens, privacy manifest and the background-location justification both stores require.
+- The PWA stays fully supported; native apps are an addition, not a replacement.
+- Web code updates ship to the native apps with each store release (optionally via live updates for web-only changes).
+
+### 12.4 Offline map tiles
+
+- Offline packs (§3.13) also store the base map for the pack area, so the map renders without data.
+- Needs a map provider whose terms allow offline tiles (Google Maps JS does not); likely a vector-tile provider used only for offline mode.
+
+### 12.5 UI in more languages
+
+- Translate the UI into the same languages as AI summaries (EN, EL, ES, FR, DE, IT). Strings are already externalized (§8), so this is translation plus locale switching in settings.
+
+### 12.6 Automatic expiry of place conversations
+
+- Optional setting: delete place conversations older than 30 / 90 / 365 days, or never (default: never). Runs as a housekeeping job.
+
+### Agency edition (B2B SaaS for travel agencies and tour operators)
+
+Sell TripMe to travel agencies and trip organisers who run group trips. The traveller keeps the same app; the agency gets tools to run trips through it. These features build on the v1 travel groups (invites, live location sharing, meeting points), day plans, routes, push notifications, rain alerts, AI Q&A and the journal.
+
+**Pricing model:** per traveller per trip (e.g. €2–5), or per active guide per month, so agencies pay only in the season and can pass the cost on to customers. White-label (§12.9) and paid extras (§12.11) are higher-tier add-ons.
+
+**Build order:** §12.7 first (everything else needs it), then §12.8 and §12.10 (a sellable product), then §12.9 and §12.11 as add-ons.
+
+### 12.7 Agency workspace and guide console
+
+- New tenancy layer: **Organization → Trips → Groups**. Roles inside an organization: `OWNER`, `GUIDE` (tour leader) and `TRAVELLER`. Consumer accounts keep working as today; a user can belong to one or more organizations' trips.
+- Agency staff manage trips on desktop: dates, groups, guides, traveller list (import from CSV or invite by phone/email, reusing the group invite flow).
+- Owners add staff by email. An existing account joins at once; anyone else gets an emailed invite link (valid 14 days). Opened signed out, it offers sign-up (email filled in and locked; the account joins on creation) or sign-in, then accept. Opened signed in, it accepts in one tap, but only for the invited email. Owners see open invites in the team list and can copy or cancel them.
+- **Guide console:** live map of every traveller on the trip who shares their location (extends v1 group location sharing).
+- **Headcount at the meeting point:** "Bus leaves at 17:00, 3 not here yet". Shows who is missing and how far away they are, with one-tap call or message.
+- Traveller data is visible to the organization only for the duration of the trip; location sharing ends automatically when the trip ends.
+
+### 12.8 Itinerary builder that reaches every traveller's phone
+
+- The agency builds the **day-by-day itinerary** on desktop: stops, meeting times and places, hotel, transfers, free time. Reuses day plans (§3.9) and routes (§3.7).
+- Every traveller on the trip gets the itinerary in the app, available offline (§3.13).
+- **Live changes:** when the agency or guide edits the plan, travellers get a push notification ("Lunch moved to 13:30, meet at the fountain").
+- During free time, travellers use the normal explore, Q&A and day-planner features around them.
+- Replaces PDFs and WhatsApp groups.
+
+### 12.9 White-label app and AI guide with the agency's own content
+
+- Branding per organization: logo, colours, app name and custom domain; travellers install "Acme Tours" and never see TripMe. With Capacitor (§12.3) this can extend to branded store apps.
+- **AI guide grounded in the agency's knowledge:** the agency uploads guide notes, FAQs, dress codes, tipping advice and partner venues. Place Q&A (§3.5) uses this content first, then sources and web search, and cites it.
+- Travellers can ask "your guide" anything at any hour, so the tour leader stops answering "what time is dinner?" 40 times a day.
+
+### 12.10 Safety and operations alerts
+
+- **Announcements:** guide-to-group broadcasts by push notification, with SMS fallback (phone numbers already exist for group invites).
+- **Weather-aware replanning:** rain alerts suggest swapping outdoor and indoor stops; the guide approves with one tap and travellers are notified.
+- **Drift alert:** the guide is notified when a traveller is more than a set distance from the group or missed a meeting point (uses background location, §12.3).
+- **SOS button** and a per-traveller **emergency card**: insurance, allergies, emergency contact, hotel address in the local language.
+- Strong selling point for school trips and senior groups.
+
+### 12.11 Paid extras on the map and branded post-trip recap
+
+- **Partner places and optional excursions:** the agency pins partner restaurants, tastings, boat trips, etc. on the map with a "Book / Add to my trip" action. Agencies earn commission; TripMe can take a share or charge for the feature.
+- **Branded post-trip recap:** at the end of the trip every traveller gets a recap from the journal (§3.12): map, photos, places visited, in the agency's branding.
+- The recap includes a **review request** and a **"next trip" offer**, driving repeat bookings and reviews.

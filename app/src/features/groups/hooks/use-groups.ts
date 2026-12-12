@@ -10,20 +10,25 @@ import {
     clearMeetingPoint,
     createGroup,
     createInvite,
+    createInvites,
     declineInvite,
     deleteGroup,
+    disableJoinLink,
+    enableJoinLink,
     getGroup,
     getGroups,
     getInvitePreview,
+    getPublicInvitePreview,
     getMyInvites,
     leaveGroup,
+    markArrival,
     removeMember,
     renameGroup,
     revokeInvite,
     setMeetingPoint,
     setSharing,
 } from "../services/groups.services";
-import type { GroupDetail, GroupSummary, MeetingPoint, SetMeetingPointInput } from "../interfaces/groups.interfaces";
+import type { BulkInviteRow, CreateInviteInput, GroupDetail, GroupSummary, HeadcountEvent, MeetingPoint, SetMeetingPointInput } from "../interfaces/groups.interfaces";
 
 export const GROUPS_KEY = ["groups"] as const;
 export const groupKey = (id: string) => ["groups", id] as const;
@@ -47,6 +52,10 @@ export const useMyInvites = () => {
 
 export const useInvitePreview = (token: string | null) =>
     useQuery({ queryKey: invitePreviewKey(token ?? ""), queryFn: () => getInvitePreview(token!), enabled: !!token, retry: false, staleTime: 0 });
+
+/** A join link opened signed out (landing, sign-up); no retries, a dead link is final. */
+export const usePublicInvitePreview = (token: string | null) =>
+    useQuery({ queryKey: ["invite-preview-public", token ?? ""], queryFn: () => getPublicInvitePreview(token!), enabled: !!token, retry: false, staleTime: 0 });
 
 /** Puts a fresh group detail in the cache and keeps the summary list in step. */
 const useStoreGroup = () => {
@@ -173,8 +182,72 @@ export const useClearMeetingPoint = () => {
 export const useCreateInvite = () => {
     const qc = useQueryClient();
     return useMutation({
-        mutationFn: ({ id, phone }: { id: string; phone: string }) => createInvite(id, phone),
+        mutationFn: ({ id, input }: { id: string; input: CreateInviteInput }) => createInvite(id, input),
         onSuccess: (_r, { id }) => void qc.invalidateQueries({ queryKey: groupKey(id) }),
+    });
+};
+
+/** Agency CSV import; the per-row results are shown by the caller. */
+export const useCreateInvites = () => {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, rows }: { id: string; rows: BulkInviteRow[] }) => createInvites(id, rows),
+        onSuccess: (r, { id }) => {
+            void qc.invalidateQueries({ queryKey: groupKey(id) });
+            void qc.invalidateQueries({ queryKey: ["trips"] });
+            toast({ title: `${r.created} traveller${r.created === 1 ? "" : "s"} invited`, description: r.failed ? `${r.failed} row${r.failed === 1 ? "" : "s"} skipped` : undefined, duration: 3000 });
+        },
+        onError: errorToast("Could not import the travellers"),
+    });
+};
+
+/** Turns a trip group's join link on (or replaces it) / off. */
+export const useSetJoinLink = () => {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, on }: { id: string; on: boolean }): Promise<{ join_url: string | null }> => (on ? enableJoinLink(id) : disableJoinLink(id)),
+        onSuccess: (r, { id, on }) => {
+            qc.setQueryData<GroupDetail>(groupKey(id), (g) => (g ? { ...g, join_url: r.join_url } : g));
+            void qc.invalidateQueries({ queryKey: ["trips"] });
+            toast({ title: on ? "Join link ready" : "Join link turned off", description: on ? "Anyone with the link can join this group." : "The old link no longer works.", duration: 2500 });
+        },
+        onError: errorToast("Could not change the join link"),
+    });
+};
+
+/** Puts a headcount change into the cached group (from a tick, or from the live stream). */
+export const patchHeadcount = (qc: QueryClient, groupId: string, event: HeadcountEvent) =>
+    qc.setQueryData<GroupDetail>(groupKey(groupId), (g) =>
+        g
+            ? {
+                  ...g,
+                  headcount: event.headcount,
+                  members: event.user_id ? g.members.map((m) => (m.user_id === event.user_id ? { ...m, arrival: event.arrival ?? null } : m)) : event.headcount.here ? g.members : g.members.map((m) => ({ ...m, arrival: null })),
+              }
+            : g,
+    );
+
+/** A guide ticks / unticks a traveller as at the meeting point (optimistic). */
+export const useMarkArrival = () => {
+    const qc = useQueryClient();
+    const store = useStoreGroup();
+    return useMutation({
+        mutationFn: ({ id, userId, here }: { id: string; userId: string; here: boolean }) => markArrival(id, userId, here),
+        onMutate: async ({ id, userId, here }) => {
+            await qc.cancelQueries({ queryKey: groupKey(id) });
+            const previous = qc.getQueryData<GroupDetail>(groupKey(id));
+            if (previous?.headcount) {
+                const was = !!previous.members.find((m) => m.user_id === userId)?.arrival;
+                const here_count = previous.headcount.here + (here === was ? 0 : here ? 1 : -1);
+                patchHeadcount(qc, id, { headcount: { ...previous.headcount, here: here_count }, user_id: userId, arrival: here ? { source: "MANUAL", arrived_at: new Date().toISOString() } : null });
+            }
+            return previous;
+        },
+        onSuccess: (group) => store(group),
+        onError: (error: Error, { id }, previous) => {
+            if (previous) qc.setQueryData(groupKey(id), previous);
+            toast({ title: "Could not update the headcount", description: error.message, variant: "error" });
+        },
     });
 };
 

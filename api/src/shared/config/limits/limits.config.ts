@@ -78,6 +78,27 @@ export const Limits = {
         locationRetentionMs: 7 * 24 * 60 * 60 * 1000,
     },
     weather: { cacheTtlMs: 30 * 60 * 1000, gridCellMeters: 10000 },
+    /** Agency edition (spec §12.7). */
+    agency: {
+        nameMax: 80,
+        tripNameMax: 80,
+        /** Agencies a user can own or work for. */
+        maxPerUser: 10,
+        maxStaff: 50,
+        /** A staff invite for someone without an account stays valid this long. */
+        staffInviteTtlMs: 14 * 24 * 60 * 60 * 1000,
+        maxTripDays: 60,
+        maxGroupsPerTrip: 20,
+        /** Members of a trip group (travellers + guides). */
+        maxGroupMembers: 200,
+        /** Rows in one invite request (CSV import). */
+        maxBulkInvites: 200,
+        invitesPerHour: 1000,
+        /** A traveller sharing their location this close to the meeting point is counted as there. */
+        arrivalRadiusMeters: 75,
+        /** Location sharing in trip groups turns off this long after the trip's last day (time zones). */
+        tripEndGraceMs: 36 * 60 * 60 * 1000,
+    },
     offline: { maxPacks: 10, maxPlacesPerPack: 300, buildsPerDay: 5, expiryDays: 30, maxSideKm: 20, pageSize: 50 },
     rateLimits: {
         nearbyPerMinute: 30,

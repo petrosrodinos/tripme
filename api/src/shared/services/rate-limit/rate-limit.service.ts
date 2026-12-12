@@ -18,21 +18,22 @@ export class TooManyRequestsError extends HttpException {
 export class RateLimitService {
     private readonly windows = new Map<string, { count: number; resetAt: number }>();
 
-    /** Returns false when the limit is reached (and does not count the attempt). */
-    tryConsume(key: string, limit: number, windowMs: number): boolean {
+    /** Returns false when the limit would be passed (and does not count the attempt). `cost` counts one call as several (bulk requests). */
+    tryConsume(key: string, limit: number, windowMs: number, cost = 1): boolean {
         const now = Date.now();
         const w = this.windows.get(key);
         if (!w || w.resetAt <= now) {
-            this.windows.set(key, { count: 1, resetAt: now + windowMs });
+            if (cost > limit) return false;
+            this.windows.set(key, { count: cost, resetAt: now + windowMs });
             return true;
         }
-        if (w.count >= limit) return false;
-        w.count++;
+        if (w.count + cost > limit) return false;
+        w.count += cost;
         return true;
     }
 
-    consume(key: string, limit: number, windowMs: number, message?: string) {
-        if (!this.tryConsume(key, limit, windowMs)) {
+    consume(key: string, limit: number, windowMs: number, message?: string, cost = 1) {
+        if (!this.tryConsume(key, limit, windowMs, cost)) {
             const w = this.windows.get(key);
             throw new TooManyRequestsError(message, w ? Math.ceil((w.resetAt - Date.now()) / 1000) : undefined);
         }

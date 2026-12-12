@@ -112,6 +112,20 @@ enum OfflinePackStatus {
 enum GroupRole {
   OWNER
   MEMBER
+  /// Agency guide (tour leader) of a trip group (§12.7).
+  GUIDE
+}
+
+/// Role inside an agency (organization). Travellers are not organization members: they are members of trip groups.
+enum OrgRole {
+  OWNER
+  GUIDE
+}
+
+/// How a traveller was counted at the meeting point: from their shared location, or ticked by a guide.
+enum ArrivalSource {
+  AUTO
+  MANUAL
 }
 
 enum GroupInviteStatus {
@@ -151,6 +165,9 @@ model User {
   sent_group_invites     GroupInvite[]        @relation("GroupInviter")
   received_group_invites GroupInvite[]        @relation("GroupInvitee")
   location               UserLocation?
+  org_memberships        OrganizationMember[]
+  org_invites_sent       OrganizationInvite[] @relation("OrgInvitesSent")
+  group_arrivals         GroupArrival[]
 
   @@index([email])
   @@index([phone])
@@ -590,20 +607,27 @@ model TravelGroup {
   id              String   @id @default(uuid())
   name            String
   created_by_uuid String?
+  /// Set for an agency trip group (§12.7); null for a group travellers made themselves.
+  trip_uuid       String?
+  /// Multi-use join link of a trip group (any number of travellers can join with it while it is on).
+  join_token      String?  @unique
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
   created_by    User?              @relation("GroupCreator", fields: [created_by_uuid], references: [id], onDelete: SetNull)
+  trip          Trip?              @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
   members       GroupMember[]
   invites       GroupInvite[]
   meeting_point GroupMeetingPoint?
+  arrivals      GroupArrival[]
 
+  @@index([trip_uuid])
   @@map("travel_groups")
 }
 
 /// Where a travel group agreed to meet. One per group; any member can set, move or clear it.
 model GroupMeetingPoint {
-  group_uuid      String   @id
+  group_uuid      String    @id
   name            String
   lat             Float
   lng             Float
@@ -612,8 +636,10 @@ model GroupMeetingPoint {
   /// Internal place id when picked from search (opens the place sheet).
   place_id        String?
   google_place_id String?
+  /// When the group should be there (e.g. the bus leaves at 17:00); optional.
+  meet_at         DateTime?
   set_by_uuid     String?
-  updated_at      DateTime @updatedAt
+  updated_at      DateTime  @updatedAt
 
   group  TravelGroup @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
   set_by User?       @relation("MeetingPointSetter", fields: [set_by_uuid], references: [id], onDelete: SetNull)
@@ -643,8 +669,12 @@ model GroupInvite {
   id           String            @id @default(uuid())
   group_uuid   String
   inviter_uuid String?
-  /// E.164 phone number the invite was sent to.
-  phone        String
+  /// E.164 phone number the invite was sent to (null for an email-only invite).
+  phone        String?
+  /// Email the invite was sent to (agency invites).
+  email        String?
+  /// Name given by the agency (e.g. from a CSV import), shown while the invite is pending.
+  name         String?
   /// Set when the phone belongs to a registered user (now or after they add it).
   invitee_uuid String?
   /// Secret for the shareable join link.
@@ -660,6 +690,7 @@ model GroupInvite {
 
   @@index([group_uuid, status])
   @@index([phone, status])
+  @@index([email, status])
   @@index([invitee_uuid, status])
   @@map("group_invites")
 }
@@ -677,4 +708,88 @@ model UserLocation {
 
   @@index([updated_at])
   @@map("user_locations")
+}
+
+// ───────────────────────── Agencies (§12.7) ─────────────────────────
+
+/// A travel agency or tour operator using TripMe to run group trips.
+model Organization {
+  id         String   @id @default(uuid())
+  name       String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  members OrganizationMember[]
+  trips   Trip[]
+  invites OrganizationInvite[]
+
+  @@map("organizations")
+}
+
+/// Staff invite for someone without a TripMe account yet: signing up with its token (and the same
+/// email) adds them to the agency. One open invite per email per agency.
+model OrganizationInvite {
+  id           String   @id @default(uuid())
+  org_uuid     String
+  email        String
+  role         OrgRole  @default(GUIDE)
+  token        String   @unique
+  inviter_uuid String?
+  expires_at   DateTime
+  created_at   DateTime @default(now())
+
+  organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  inviter      User?        @relation("OrgInvitesSent", fields: [inviter_uuid], references: [id], onDelete: SetNull)
+
+  @@unique([org_uuid, email])
+  @@map("organization_invites")
+}
+
+model OrganizationMember {
+  id         String   @id @default(uuid())
+  org_uuid   String
+  user_uuid  String
+  role       OrgRole  @default(GUIDE)
+  created_at DateTime @default(now())
+
+  organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@unique([org_uuid, user_uuid])
+  @@index([user_uuid])
+  @@map("organization_members")
+}
+
+/// A group trip run by an agency (e.g. "Crete, 12–18 May"); its travellers are split into groups.
+model Trip {
+  id         String   @id @default(uuid())
+  org_uuid   String
+  name       String
+  /// First and last day of the trip (calendar dates).
+  starts_on  DateTime @db.Date
+  ends_on    DateTime @db.Date
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  organization Organization  @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  groups       TravelGroup[]
+
+  @@index([org_uuid, starts_on])
+  @@map("trips")
+}
+
+/// A traveller counted at the trip group's current meeting point. Cleared whenever the meeting point changes.
+model GroupArrival {
+  group_uuid     String
+  user_uuid      String
+  source         ArrivalSource
+  /// The guide who ticked them (manual arrivals).
+  marked_by_uuid String?
+  arrived_at     DateTime      @default(now())
+
+  group TravelGroup @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
+  user  User        @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@id([group_uuid, user_uuid])
+  @@map("group_arrivals")
 }

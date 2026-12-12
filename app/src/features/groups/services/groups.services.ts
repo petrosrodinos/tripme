@@ -1,6 +1,6 @@
 import axiosInstance, { toApiError } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
-import type { CreateInviteResult, GroupDetail, GroupSummary, InvitePreview, JoinResult, LocationUpdate, MeetingPoint, MyInvite, SetMeetingPointInput } from "../interfaces/groups.interfaces";
+import type { BulkInviteResult, BulkInviteRow, CreateInviteInput, CreateInviteResult, GroupDetail, GroupSummary, InvitePreview, JoinResult, LocationUpdate, MeetingPoint, MyInvite, SetMeetingPointInput } from "../interfaces/groups.interfaces";
 
 const call = async <T>(request: () => Promise<{ data: T }>, fallback: string): Promise<T> => {
     try {
@@ -32,7 +32,17 @@ export const setMeetingPoint = (id: string, input: SetMeetingPointInput) =>
 
 export const clearMeetingPoint = (id: string) => call<{ cleared: boolean }>(() => axiosInstance.delete(ApiRoutes.groups.meeting_point(id)), "Couldn't clear the meeting point.");
 
-export const createInvite = (id: string, phone: string) => call<CreateInviteResult>(() => axiosInstance.post(ApiRoutes.groups.invites(id), { phone }), "Couldn't send the invite.");
+export const createInvite = (id: string, input: CreateInviteInput) => call<CreateInviteResult>(() => axiosInstance.post(ApiRoutes.groups.invites(id), input), "Couldn't send the invite.");
+
+export const createInvites = (id: string, invites: BulkInviteRow[]) =>
+    call<BulkInviteResult>(() => axiosInstance.post(ApiRoutes.groups.invites_bulk(id), { invites }), "Couldn't import the travellers.");
+
+export const enableJoinLink = (id: string) => call<{ join_url: string }>(() => axiosInstance.post(ApiRoutes.groups.join_link(id)), "Couldn't turn on the join link.");
+
+export const disableJoinLink = (id: string) => call<{ join_url: null }>(() => axiosInstance.delete(ApiRoutes.groups.join_link(id)), "Couldn't turn off the join link.");
+
+export const markArrival = (id: string, userId: string, here: boolean) =>
+    call<GroupDetail>(() => axiosInstance.put(ApiRoutes.groups.arrival(id, userId), { here }), "Couldn't update the headcount.");
 
 export const getInviteLink = (id: string, inviteId: string) =>
     call<{ share_url: string }>(() => axiosInstance.get(ApiRoutes.groups.invite_link(id, inviteId)), "Couldn't get the invite link.");
@@ -47,6 +57,8 @@ export const acceptInvite = (inviteId: string, sharing_enabled: boolean) =>
 export const declineInvite = (inviteId: string) => call<{ declined: boolean }>(() => axiosInstance.post(ApiRoutes.invites.decline(inviteId)), "Couldn't decline the invite.");
 
 export const getInvitePreview = (token: string) => call<InvitePreview>(() => axiosInstance.get(ApiRoutes.invites.link(token)), "Couldn't open this invite.");
+
+export const getPublicInvitePreview = (token: string) => call<InvitePreview>(() => axiosInstance.get(ApiRoutes.invites.public_link(token)), "Couldn't open this invite.");
 
 export const acceptInviteLink = (token: string, sharing_enabled: boolean) =>
     call<JoinResult>(() => axiosInstance.post(ApiRoutes.invites.link_accept(token), { sharing_enabled }), "Couldn't join the group.");

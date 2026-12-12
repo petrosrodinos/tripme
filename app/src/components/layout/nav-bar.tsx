@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CloudDownload, Compass, Download, Heart, Route, Settings, User, Users } from "lucide-react";
+import { Building2, CloudDownload, Compass, Download, Heart, Route, Settings, User, Users } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useMyInvites } from "@/features/groups/hooks/use-groups";
@@ -96,6 +96,9 @@ const AccountMenu: FC<{ initial: string; name: string | null; email: string | nu
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => navigate(Routes.groups.root)}>
                         <Users /> Travel groups
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => navigate(Routes.agency.root)}>
+                        <Building2 /> Agency console
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => navigate(Routes.profile.offline)}>
                         <CloudDownload /> Offline areas

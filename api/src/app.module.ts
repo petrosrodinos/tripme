@@ -35,6 +35,7 @@ import { OfflinePacksModule } from './modules/offline-packs/offline-packs.module
 import { AdminModule } from './modules/admin/admin.module';
 import { HousekeepingModule } from './modules/housekeeping/housekeeping.module';
 import { GroupsModule } from './modules/groups/groups.module';
+import { AgenciesModule } from './modules/agencies/agencies.module';
 import { GeocodingIntegrationModule } from './integrations/geocoding/geocoding.module';
 import { TimezoneModule } from './integrations/timezone/timezone.service';
 
@@ -73,6 +74,7 @@ import { TimezoneModule } from './integrations/timezone/timezone.service';
         AdminModule,
         HousekeepingModule,
         GroupsModule,
+        AgenciesModule,
     ],
     controllers: [AppController],
     providers: [AppService, { provide: APP_GUARD, useClass: UserThrottlerGuard }],

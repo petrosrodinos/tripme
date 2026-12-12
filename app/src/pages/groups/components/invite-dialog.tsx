@@ -47,7 +47,7 @@ export const InviteDialog: FC<InviteDialogProps> = ({ open, onOpenChange, group 
     }, [open]);
 
     const onSubmit = ({ phone }: Values) =>
-        invite.mutate({ id: group.id, phone }, { onSuccess: setResult, onError: (error) => form.setError("phone", { message: error.message }) });
+        invite.mutate({ id: group.id, input: { phone } }, { onSuccess: setResult, onError: (error) => form.setError("phone", { message: error.message }) });
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>

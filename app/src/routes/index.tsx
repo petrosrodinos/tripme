@@ -5,6 +5,7 @@ import ProtectedRoute from "@/routes/protected-route";
 import AuthLayout from "@/pages/auth/layout";
 import { RoleTypes } from "@/features/user/interfaces/user.interface";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthStore } from "@/stores/auth";
 
 const loadAppShell = () => import("@/components/layout/app-shell");
 const AppShell = lazy(loadAppShell);
@@ -19,6 +20,8 @@ const ProfileSection = lazy(() => import("@/pages/profile"));
 const GroupsSection = lazy(() => import("@/pages/groups"));
 const JoinPage = lazy(() => import("@/pages/join"));
 const AdminSection = lazy(() => import("@/pages/admin"));
+const AgencySection = lazy(() => import("@/pages/agency"));
+const AgencyInvitePage = lazy(() => import("@/pages/agency-invite"));
 const PrivacyPage = lazy(() => import("@/pages/privacy"));
 const LandingPage = lazy(() => import("@/pages/landing"));
 
@@ -63,12 +66,22 @@ export default function AppRoutes() {
                     <Route path="forgot-password" element={<ForgotPassword />} />
                     <Route index element={<Navigate to={Routes.auth.sign_in} replace />} />
                 </Route>
-                {/* Reset links work whether or not this device is signed in. */}
+                {/* Reset and agency invite links work whether or not this device is signed in. */}
                 <Route element={<AuthLayout />}>
                     <Route path={Routes.auth.reset_password} element={<ResetPassword />} />
+                    <Route path={Routes.agency.invite(":token")} element={<AgencyInvitePage />} />
                 </Route>
 
                 <Route path={Routes.privacy} element={<PrivacyPage />} />
+
+                <Route
+                    path={`${Routes.agency.root}/*`}
+                    element={
+                        <ProtectedRoute loggedIn>
+                            <AgencySection />
+                        </ProtectedRoute>
+                    }
+                />
 
                 <Route
                     path={`${Routes.admin.root}/*`}
@@ -91,7 +104,11 @@ export default function AppRoutes() {
                     <Route path={`${Routes.saved.root}/*`} element={<Suspense fallback={<PageFallback />}><SavedSection /></Suspense>} />
                     <Route path={`${Routes.profile.root}/*`} element={<Suspense fallback={<PageFallback />}><ProfileSection /></Suspense>} />
                     <Route path={`${Routes.groups.root}/*`} element={<Suspense fallback={<PageFallback />}><GroupsSection /></Suspense>} />
-                    <Route path="/join/:token" element={<Suspense fallback={<PageFallback />}><JoinPage /></Suspense>} />
+                </Route>
+
+                {/* Join links work signed out too: they show the invite, then sign-up / sign-in bring the person back. */}
+                <Route path={Routes.join(":token")} element={<JoinShell />}>
+                    <Route index element={<Suspense fallback={<PageFallback />}><JoinPage /></Suspense>} />
                 </Route>
 
                 {/* Landing page for everyone; signed-in users get an "Open the map" link instead of sign-in. */}
@@ -103,4 +120,10 @@ export default function AppRoutes() {
             </RouterRoutes>
         </Suspense>
     );
+}
+
+/** The app around a join link when signed in, the auth frame when not. */
+function JoinShell() {
+    const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+    return isLoggedIn ? <AppShell /> : <AuthLayout />;
 }

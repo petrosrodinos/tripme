@@ -32,6 +32,8 @@ export const EmailTemplates = {
     WAITLIST: 'waitlist',
     PASSWORD_RESET: 'password-reset',
     EMAIL_CHANGED: 'email-changed',
+    TRIP_INVITE: 'trip-invite',
+    AGENCY_INVITE: 'agency-invite',
 } as const;
 
 export type EmailTemplate = (typeof EmailTemplates)[keyof typeof EmailTemplates];

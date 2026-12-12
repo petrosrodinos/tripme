@@ -28,4 +28,10 @@ export class RegisterEmailDto {
     @Matches(E164_REGEX, { message: 'Enter the phone in international format, e.g. +306912345678' })
     @IsPhoneNumber(undefined, { message: 'Enter a valid phone number' })
     phone?: string;
+
+    @ApiProperty({ required: false, description: 'Staff invite token from an agency invite link: the new account joins that agency' })
+    @IsOptional()
+    @IsString()
+    @MaxLength(100)
+    agency_invite?: string;
 }

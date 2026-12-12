@@ -2,10 +2,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { SseChannel } from '@/shared/utils/sse/sse.utils';
 import { GroupStreamEvents, type RemovedReason } from '../interfaces/groups.interface';
 
-interface Listener {
+export interface Listener {
     userId: string;
+    /** Agency staff watching a trip group (they see every traveller). */
+    staff: boolean;
     channel: SseChannel;
 }
+
+/** Limits an event to some listeners, e.g. a traveller's position in a trip group goes to staff and the traveller only. */
+export type ListenerFilter = (listener: Listener) => boolean;
 
 /**
  * Fan-out of live group events to open SSE streams.
@@ -21,8 +26,8 @@ export class GroupRealtimeService {
     private readonly userChannels = new Map<string, Set<SseChannel>>();
 
     /** Registers a stream; it is dropped automatically when the client disconnects. */
-    subscribe(groupId: string, userId: string, channel: SseChannel) {
-        const listener: Listener = { userId, channel };
+    subscribe(groupId: string, userId: string, channel: SseChannel, staff = false) {
+        const listener: Listener = { userId, staff, channel };
         let set = this.listeners.get(groupId);
         if (!set) {
             set = new Set();
@@ -32,17 +37,17 @@ export class GroupRealtimeService {
         channel.signal.addEventListener('abort', () => this.drop(groupId, listener), { once: true });
     }
 
-    broadcast(groupId: string, event: string, data: unknown) {
+    broadcast(groupId: string, event: string, data: unknown, filter?: ListenerFilter) {
         const set = this.listeners.get(groupId);
         if (!set) return;
         for (const l of set) {
             if (l.channel.closed) this.drop(groupId, l);
-            else l.channel.send(event, data);
+            else if (!filter || filter(l)) l.channel.send(event, data);
         }
     }
 
-    broadcastMany(groupIds: string[], event: string, data: unknown) {
-        for (const id of groupIds) this.broadcast(id, event, data);
+    broadcastMany(groupIds: string[], event: string, data: unknown, filterFor?: (groupId: string) => ListenerFilter | undefined) {
+        for (const id of groupIds) this.broadcast(id, event, data, filterFor?.(id));
     }
 
     /** Tells a user's open streams on this group that they are no longer a member, then closes them. */

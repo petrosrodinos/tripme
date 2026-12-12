@@ -7,7 +7,7 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AuditActions, AuditService } from '@/core/audit/audit.service';
 import { RateLimitService } from '@/shared/services/rate-limit/rate-limit.service';
 import { DEFAULT_LIST_NAME } from '@/modules/lists/lists.constants';
-import { UserEvents, type UserPhoneSetEvent } from '@/modules/users/users.events';
+import { UserEvents, type UserPhoneSetEvent, type UserRegisteredEvent } from '@/modules/users/users.events';
 import { ErrorCodes } from '@/shared/config/error-codes';
 import { isPhoneConflict } from '@/shared/utils/phone/phone.utils';
 import { RegisterEmailDto } from '../dto/register-email.dto';
@@ -66,6 +66,8 @@ export class EmailAuthService {
             throw e;
         }
         if (user.phone) this.events.emit(UserEvents.PHONE_SET, { userId: user.id, phone: user.phone } satisfies UserPhoneSetEvent);
+        // Awaited so an agency invite is accepted before the app opens the console.
+        await this.events.emitAsync(UserEvents.REGISTERED, { userId: user.id, email: user.email, agencyInvite: dto.agency_invite } satisfies UserRegisteredEvent);
         this.audit.log({ action: AuditActions.AUTH_REGISTER, actorId: user.id, targetType: 'user', targetId: user.id, ip: meta.ip });
         const issued = await this.tokens.issue(user, meta.userAgent);
         return { ...issued, user: this.publicUser(user) };

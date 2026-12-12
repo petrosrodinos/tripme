@@ -30,7 +30,7 @@ export function useSignin() {
     });
 }
 
-export function useSignup({ onError }: { onError?: (error: Error) => boolean | void } = {}) {
+export function useSignup({ onError, redirectTo }: { onError?: (error: Error) => boolean | void; /** Overrides where to go after signing up. */ redirectTo?: string } = {}) {
     const setSession = useAuthStore((s) => s.setSession);
     const navigate = useNavigate();
     const returnTo = useReturnTo();
@@ -40,7 +40,7 @@ export function useSignup({ onError }: { onError?: (error: Error) => boolean | v
             await clearPersistedCache();
             setSession(session);
             toast({ title: "Account created", description: "Welcome to TripMe.", duration: 2500 });
-            navigate(returnTo, { replace: true });
+            navigate(redirectTo ?? returnTo, { replace: true });
         },
         onError: (error: Error) => {
             // The form can show some errors on a field instead (return true to skip the toast).

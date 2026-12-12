@@ -32,7 +32,26 @@ export const ApiRoutes = {
         invites: (id: string) => `/groups/${id}/invites`,
         invite: (id: string, inviteId: string) => `/groups/${id}/invites/${inviteId}`,
         invite_link: (id: string, inviteId: string) => `/groups/${id}/invites/${inviteId}/link`,
+        invites_bulk: (id: string) => `/groups/${id}/invites/bulk`,
+        join_link: (id: string) => `/groups/${id}/join-link`,
+        arrival: (id: string, userId: string) => `/groups/${id}/arrivals/${userId}`,
         stream: (id: string) => `/groups/${id}/stream`,
+    },
+    agencies: {
+        prefix: "/agencies",
+        detail: (id: string) => `/agencies/${id}`,
+        staff: (id: string) => `/agencies/${id}/staff`,
+        staff_member: (id: string, userId: string) => `/agencies/${id}/staff/${userId}`,
+        staff_invite: (id: string, inviteId: string) => `/agencies/${id}/invites/${inviteId}`,
+        /** Public preview of a staff invite (sign-up page). */
+        invite_preview: (token: string) => `/agency-invites/${encodeURIComponent(token)}`,
+        invite_accept: (token: string) => `/agency-invites/${encodeURIComponent(token)}/accept`,
+        trips: (id: string) => `/agencies/${id}/trips`,
+    },
+    trips: {
+        detail: (id: string) => `/trips/${id}`,
+        groups: (id: string) => `/trips/${id}/groups`,
+        group: (id: string, groupId: string) => `/trips/${id}/groups/${groupId}`,
     },
     invites: {
         prefix: "/invites",
@@ -41,6 +60,8 @@ export const ApiRoutes = {
         decline: (id: string) => `/invites/${id}/decline`,
         link: (token: string) => `/invites/link/${encodeURIComponent(token)}`,
         link_accept: (token: string) => `/invites/link/${encodeURIComponent(token)}/accept`,
+        /** Public preview, before signing in or up. */
+        public_link: (token: string) => `/join-links/${encodeURIComponent(token)}`,
     },
     location: "/location",
     notifications: {

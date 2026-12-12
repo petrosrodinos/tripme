@@ -17,6 +17,8 @@ export const meetingPointSchema = z.object({
     name: z.string().trim().min(1, { message: "Name the meeting point" }).max(MEETING_NAME_MAX, { message: `Use at most ${MEETING_NAME_MAX} characters` }),
     source: z.enum([MeetingSources.CURRENT, MeetingSources.SEARCH]),
     spot: spotSchema.nullable().refine((v) => v !== null, { message: "Choose where to meet" }),
+    /** Trip groups: when to be there, as a local "YYYY-MM-DDTHH:mm" (empty = no time). */
+    meet_at: z.string().optional(),
 });
 
 export type MeetingPointFormValues = z.infer<typeof meetingPointSchema>;

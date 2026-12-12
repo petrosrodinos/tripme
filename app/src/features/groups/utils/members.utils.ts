@@ -30,3 +30,14 @@ export const memberStatus = (member: Pick<GroupMember, "sharing_enabled" | "loca
     if (!member.location) return "Sharing · waiting for location";
     return `Sharing · ${isStale(member) ? "last seen " : ""}${formatAgo(member.location.updated_at)}`;
 };
+
+/**
+ * The members to show: the group's detail, with live data (from the group stream) winning for the
+ * members it knows; order stays the server's (by join date), people who joined since come last.
+ */
+export const mergeLiveMembers = (base: GroupMember[], live: Record<string, GroupMember> | undefined): GroupMember[] => {
+    if (!live) return base;
+    const merged = base.map((m) => live[m.user_id] ?? m).filter((m) => !!live[m.user_id] || !Object.keys(live).length);
+    const extra = Object.values(live).filter((m) => !base.some((b) => b.user_id === m.user_id));
+    return [...merged, ...extra];
+};
