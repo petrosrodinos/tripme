@@ -822,6 +822,12 @@ Sell TripMe to travel agencies and trip organisers who run group trips. The trav
 - **Guide console:** live map of every traveller on the trip who shares their location (extends v1 group location sharing).
 - **Headcount at the meeting point:** "Bus leaves at 17:00, 3 not here yet". Shows who is missing and how far away they are, with one-tap call or message.
 - Traveller data is visible to the organization only for the duration of the trip; location sharing ends automatically when the trip ends.
+- **The console is a business dashboard, not a page in the traveller app.** `/agency` is where an agency runs its business day to day: its CRM and its operations dashboard. So it gets a dashboard layout of its own:
+  - **Sidebar navigation** with the agency's name and logo at the top, an agency switcher for people in more than one agency, and sections: **Overview**, **Trips**, **Customers**, **Team** and **Settings** (billing and branding land here later, §12.9). The account menu and "Back to the app" sit at the bottom.
+  - **Overview:** what needs attention today: trips on now and starting soon, today's meeting points with live headcounts, open invites, and key numbers (travellers this season, trips run, repeat customers).
+  - **Customers (CRM):** every traveller the agency has invited or taken on a trip, across all trips, in one searchable, filterable list. Each customer has a profile: contact details, the trips they took and are booked on, invite status, notes and tags. From a profile, staff can add the customer to another trip. Export to CSV. Visibility follows the privacy rule above: contact details and trip history stay with the agency, but live location is only shown during a trip.
+  - **Trips** and **Team** are today's trip and team pages, moved into the dashboard frame.
+  - **Mobile-friendly**, because guides and owners use it on the road: below tablet width the sidebar becomes a drawer opened from a top bar (or a bottom tab bar for the main sections), tables become stacked cards, and the main actions (new trip, invite, call a traveller) stay one tap away. Nothing in the console is desktop-only.
 
 ### 12.8 Itinerary builder that reaches every traveller's phone
 
