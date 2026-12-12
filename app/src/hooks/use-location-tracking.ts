@@ -1,12 +1,17 @@
 import { useEffect, useRef } from "react";
 import { getLocationStoreState, LocationPermissions, useLocationStore } from "@/stores/location";
 import { getMapStoreState } from "@/stores/map";
+import { showPermissionHelp } from "@/stores/permission-help";
 
-/** Asks for location (call only after the pre-permission explanation, never on first paint). */
-export const requestLocation = (): Promise<boolean> =>
+/**
+ * Asks for location (call only after the pre-permission explanation, never on first paint).
+ * When the browser has it blocked, shows the "allow location again" dialog unless `silent`.
+ */
+export const requestLocation = ({ silent = false }: { silent?: boolean } = {}): Promise<boolean> =>
     new Promise((resolve) => {
         if (!("geolocation" in navigator)) {
             getLocationStoreState().setPermission(LocationPermissions.DENIED);
+            if (!silent) showPermissionHelp("location");
             resolve(false);
             return;
         }
@@ -21,8 +26,10 @@ export const requestLocation = (): Promise<boolean> =>
             },
             (err) => {
                 const s = getLocationStoreState();
-                s.setPermission(err.code === err.PERMISSION_DENIED ? LocationPermissions.DENIED : LocationPermissions.GRANTED);
-                s.setError(err.code === err.PERMISSION_DENIED ? "Location permission denied" : "Couldn't get your location");
+                const blocked = err.code === err.PERMISSION_DENIED;
+                s.setPermission(blocked ? LocationPermissions.DENIED : LocationPermissions.GRANTED);
+                s.setError(blocked ? "Location permission denied" : "Couldn't get your location");
+                if (blocked && !silent) showPermissionHelp("location");
                 resolve(false);
             },
             { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },

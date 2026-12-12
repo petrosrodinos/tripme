@@ -15,6 +15,9 @@ import { PLACE_PARAM } from "@/routes/routes";
 import { buildClusterElement, buildMarkerElement, buildUserElement, buildVirtualElement } from "./marker-elements";
 import { OfflineMapCanvas } from "./offline-map-canvas";
 
+/** Stacking of special markers: members above the meeting point, both above places. */
+const Z_BY_VARIANT: Partial<Record<NonNullable<MapMarker["variant"]>, number>> = { member: 700, meeting: 650, numbered: 500 };
+
 const DEFAULT_CENTER = { lat: 20, lng: 0 };
 
 type AdvancedMarker = google.maps.marker.AdvancedMarkerElement;
@@ -26,7 +29,7 @@ interface Entry {
 }
 
 const signatureOf = (m: MapMarker, hovered: boolean, selected: boolean) =>
-    [m.lat, m.lng, m.category, m.variant, m.number, m.favorite, m.saved, m.visited, m.text, hovered, selected].join("|");
+    [m.lat, m.lng, m.category, m.variant, m.number, m.favorite, m.saved, m.visited, m.text, m.color, m.stale, m.label, hovered, selected].join("|");
 
 /** Meters per screen pixel at a latitude and zoom (Web Mercator). */
 const metersPerPixel = (lat: number, zoom: number) => (156543.03392 * Math.cos((lat * Math.PI) / 180)) / 2 ** zoom;
@@ -202,7 +205,8 @@ export const MapView: FC = () => {
             if (existing) {
                 existing.marker.content = content;
                 existing.marker.position = { lat: m.lat, lng: m.lng };
-                existing.marker.zIndex = selected ? 1000 : hovered ? 900 : m.variant === "numbered" ? 500 : null;
+                existing.marker.zIndex = selected ? 1000 : hovered ? 900 : (Z_BY_VARIANT[m.variant ?? "default"] ?? null);
+                existing.marker.title = m.label;
                 existing.signature = signature;
                 existing.data = m;
                 continue;
@@ -212,7 +216,7 @@ export const MapView: FC = () => {
                 content,
                 title: m.label,
                 gmpClickable: !!m.placeId,
-                zIndex: selected ? 1000 : m.variant === "numbered" ? 500 : null,
+                zIndex: selected ? 1000 : (Z_BY_VARIANT[m.variant ?? "default"] ?? null),
             });
             if (m.placeId) {
                 const placeId = m.placeId;

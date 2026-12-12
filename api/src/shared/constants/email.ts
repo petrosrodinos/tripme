@@ -19,5 +19,9 @@ export const EmailConfig = {
             subject: 'Reset your password',
             template_id: EmailTemplates.PASSWORD_RESET,
         },
+        email_changed: {
+            subject: 'Your TripMe email was changed',
+            template_id: EmailTemplates.EMAIL_CHANGED,
+        },
     },
 };

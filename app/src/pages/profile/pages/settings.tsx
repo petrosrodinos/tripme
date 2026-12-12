@@ -3,12 +3,12 @@ import { useNavigate } from "react-router-dom";
 import {
     Bell,
     BellRing,
+    ChevronRight,
     CircleDot,
     CloudRain,
     CloudDownload,
     Download,
     Footprints,
-    KeyRound,
     Languages,
     LogOut,
     MapPinCheck,
@@ -19,6 +19,7 @@ import {
     ShieldCheck,
     SunMoon,
     Trash2,
+    UserRound,
     Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,9 +48,11 @@ import { SettingButton, SettingGroup, SettingRow } from "../components/setting-r
 import { SettingSelect } from "../components/setting-select";
 import { CategoriesDialog } from "../components/categories-dialog";
 import { DeleteAccountDialog } from "../components/delete-account-dialog";
+import { PermissionsSection } from "../components/permissions-section";
+import { TravelGroupsSection } from "../components/travel-groups-section";
 import { formatBytes } from "../utils/bytes";
 
-/** Profile tab: preferences, your data, account and danger zone (mockup `profilePanel`). */
+/** Profile tab: travel groups, preferences, your data, account and danger zone (mockup `profilePanel`). */
 export default function SettingsPage() {
     usePageMetadata({ title: "Profile" });
     useSheetSnap("page");
@@ -92,15 +95,23 @@ export default function SettingsPage() {
 
     return (
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 md:px-6 md:pt-5">
-            <div className="mt-2 flex items-center gap-3.5">
+            <button
+                type="button"
+                onClick={() => navigate(Routes.profile.account)}
+                className="-mx-2 mt-1 flex w-[calc(100%+1rem)] items-center gap-3.5 rounded-xl p-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`${name}, ${user.email}. Edit account details`}
+            >
                 <div className="grid size-14 flex-none place-items-center rounded-full bg-primary-soft font-serif text-[22px] font-semibold text-primary-pressed" aria-hidden>
                     {name.charAt(0).toUpperCase()}
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                     <div className="title-md truncate">{name}</div>
                     <div className="truncate text-sm text-muted-text">{user.email}</div>
                 </div>
-            </div>
+                <ChevronRight className="size-[18px] flex-none text-muted-text" aria-hidden />
+            </button>
+
+            <TravelGroupsSection />
 
             <SettingGroup title="Preferences">
                 <SettingSelect icon={Languages} label="Summary language" value={prefs.language} options={languageOptions} onChange={(language) => set({ language })} disabled={!online} />
@@ -142,6 +153,8 @@ export default function SettingsPage() {
                 </SettingRow>
             </SettingGroup>
 
+            <PermissionsSection />
+
             <SettingGroup title="Notifications">
                 {rain.support === "supported" ? (
                     <>
@@ -151,7 +164,7 @@ export default function SettingsPage() {
                                 <label htmlFor="pref-rain" className="block">
                                     Rain alerts
                                     <span className="block text-[13px] text-muted-text">
-                                        {rain.permission === "denied" ? "Notifications are blocked — allow them for TripMe in your browser or phone settings" : "A heads-up when rain is about to start near you"}
+                                        {rain.permission === "denied" ? "Notifications are blocked — tap to see how to allow them" : "A heads-up when rain is about to start near you"}
                                     </span>
                                 </label>
                             }
@@ -185,7 +198,7 @@ export default function SettingsPage() {
             </SettingGroup>
 
             <SettingGroup title="Account">
-                <SettingButton icon={KeyRound} label="Change password" onClick={() => navigate(Routes.profile.password)} />
+                <SettingButton icon={UserRound} label="Account details" hint="Name, email, phone, password" onClick={() => navigate(Routes.profile.account)} />
                 <SettingButton icon={ShieldCheck} label="Privacy" onClick={() => navigate(Routes.profile.privacy)} />
                 {user.role === RoleTypes.ADMIN && <SettingButton icon={Wrench} label="Admin" onClick={() => navigate(Routes.admin.root)} />}
                 <SettingButton icon={LogOut} label="Log out" chevron={false} onClick={logout} disabled={signout.isPending} />

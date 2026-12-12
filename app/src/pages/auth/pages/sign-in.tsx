@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -21,7 +21,7 @@ export default function SignInPage() {
             footer={
                 <>
                     New to TripMe?{" "}
-                    <Link to={Routes.auth.sign_up} className="font-medium text-primary hover:underline">
+                    <Link to={Routes.auth.sign_up} state={useLocation().state} className="font-medium text-primary hover:underline">
                         Create an account
                     </Link>
                 </>

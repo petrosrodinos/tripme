@@ -12,7 +12,7 @@ export const getMe = async (): Promise<Me> => {
     }
 };
 
-export const updateMe = async (data: { display_name: string }): Promise<Me> => {
+export const updateMe = async (data: { display_name?: string; email?: string; phone?: string | null }): Promise<Me> => {
     try {
         const response = await axiosInstance.patch(ApiRoutes.me.prefix, data);
         return response.data;

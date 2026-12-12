@@ -12,6 +12,7 @@ export const AuditActions = {
     AUTH_PASSWORD_RESET_REQUESTED: 'auth.password_reset_requested',
     AUTH_PASSWORD_RESET: 'auth.password_reset',
     AUTH_PASSWORD_CHANGED: 'auth.password_changed',
+    AUTH_EMAIL_CHANGED: 'auth.email_changed',
     ACCOUNT_DELETED: 'account.deleted',
     CONVERSATIONS_DELETED_ALL: 'conversations.deleted_all',
     LIST_DELETED: 'list.deleted',

@@ -1,5 +1,6 @@
 import type { FC } from "react";
-import { CheckCircle2, Download, MapPin, WifiOff, X } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { CheckCircle2, Download, MapPin, Radio, WifiOff, X } from "lucide-react";
 import { useIsMutating } from "@tanstack/react-query";
 import { useOnline } from "@/hooks/use-online";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
@@ -7,9 +8,11 @@ import { useVisitSuggestion } from "@/hooks/use-visit-suggestions";
 import { useUpdateUserPlace } from "@/features/journal/hooks/use-journal";
 import { Button } from "@/components/ui/button";
 import { usePushAreaSync } from "@/features/notifications/hooks/use-push";
+import { useSharingGroups } from "@/features/groups/hooks/use-groups";
+import { Routes } from "@/routes/routes";
 import { Logo } from "./logo";
 
-/** App-wide notices: offline, pending sync, install prompt and "Are you here?". */
+/** App-wide notices: offline, pending sync, install prompt, "Are you here?" and location sharing. */
 export const AppBanners: FC = () => {
     const online = useOnline();
     const pending = useIsMutating({ predicate: (m) => m.state.isPaused });
@@ -17,6 +20,9 @@ export const AppBanners: FC = () => {
     const { suggestion, dismiss } = useVisitSuggestion();
     const updatePlace = useUpdateUserPlace();
     usePushAreaSync();
+    const sharing = useSharingGroups();
+    const { pathname } = useLocation();
+    const showSharing = sharing.length > 0 && !install.bannerVisible && !pathname.startsWith(Routes.groups.root);
 
     return (
         <>
@@ -49,6 +55,17 @@ export const AppBanners: FC = () => {
                         <X className="size-4" />
                     </button>
                 </div>
+            )}
+
+            {showSharing && (
+                <Link
+                    to={sharing.length === 1 ? Routes.groups.detail(sharing[0].id) : Routes.groups.root}
+                    className="fixed bottom-[calc(var(--nav-h,0px)+var(--sheet-h,0px)+12px)] left-4 z-[45] flex items-center gap-1.5 rounded-full bg-ink/90 py-1.5 pl-2.5 pr-3 text-[13px] font-medium text-canvas shadow-raised md:bottom-6 md:left-auto md:right-24"
+                    title="You're sharing your location — tap to manage"
+                >
+                    <Radio className="size-4 flex-none text-success" />
+                    <span className="max-w-[60vw] truncate md:max-w-[240px]">{sharing.length === 1 ? `Sharing with ${sharing[0].name}` : `Sharing with ${sharing.length} groups`}</span>
+                </Link>
             )}
 
             {install.bannerVisible && (

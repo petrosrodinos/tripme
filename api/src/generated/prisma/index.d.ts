@@ -119,6 +119,31 @@ export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
  * 
  */
 export type AuditLog = $Result.DefaultSelection<Prisma.$AuditLogPayload>
+/**
+ * Model TravelGroup
+ * 
+ */
+export type TravelGroup = $Result.DefaultSelection<Prisma.$TravelGroupPayload>
+/**
+ * Model GroupMeetingPoint
+ * Where a travel group agreed to meet. One per group; any member can set, move or clear it.
+ */
+export type GroupMeetingPoint = $Result.DefaultSelection<Prisma.$GroupMeetingPointPayload>
+/**
+ * Model GroupMember
+ * 
+ */
+export type GroupMember = $Result.DefaultSelection<Prisma.$GroupMemberPayload>
+/**
+ * Model GroupInvite
+ * 
+ */
+export type GroupInvite = $Result.DefaultSelection<Prisma.$GroupInvitePayload>
+/**
+ * Model UserLocation
+ * Last known position of a user who shares their location with at least one group.
+ */
+export type UserLocation = $Result.DefaultSelection<Prisma.$UserLocationPayload>
 
 /**
  * Enums
@@ -268,6 +293,25 @@ export const OfflinePackStatus: {
 
 export type OfflinePackStatus = (typeof OfflinePackStatus)[keyof typeof OfflinePackStatus]
 
+
+export const GroupRole: {
+  OWNER: 'OWNER',
+  MEMBER: 'MEMBER'
+};
+
+export type GroupRole = (typeof GroupRole)[keyof typeof GroupRole]
+
+
+export const GroupInviteStatus: {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED',
+  REVOKED: 'REVOKED',
+  EXPIRED: 'EXPIRED'
+};
+
+export type GroupInviteStatus = (typeof GroupInviteStatus)[keyof typeof GroupInviteStatus]
+
 }
 
 export type AuthRole = $Enums.AuthRole
@@ -329,6 +373,14 @@ export const OfflinePackSource: typeof $Enums.OfflinePackSource
 export type OfflinePackStatus = $Enums.OfflinePackStatus
 
 export const OfflinePackStatus: typeof $Enums.OfflinePackStatus
+
+export type GroupRole = $Enums.GroupRole
+
+export const GroupRole: typeof $Enums.GroupRole
+
+export type GroupInviteStatus = $Enums.GroupInviteStatus
+
+export const GroupInviteStatus: typeof $Enums.GroupInviteStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -660,6 +712,56 @@ export class PrismaClient<
     * ```
     */
   get auditLog(): Prisma.AuditLogDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.travelGroup`: Exposes CRUD operations for the **TravelGroup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TravelGroups
+    * const travelGroups = await prisma.travelGroup.findMany()
+    * ```
+    */
+  get travelGroup(): Prisma.TravelGroupDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.groupMeetingPoint`: Exposes CRUD operations for the **GroupMeetingPoint** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GroupMeetingPoints
+    * const groupMeetingPoints = await prisma.groupMeetingPoint.findMany()
+    * ```
+    */
+  get groupMeetingPoint(): Prisma.GroupMeetingPointDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.groupMember`: Exposes CRUD operations for the **GroupMember** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GroupMembers
+    * const groupMembers = await prisma.groupMember.findMany()
+    * ```
+    */
+  get groupMember(): Prisma.GroupMemberDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.groupInvite`: Exposes CRUD operations for the **GroupInvite** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GroupInvites
+    * const groupInvites = await prisma.groupInvite.findMany()
+    * ```
+    */
+  get groupInvite(): Prisma.GroupInviteDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userLocation`: Exposes CRUD operations for the **UserLocation** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserLocations
+    * const userLocations = await prisma.userLocation.findMany()
+    * ```
+    */
+  get userLocation(): Prisma.UserLocationDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1127,7 +1229,12 @@ export namespace Prisma {
     BackgroundJob: 'BackgroundJob',
     IntegrationCallLog: 'IntegrationCallLog',
     UsageCounter: 'UsageCounter',
-    AuditLog: 'AuditLog'
+    AuditLog: 'AuditLog',
+    TravelGroup: 'TravelGroup',
+    GroupMeetingPoint: 'GroupMeetingPoint',
+    GroupMember: 'GroupMember',
+    GroupInvite: 'GroupInvite',
+    UserLocation: 'UserLocation'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1143,7 +1250,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "passwordResetToken" | "refreshToken" | "userPreference" | "pushSubscription" | "document" | "place" | "placeSourceSnapshot" | "placeSummary" | "placeList" | "placeListItem" | "userPlace" | "journalPhoto" | "route" | "placeConversation" | "placeConversationMessage" | "offlinePack" | "backgroundJob" | "integrationCallLog" | "usageCounter" | "auditLog"
+      modelProps: "user" | "passwordResetToken" | "refreshToken" | "userPreference" | "pushSubscription" | "document" | "place" | "placeSourceSnapshot" | "placeSummary" | "placeList" | "placeListItem" | "userPlace" | "journalPhoto" | "route" | "placeConversation" | "placeConversationMessage" | "offlinePack" | "backgroundJob" | "integrationCallLog" | "usageCounter" | "auditLog" | "travelGroup" | "groupMeetingPoint" | "groupMember" | "groupInvite" | "userLocation"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2701,6 +2808,376 @@ export namespace Prisma {
           }
         }
       }
+      TravelGroup: {
+        payload: Prisma.$TravelGroupPayload<ExtArgs>
+        fields: Prisma.TravelGroupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TravelGroupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TravelGroupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>
+          }
+          findFirst: {
+            args: Prisma.TravelGroupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TravelGroupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>
+          }
+          findMany: {
+            args: Prisma.TravelGroupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>[]
+          }
+          create: {
+            args: Prisma.TravelGroupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>
+          }
+          createMany: {
+            args: Prisma.TravelGroupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TravelGroupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>[]
+          }
+          delete: {
+            args: Prisma.TravelGroupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>
+          }
+          update: {
+            args: Prisma.TravelGroupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>
+          }
+          deleteMany: {
+            args: Prisma.TravelGroupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TravelGroupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TravelGroupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>[]
+          }
+          upsert: {
+            args: Prisma.TravelGroupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelGroupPayload>
+          }
+          aggregate: {
+            args: Prisma.TravelGroupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTravelGroup>
+          }
+          groupBy: {
+            args: Prisma.TravelGroupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TravelGroupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TravelGroupCountArgs<ExtArgs>
+            result: $Utils.Optional<TravelGroupCountAggregateOutputType> | number
+          }
+        }
+      }
+      GroupMeetingPoint: {
+        payload: Prisma.$GroupMeetingPointPayload<ExtArgs>
+        fields: Prisma.GroupMeetingPointFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GroupMeetingPointFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GroupMeetingPointFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>
+          }
+          findFirst: {
+            args: Prisma.GroupMeetingPointFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GroupMeetingPointFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>
+          }
+          findMany: {
+            args: Prisma.GroupMeetingPointFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>[]
+          }
+          create: {
+            args: Prisma.GroupMeetingPointCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>
+          }
+          createMany: {
+            args: Prisma.GroupMeetingPointCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GroupMeetingPointCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>[]
+          }
+          delete: {
+            args: Prisma.GroupMeetingPointDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>
+          }
+          update: {
+            args: Prisma.GroupMeetingPointUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>
+          }
+          deleteMany: {
+            args: Prisma.GroupMeetingPointDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GroupMeetingPointUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GroupMeetingPointUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>[]
+          }
+          upsert: {
+            args: Prisma.GroupMeetingPointUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMeetingPointPayload>
+          }
+          aggregate: {
+            args: Prisma.GroupMeetingPointAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGroupMeetingPoint>
+          }
+          groupBy: {
+            args: Prisma.GroupMeetingPointGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GroupMeetingPointGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GroupMeetingPointCountArgs<ExtArgs>
+            result: $Utils.Optional<GroupMeetingPointCountAggregateOutputType> | number
+          }
+        }
+      }
+      GroupMember: {
+        payload: Prisma.$GroupMemberPayload<ExtArgs>
+        fields: Prisma.GroupMemberFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GroupMemberFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GroupMemberFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>
+          }
+          findFirst: {
+            args: Prisma.GroupMemberFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GroupMemberFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>
+          }
+          findMany: {
+            args: Prisma.GroupMemberFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>[]
+          }
+          create: {
+            args: Prisma.GroupMemberCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>
+          }
+          createMany: {
+            args: Prisma.GroupMemberCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GroupMemberCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>[]
+          }
+          delete: {
+            args: Prisma.GroupMemberDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>
+          }
+          update: {
+            args: Prisma.GroupMemberUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>
+          }
+          deleteMany: {
+            args: Prisma.GroupMemberDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GroupMemberUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GroupMemberUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>[]
+          }
+          upsert: {
+            args: Prisma.GroupMemberUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupMemberPayload>
+          }
+          aggregate: {
+            args: Prisma.GroupMemberAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGroupMember>
+          }
+          groupBy: {
+            args: Prisma.GroupMemberGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GroupMemberGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GroupMemberCountArgs<ExtArgs>
+            result: $Utils.Optional<GroupMemberCountAggregateOutputType> | number
+          }
+        }
+      }
+      GroupInvite: {
+        payload: Prisma.$GroupInvitePayload<ExtArgs>
+        fields: Prisma.GroupInviteFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GroupInviteFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GroupInviteFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>
+          }
+          findFirst: {
+            args: Prisma.GroupInviteFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GroupInviteFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>
+          }
+          findMany: {
+            args: Prisma.GroupInviteFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>[]
+          }
+          create: {
+            args: Prisma.GroupInviteCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>
+          }
+          createMany: {
+            args: Prisma.GroupInviteCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GroupInviteCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>[]
+          }
+          delete: {
+            args: Prisma.GroupInviteDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>
+          }
+          update: {
+            args: Prisma.GroupInviteUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>
+          }
+          deleteMany: {
+            args: Prisma.GroupInviteDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GroupInviteUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GroupInviteUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>[]
+          }
+          upsert: {
+            args: Prisma.GroupInviteUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GroupInvitePayload>
+          }
+          aggregate: {
+            args: Prisma.GroupInviteAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGroupInvite>
+          }
+          groupBy: {
+            args: Prisma.GroupInviteGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GroupInviteGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GroupInviteCountArgs<ExtArgs>
+            result: $Utils.Optional<GroupInviteCountAggregateOutputType> | number
+          }
+        }
+      }
+      UserLocation: {
+        payload: Prisma.$UserLocationPayload<ExtArgs>
+        fields: Prisma.UserLocationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserLocationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserLocationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>
+          }
+          findFirst: {
+            args: Prisma.UserLocationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserLocationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>
+          }
+          findMany: {
+            args: Prisma.UserLocationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>[]
+          }
+          create: {
+            args: Prisma.UserLocationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>
+          }
+          createMany: {
+            args: Prisma.UserLocationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UserLocationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>[]
+          }
+          delete: {
+            args: Prisma.UserLocationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>
+          }
+          update: {
+            args: Prisma.UserLocationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserLocationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserLocationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UserLocationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>[]
+          }
+          upsert: {
+            args: Prisma.UserLocationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserLocationPayload>
+          }
+          aggregate: {
+            args: Prisma.UserLocationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserLocation>
+          }
+          groupBy: {
+            args: Prisma.UserLocationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserLocationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserLocationCountArgs<ExtArgs>
+            result: $Utils.Optional<UserLocationCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2845,6 +3322,11 @@ export namespace Prisma {
     integrationCallLog?: IntegrationCallLogOmit
     usageCounter?: UsageCounterOmit
     auditLog?: AuditLogOmit
+    travelGroup?: TravelGroupOmit
+    groupMeetingPoint?: GroupMeetingPointOmit
+    groupMember?: GroupMemberOmit
+    groupInvite?: GroupInviteOmit
+    userLocation?: UserLocationOmit
   }
 
   /* Types for Logging */
@@ -2934,6 +3416,11 @@ export namespace Prisma {
     conversations: number
     offline_packs: number
     push_subscriptions: number
+    created_groups: number
+    meeting_points_set: number
+    group_memberships: number
+    sent_group_invites: number
+    received_group_invites: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2946,6 +3433,11 @@ export namespace Prisma {
     conversations?: boolean | UserCountOutputTypeCountConversationsArgs
     offline_packs?: boolean | UserCountOutputTypeCountOffline_packsArgs
     push_subscriptions?: boolean | UserCountOutputTypeCountPush_subscriptionsArgs
+    created_groups?: boolean | UserCountOutputTypeCountCreated_groupsArgs
+    meeting_points_set?: boolean | UserCountOutputTypeCountMeeting_points_setArgs
+    group_memberships?: boolean | UserCountOutputTypeCountGroup_membershipsArgs
+    sent_group_invites?: boolean | UserCountOutputTypeCountSent_group_invitesArgs
+    received_group_invites?: boolean | UserCountOutputTypeCountReceived_group_invitesArgs
   }
 
   // Custom InputTypes
@@ -3020,6 +3512,41 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountPush_subscriptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PushSubscriptionWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountCreated_groupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TravelGroupWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountMeeting_points_setArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupMeetingPointWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountGroup_membershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupMemberWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSent_group_invitesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupInviteWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountReceived_group_invitesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupInviteWhereInput
   }
 
 
@@ -3158,6 +3685,46 @@ export namespace Prisma {
    */
   export type PlaceConversationCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PlaceConversationMessageWhereInput
+  }
+
+
+  /**
+   * Count Type TravelGroupCountOutputType
+   */
+
+  export type TravelGroupCountOutputType = {
+    members: number
+    invites: number
+  }
+
+  export type TravelGroupCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | TravelGroupCountOutputTypeCountMembersArgs
+    invites?: boolean | TravelGroupCountOutputTypeCountInvitesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * TravelGroupCountOutputType without action
+   */
+  export type TravelGroupCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroupCountOutputType
+     */
+    select?: TravelGroupCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * TravelGroupCountOutputType without action
+   */
+  export type TravelGroupCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupMemberWhereInput
+  }
+
+  /**
+   * TravelGroupCountOutputType without action
+   */
+  export type TravelGroupCountOutputTypeCountInvitesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupInviteWhereInput
   }
 
 
@@ -3363,6 +3930,12 @@ export namespace Prisma {
     conversations?: boolean | User$conversationsArgs<ExtArgs>
     offline_packs?: boolean | User$offline_packsArgs<ExtArgs>
     push_subscriptions?: boolean | User$push_subscriptionsArgs<ExtArgs>
+    created_groups?: boolean | User$created_groupsArgs<ExtArgs>
+    meeting_points_set?: boolean | User$meeting_points_setArgs<ExtArgs>
+    group_memberships?: boolean | User$group_membershipsArgs<ExtArgs>
+    sent_group_invites?: boolean | User$sent_group_invitesArgs<ExtArgs>
+    received_group_invites?: boolean | User$received_group_invitesArgs<ExtArgs>
+    location?: boolean | User$locationArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -3411,6 +3984,12 @@ export namespace Prisma {
     conversations?: boolean | User$conversationsArgs<ExtArgs>
     offline_packs?: boolean | User$offline_packsArgs<ExtArgs>
     push_subscriptions?: boolean | User$push_subscriptionsArgs<ExtArgs>
+    created_groups?: boolean | User$created_groupsArgs<ExtArgs>
+    meeting_points_set?: boolean | User$meeting_points_setArgs<ExtArgs>
+    group_memberships?: boolean | User$group_membershipsArgs<ExtArgs>
+    sent_group_invites?: boolean | User$sent_group_invitesArgs<ExtArgs>
+    received_group_invites?: boolean | User$received_group_invitesArgs<ExtArgs>
+    location?: boolean | User$locationArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3429,6 +4008,12 @@ export namespace Prisma {
       conversations: Prisma.$PlaceConversationPayload<ExtArgs>[]
       offline_packs: Prisma.$OfflinePackPayload<ExtArgs>[]
       push_subscriptions: Prisma.$PushSubscriptionPayload<ExtArgs>[]
+      created_groups: Prisma.$TravelGroupPayload<ExtArgs>[]
+      meeting_points_set: Prisma.$GroupMeetingPointPayload<ExtArgs>[]
+      group_memberships: Prisma.$GroupMemberPayload<ExtArgs>[]
+      sent_group_invites: Prisma.$GroupInvitePayload<ExtArgs>[]
+      received_group_invites: Prisma.$GroupInvitePayload<ExtArgs>[]
+      location: Prisma.$UserLocationPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3843,6 +4428,12 @@ export namespace Prisma {
     conversations<T extends User$conversationsArgs<ExtArgs> = {}>(args?: Subset<T, User$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlaceConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     offline_packs<T extends User$offline_packsArgs<ExtArgs> = {}>(args?: Subset<T, User$offline_packsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfflinePackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     push_subscriptions<T extends User$push_subscriptionsArgs<ExtArgs> = {}>(args?: Subset<T, User$push_subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    created_groups<T extends User$created_groupsArgs<ExtArgs> = {}>(args?: Subset<T, User$created_groupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    meeting_points_set<T extends User$meeting_points_setArgs<ExtArgs> = {}>(args?: Subset<T, User$meeting_points_setArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    group_memberships<T extends User$group_membershipsArgs<ExtArgs> = {}>(args?: Subset<T, User$group_membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    sent_group_invites<T extends User$sent_group_invitesArgs<ExtArgs> = {}>(args?: Subset<T, User$sent_group_invitesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    received_group_invites<T extends User$received_group_invitesArgs<ExtArgs> = {}>(args?: Subset<T, User$received_group_invitesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    location<T extends User$locationArgs<ExtArgs> = {}>(args?: Subset<T, User$locationArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4505,6 +5096,145 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
+  }
+
+  /**
+   * User.created_groups
+   */
+  export type User$created_groupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    where?: TravelGroupWhereInput
+    orderBy?: TravelGroupOrderByWithRelationInput | TravelGroupOrderByWithRelationInput[]
+    cursor?: TravelGroupWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TravelGroupScalarFieldEnum | TravelGroupScalarFieldEnum[]
+  }
+
+  /**
+   * User.meeting_points_set
+   */
+  export type User$meeting_points_setArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    where?: GroupMeetingPointWhereInput
+    orderBy?: GroupMeetingPointOrderByWithRelationInput | GroupMeetingPointOrderByWithRelationInput[]
+    cursor?: GroupMeetingPointWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GroupMeetingPointScalarFieldEnum | GroupMeetingPointScalarFieldEnum[]
+  }
+
+  /**
+   * User.group_memberships
+   */
+  export type User$group_membershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    where?: GroupMemberWhereInput
+    orderBy?: GroupMemberOrderByWithRelationInput | GroupMemberOrderByWithRelationInput[]
+    cursor?: GroupMemberWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GroupMemberScalarFieldEnum | GroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * User.sent_group_invites
+   */
+  export type User$sent_group_invitesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    where?: GroupInviteWhereInput
+    orderBy?: GroupInviteOrderByWithRelationInput | GroupInviteOrderByWithRelationInput[]
+    cursor?: GroupInviteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GroupInviteScalarFieldEnum | GroupInviteScalarFieldEnum[]
+  }
+
+  /**
+   * User.received_group_invites
+   */
+  export type User$received_group_invitesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    where?: GroupInviteWhereInput
+    orderBy?: GroupInviteOrderByWithRelationInput | GroupInviteOrderByWithRelationInput[]
+    cursor?: GroupInviteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GroupInviteScalarFieldEnum | GroupInviteScalarFieldEnum[]
+  }
+
+  /**
+   * User.location
+   */
+  export type User$locationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    where?: UserLocationWhereInput
   }
 
   /**
@@ -27866,6 +28596,5768 @@ export namespace Prisma {
 
 
   /**
+   * Model TravelGroup
+   */
+
+  export type AggregateTravelGroup = {
+    _count: TravelGroupCountAggregateOutputType | null
+    _min: TravelGroupMinAggregateOutputType | null
+    _max: TravelGroupMaxAggregateOutputType | null
+  }
+
+  export type TravelGroupMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    created_by_uuid: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type TravelGroupMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    created_by_uuid: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type TravelGroupCountAggregateOutputType = {
+    id: number
+    name: number
+    created_by_uuid: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type TravelGroupMinAggregateInputType = {
+    id?: true
+    name?: true
+    created_by_uuid?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type TravelGroupMaxAggregateInputType = {
+    id?: true
+    name?: true
+    created_by_uuid?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type TravelGroupCountAggregateInputType = {
+    id?: true
+    name?: true
+    created_by_uuid?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type TravelGroupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TravelGroup to aggregate.
+     */
+    where?: TravelGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelGroups to fetch.
+     */
+    orderBy?: TravelGroupOrderByWithRelationInput | TravelGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TravelGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TravelGroups
+    **/
+    _count?: true | TravelGroupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TravelGroupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TravelGroupMaxAggregateInputType
+  }
+
+  export type GetTravelGroupAggregateType<T extends TravelGroupAggregateArgs> = {
+        [P in keyof T & keyof AggregateTravelGroup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTravelGroup[P]>
+      : GetScalarType<T[P], AggregateTravelGroup[P]>
+  }
+
+
+
+
+  export type TravelGroupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TravelGroupWhereInput
+    orderBy?: TravelGroupOrderByWithAggregationInput | TravelGroupOrderByWithAggregationInput[]
+    by: TravelGroupScalarFieldEnum[] | TravelGroupScalarFieldEnum
+    having?: TravelGroupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TravelGroupCountAggregateInputType | true
+    _min?: TravelGroupMinAggregateInputType
+    _max?: TravelGroupMaxAggregateInputType
+  }
+
+  export type TravelGroupGroupByOutputType = {
+    id: string
+    name: string
+    created_by_uuid: string | null
+    created_at: Date
+    updated_at: Date
+    _count: TravelGroupCountAggregateOutputType | null
+    _min: TravelGroupMinAggregateOutputType | null
+    _max: TravelGroupMaxAggregateOutputType | null
+  }
+
+  type GetTravelGroupGroupByPayload<T extends TravelGroupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TravelGroupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TravelGroupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TravelGroupGroupByOutputType[P]>
+            : GetScalarType<T[P], TravelGroupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TravelGroupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    created_by_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    created_by?: boolean | TravelGroup$created_byArgs<ExtArgs>
+    members?: boolean | TravelGroup$membersArgs<ExtArgs>
+    invites?: boolean | TravelGroup$invitesArgs<ExtArgs>
+    meeting_point?: boolean | TravelGroup$meeting_pointArgs<ExtArgs>
+    _count?: boolean | TravelGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["travelGroup"]>
+
+  export type TravelGroupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    created_by_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    created_by?: boolean | TravelGroup$created_byArgs<ExtArgs>
+  }, ExtArgs["result"]["travelGroup"]>
+
+  export type TravelGroupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    created_by_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    created_by?: boolean | TravelGroup$created_byArgs<ExtArgs>
+  }, ExtArgs["result"]["travelGroup"]>
+
+  export type TravelGroupSelectScalar = {
+    id?: boolean
+    name?: boolean
+    created_by_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type TravelGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "created_by_uuid" | "created_at" | "updated_at", ExtArgs["result"]["travelGroup"]>
+  export type TravelGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    created_by?: boolean | TravelGroup$created_byArgs<ExtArgs>
+    members?: boolean | TravelGroup$membersArgs<ExtArgs>
+    invites?: boolean | TravelGroup$invitesArgs<ExtArgs>
+    meeting_point?: boolean | TravelGroup$meeting_pointArgs<ExtArgs>
+    _count?: boolean | TravelGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type TravelGroupIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    created_by?: boolean | TravelGroup$created_byArgs<ExtArgs>
+  }
+  export type TravelGroupIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    created_by?: boolean | TravelGroup$created_byArgs<ExtArgs>
+  }
+
+  export type $TravelGroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TravelGroup"
+    objects: {
+      created_by: Prisma.$UserPayload<ExtArgs> | null
+      members: Prisma.$GroupMemberPayload<ExtArgs>[]
+      invites: Prisma.$GroupInvitePayload<ExtArgs>[]
+      meeting_point: Prisma.$GroupMeetingPointPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      created_by_uuid: string | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["travelGroup"]>
+    composites: {}
+  }
+
+  type TravelGroupGetPayload<S extends boolean | null | undefined | TravelGroupDefaultArgs> = $Result.GetResult<Prisma.$TravelGroupPayload, S>
+
+  type TravelGroupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TravelGroupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TravelGroupCountAggregateInputType | true
+    }
+
+  export interface TravelGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TravelGroup'], meta: { name: 'TravelGroup' } }
+    /**
+     * Find zero or one TravelGroup that matches the filter.
+     * @param {TravelGroupFindUniqueArgs} args - Arguments to find a TravelGroup
+     * @example
+     * // Get one TravelGroup
+     * const travelGroup = await prisma.travelGroup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TravelGroupFindUniqueArgs>(args: SelectSubset<T, TravelGroupFindUniqueArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TravelGroup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TravelGroupFindUniqueOrThrowArgs} args - Arguments to find a TravelGroup
+     * @example
+     * // Get one TravelGroup
+     * const travelGroup = await prisma.travelGroup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TravelGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, TravelGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TravelGroup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelGroupFindFirstArgs} args - Arguments to find a TravelGroup
+     * @example
+     * // Get one TravelGroup
+     * const travelGroup = await prisma.travelGroup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TravelGroupFindFirstArgs>(args?: SelectSubset<T, TravelGroupFindFirstArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TravelGroup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelGroupFindFirstOrThrowArgs} args - Arguments to find a TravelGroup
+     * @example
+     * // Get one TravelGroup
+     * const travelGroup = await prisma.travelGroup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TravelGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, TravelGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TravelGroups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelGroupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TravelGroups
+     * const travelGroups = await prisma.travelGroup.findMany()
+     * 
+     * // Get first 10 TravelGroups
+     * const travelGroups = await prisma.travelGroup.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const travelGroupWithIdOnly = await prisma.travelGroup.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TravelGroupFindManyArgs>(args?: SelectSubset<T, TravelGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TravelGroup.
+     * @param {TravelGroupCreateArgs} args - Arguments to create a TravelGroup.
+     * @example
+     * // Create one TravelGroup
+     * const TravelGroup = await prisma.travelGroup.create({
+     *   data: {
+     *     // ... data to create a TravelGroup
+     *   }
+     * })
+     * 
+     */
+    create<T extends TravelGroupCreateArgs>(args: SelectSubset<T, TravelGroupCreateArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TravelGroups.
+     * @param {TravelGroupCreateManyArgs} args - Arguments to create many TravelGroups.
+     * @example
+     * // Create many TravelGroups
+     * const travelGroup = await prisma.travelGroup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TravelGroupCreateManyArgs>(args?: SelectSubset<T, TravelGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TravelGroups and returns the data saved in the database.
+     * @param {TravelGroupCreateManyAndReturnArgs} args - Arguments to create many TravelGroups.
+     * @example
+     * // Create many TravelGroups
+     * const travelGroup = await prisma.travelGroup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TravelGroups and only return the `id`
+     * const travelGroupWithIdOnly = await prisma.travelGroup.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TravelGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, TravelGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TravelGroup.
+     * @param {TravelGroupDeleteArgs} args - Arguments to delete one TravelGroup.
+     * @example
+     * // Delete one TravelGroup
+     * const TravelGroup = await prisma.travelGroup.delete({
+     *   where: {
+     *     // ... filter to delete one TravelGroup
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TravelGroupDeleteArgs>(args: SelectSubset<T, TravelGroupDeleteArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TravelGroup.
+     * @param {TravelGroupUpdateArgs} args - Arguments to update one TravelGroup.
+     * @example
+     * // Update one TravelGroup
+     * const travelGroup = await prisma.travelGroup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TravelGroupUpdateArgs>(args: SelectSubset<T, TravelGroupUpdateArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TravelGroups.
+     * @param {TravelGroupDeleteManyArgs} args - Arguments to filter TravelGroups to delete.
+     * @example
+     * // Delete a few TravelGroups
+     * const { count } = await prisma.travelGroup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TravelGroupDeleteManyArgs>(args?: SelectSubset<T, TravelGroupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TravelGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelGroupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TravelGroups
+     * const travelGroup = await prisma.travelGroup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TravelGroupUpdateManyArgs>(args: SelectSubset<T, TravelGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TravelGroups and returns the data updated in the database.
+     * @param {TravelGroupUpdateManyAndReturnArgs} args - Arguments to update many TravelGroups.
+     * @example
+     * // Update many TravelGroups
+     * const travelGroup = await prisma.travelGroup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TravelGroups and only return the `id`
+     * const travelGroupWithIdOnly = await prisma.travelGroup.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TravelGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, TravelGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TravelGroup.
+     * @param {TravelGroupUpsertArgs} args - Arguments to update or create a TravelGroup.
+     * @example
+     * // Update or create a TravelGroup
+     * const travelGroup = await prisma.travelGroup.upsert({
+     *   create: {
+     *     // ... data to create a TravelGroup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TravelGroup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TravelGroupUpsertArgs>(args: SelectSubset<T, TravelGroupUpsertArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TravelGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelGroupCountArgs} args - Arguments to filter TravelGroups to count.
+     * @example
+     * // Count the number of TravelGroups
+     * const count = await prisma.travelGroup.count({
+     *   where: {
+     *     // ... the filter for the TravelGroups we want to count
+     *   }
+     * })
+    **/
+    count<T extends TravelGroupCountArgs>(
+      args?: Subset<T, TravelGroupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TravelGroupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TravelGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelGroupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TravelGroupAggregateArgs>(args: Subset<T, TravelGroupAggregateArgs>): Prisma.PrismaPromise<GetTravelGroupAggregateType<T>>
+
+    /**
+     * Group by TravelGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelGroupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TravelGroupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TravelGroupGroupByArgs['orderBy'] }
+        : { orderBy?: TravelGroupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TravelGroupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTravelGroupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TravelGroup model
+   */
+  readonly fields: TravelGroupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TravelGroup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TravelGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    created_by<T extends TravelGroup$created_byArgs<ExtArgs> = {}>(args?: Subset<T, TravelGroup$created_byArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    members<T extends TravelGroup$membersArgs<ExtArgs> = {}>(args?: Subset<T, TravelGroup$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    invites<T extends TravelGroup$invitesArgs<ExtArgs> = {}>(args?: Subset<T, TravelGroup$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    meeting_point<T extends TravelGroup$meeting_pointArgs<ExtArgs> = {}>(args?: Subset<T, TravelGroup$meeting_pointArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TravelGroup model
+   */
+  interface TravelGroupFieldRefs {
+    readonly id: FieldRef<"TravelGroup", 'String'>
+    readonly name: FieldRef<"TravelGroup", 'String'>
+    readonly created_by_uuid: FieldRef<"TravelGroup", 'String'>
+    readonly created_at: FieldRef<"TravelGroup", 'DateTime'>
+    readonly updated_at: FieldRef<"TravelGroup", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TravelGroup findUnique
+   */
+  export type TravelGroupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelGroup to fetch.
+     */
+    where: TravelGroupWhereUniqueInput
+  }
+
+  /**
+   * TravelGroup findUniqueOrThrow
+   */
+  export type TravelGroupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelGroup to fetch.
+     */
+    where: TravelGroupWhereUniqueInput
+  }
+
+  /**
+   * TravelGroup findFirst
+   */
+  export type TravelGroupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelGroup to fetch.
+     */
+    where?: TravelGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelGroups to fetch.
+     */
+    orderBy?: TravelGroupOrderByWithRelationInput | TravelGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TravelGroups.
+     */
+    cursor?: TravelGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TravelGroups.
+     */
+    distinct?: TravelGroupScalarFieldEnum | TravelGroupScalarFieldEnum[]
+  }
+
+  /**
+   * TravelGroup findFirstOrThrow
+   */
+  export type TravelGroupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelGroup to fetch.
+     */
+    where?: TravelGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelGroups to fetch.
+     */
+    orderBy?: TravelGroupOrderByWithRelationInput | TravelGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TravelGroups.
+     */
+    cursor?: TravelGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TravelGroups.
+     */
+    distinct?: TravelGroupScalarFieldEnum | TravelGroupScalarFieldEnum[]
+  }
+
+  /**
+   * TravelGroup findMany
+   */
+  export type TravelGroupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelGroups to fetch.
+     */
+    where?: TravelGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelGroups to fetch.
+     */
+    orderBy?: TravelGroupOrderByWithRelationInput | TravelGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TravelGroups.
+     */
+    cursor?: TravelGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TravelGroups.
+     */
+    distinct?: TravelGroupScalarFieldEnum | TravelGroupScalarFieldEnum[]
+  }
+
+  /**
+   * TravelGroup create
+   */
+  export type TravelGroupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TravelGroup.
+     */
+    data: XOR<TravelGroupCreateInput, TravelGroupUncheckedCreateInput>
+  }
+
+  /**
+   * TravelGroup createMany
+   */
+  export type TravelGroupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TravelGroups.
+     */
+    data: TravelGroupCreateManyInput | TravelGroupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TravelGroup createManyAndReturn
+   */
+  export type TravelGroupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * The data used to create many TravelGroups.
+     */
+    data: TravelGroupCreateManyInput | TravelGroupCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TravelGroup update
+   */
+  export type TravelGroupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TravelGroup.
+     */
+    data: XOR<TravelGroupUpdateInput, TravelGroupUncheckedUpdateInput>
+    /**
+     * Choose, which TravelGroup to update.
+     */
+    where: TravelGroupWhereUniqueInput
+  }
+
+  /**
+   * TravelGroup updateMany
+   */
+  export type TravelGroupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TravelGroups.
+     */
+    data: XOR<TravelGroupUpdateManyMutationInput, TravelGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which TravelGroups to update
+     */
+    where?: TravelGroupWhereInput
+    /**
+     * Limit how many TravelGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TravelGroup updateManyAndReturn
+   */
+  export type TravelGroupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * The data used to update TravelGroups.
+     */
+    data: XOR<TravelGroupUpdateManyMutationInput, TravelGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which TravelGroups to update
+     */
+    where?: TravelGroupWhereInput
+    /**
+     * Limit how many TravelGroups to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TravelGroup upsert
+   */
+  export type TravelGroupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TravelGroup to update in case it exists.
+     */
+    where: TravelGroupWhereUniqueInput
+    /**
+     * In case the TravelGroup found by the `where` argument doesn't exist, create a new TravelGroup with this data.
+     */
+    create: XOR<TravelGroupCreateInput, TravelGroupUncheckedCreateInput>
+    /**
+     * In case the TravelGroup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TravelGroupUpdateInput, TravelGroupUncheckedUpdateInput>
+  }
+
+  /**
+   * TravelGroup delete
+   */
+  export type TravelGroupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+    /**
+     * Filter which TravelGroup to delete.
+     */
+    where: TravelGroupWhereUniqueInput
+  }
+
+  /**
+   * TravelGroup deleteMany
+   */
+  export type TravelGroupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TravelGroups to delete
+     */
+    where?: TravelGroupWhereInput
+    /**
+     * Limit how many TravelGroups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TravelGroup.created_by
+   */
+  export type TravelGroup$created_byArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * TravelGroup.members
+   */
+  export type TravelGroup$membersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    where?: GroupMemberWhereInput
+    orderBy?: GroupMemberOrderByWithRelationInput | GroupMemberOrderByWithRelationInput[]
+    cursor?: GroupMemberWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GroupMemberScalarFieldEnum | GroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * TravelGroup.invites
+   */
+  export type TravelGroup$invitesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    where?: GroupInviteWhereInput
+    orderBy?: GroupInviteOrderByWithRelationInput | GroupInviteOrderByWithRelationInput[]
+    cursor?: GroupInviteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GroupInviteScalarFieldEnum | GroupInviteScalarFieldEnum[]
+  }
+
+  /**
+   * TravelGroup.meeting_point
+   */
+  export type TravelGroup$meeting_pointArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    where?: GroupMeetingPointWhereInput
+  }
+
+  /**
+   * TravelGroup without action
+   */
+  export type TravelGroupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelGroup
+     */
+    select?: TravelGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelGroup
+     */
+    omit?: TravelGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelGroupInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GroupMeetingPoint
+   */
+
+  export type AggregateGroupMeetingPoint = {
+    _count: GroupMeetingPointCountAggregateOutputType | null
+    _avg: GroupMeetingPointAvgAggregateOutputType | null
+    _sum: GroupMeetingPointSumAggregateOutputType | null
+    _min: GroupMeetingPointMinAggregateOutputType | null
+    _max: GroupMeetingPointMaxAggregateOutputType | null
+  }
+
+  export type GroupMeetingPointAvgAggregateOutputType = {
+    lat: number | null
+    lng: number | null
+  }
+
+  export type GroupMeetingPointSumAggregateOutputType = {
+    lat: number | null
+    lng: number | null
+  }
+
+  export type GroupMeetingPointMinAggregateOutputType = {
+    group_uuid: string | null
+    name: string | null
+    lat: number | null
+    lng: number | null
+    address: string | null
+    place_id: string | null
+    google_place_id: string | null
+    set_by_uuid: string | null
+    updated_at: Date | null
+  }
+
+  export type GroupMeetingPointMaxAggregateOutputType = {
+    group_uuid: string | null
+    name: string | null
+    lat: number | null
+    lng: number | null
+    address: string | null
+    place_id: string | null
+    google_place_id: string | null
+    set_by_uuid: string | null
+    updated_at: Date | null
+  }
+
+  export type GroupMeetingPointCountAggregateOutputType = {
+    group_uuid: number
+    name: number
+    lat: number
+    lng: number
+    address: number
+    place_id: number
+    google_place_id: number
+    set_by_uuid: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type GroupMeetingPointAvgAggregateInputType = {
+    lat?: true
+    lng?: true
+  }
+
+  export type GroupMeetingPointSumAggregateInputType = {
+    lat?: true
+    lng?: true
+  }
+
+  export type GroupMeetingPointMinAggregateInputType = {
+    group_uuid?: true
+    name?: true
+    lat?: true
+    lng?: true
+    address?: true
+    place_id?: true
+    google_place_id?: true
+    set_by_uuid?: true
+    updated_at?: true
+  }
+
+  export type GroupMeetingPointMaxAggregateInputType = {
+    group_uuid?: true
+    name?: true
+    lat?: true
+    lng?: true
+    address?: true
+    place_id?: true
+    google_place_id?: true
+    set_by_uuid?: true
+    updated_at?: true
+  }
+
+  export type GroupMeetingPointCountAggregateInputType = {
+    group_uuid?: true
+    name?: true
+    lat?: true
+    lng?: true
+    address?: true
+    place_id?: true
+    google_place_id?: true
+    set_by_uuid?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type GroupMeetingPointAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GroupMeetingPoint to aggregate.
+     */
+    where?: GroupMeetingPointWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMeetingPoints to fetch.
+     */
+    orderBy?: GroupMeetingPointOrderByWithRelationInput | GroupMeetingPointOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GroupMeetingPointWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMeetingPoints from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMeetingPoints.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GroupMeetingPoints
+    **/
+    _count?: true | GroupMeetingPointCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: GroupMeetingPointAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: GroupMeetingPointSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GroupMeetingPointMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GroupMeetingPointMaxAggregateInputType
+  }
+
+  export type GetGroupMeetingPointAggregateType<T extends GroupMeetingPointAggregateArgs> = {
+        [P in keyof T & keyof AggregateGroupMeetingPoint]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGroupMeetingPoint[P]>
+      : GetScalarType<T[P], AggregateGroupMeetingPoint[P]>
+  }
+
+
+
+
+  export type GroupMeetingPointGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupMeetingPointWhereInput
+    orderBy?: GroupMeetingPointOrderByWithAggregationInput | GroupMeetingPointOrderByWithAggregationInput[]
+    by: GroupMeetingPointScalarFieldEnum[] | GroupMeetingPointScalarFieldEnum
+    having?: GroupMeetingPointScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GroupMeetingPointCountAggregateInputType | true
+    _avg?: GroupMeetingPointAvgAggregateInputType
+    _sum?: GroupMeetingPointSumAggregateInputType
+    _min?: GroupMeetingPointMinAggregateInputType
+    _max?: GroupMeetingPointMaxAggregateInputType
+  }
+
+  export type GroupMeetingPointGroupByOutputType = {
+    group_uuid: string
+    name: string
+    lat: number
+    lng: number
+    address: string | null
+    place_id: string | null
+    google_place_id: string | null
+    set_by_uuid: string | null
+    updated_at: Date
+    _count: GroupMeetingPointCountAggregateOutputType | null
+    _avg: GroupMeetingPointAvgAggregateOutputType | null
+    _sum: GroupMeetingPointSumAggregateOutputType | null
+    _min: GroupMeetingPointMinAggregateOutputType | null
+    _max: GroupMeetingPointMaxAggregateOutputType | null
+  }
+
+  type GetGroupMeetingPointGroupByPayload<T extends GroupMeetingPointGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GroupMeetingPointGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GroupMeetingPointGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GroupMeetingPointGroupByOutputType[P]>
+            : GetScalarType<T[P], GroupMeetingPointGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GroupMeetingPointSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    group_uuid?: boolean
+    name?: boolean
+    lat?: boolean
+    lng?: boolean
+    address?: boolean
+    place_id?: boolean
+    google_place_id?: boolean
+    set_by_uuid?: boolean
+    updated_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    set_by?: boolean | GroupMeetingPoint$set_byArgs<ExtArgs>
+  }, ExtArgs["result"]["groupMeetingPoint"]>
+
+  export type GroupMeetingPointSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    group_uuid?: boolean
+    name?: boolean
+    lat?: boolean
+    lng?: boolean
+    address?: boolean
+    place_id?: boolean
+    google_place_id?: boolean
+    set_by_uuid?: boolean
+    updated_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    set_by?: boolean | GroupMeetingPoint$set_byArgs<ExtArgs>
+  }, ExtArgs["result"]["groupMeetingPoint"]>
+
+  export type GroupMeetingPointSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    group_uuid?: boolean
+    name?: boolean
+    lat?: boolean
+    lng?: boolean
+    address?: boolean
+    place_id?: boolean
+    google_place_id?: boolean
+    set_by_uuid?: boolean
+    updated_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    set_by?: boolean | GroupMeetingPoint$set_byArgs<ExtArgs>
+  }, ExtArgs["result"]["groupMeetingPoint"]>
+
+  export type GroupMeetingPointSelectScalar = {
+    group_uuid?: boolean
+    name?: boolean
+    lat?: boolean
+    lng?: boolean
+    address?: boolean
+    place_id?: boolean
+    google_place_id?: boolean
+    set_by_uuid?: boolean
+    updated_at?: boolean
+  }
+
+  export type GroupMeetingPointOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"group_uuid" | "name" | "lat" | "lng" | "address" | "place_id" | "google_place_id" | "set_by_uuid" | "updated_at", ExtArgs["result"]["groupMeetingPoint"]>
+  export type GroupMeetingPointInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    set_by?: boolean | GroupMeetingPoint$set_byArgs<ExtArgs>
+  }
+  export type GroupMeetingPointIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    set_by?: boolean | GroupMeetingPoint$set_byArgs<ExtArgs>
+  }
+  export type GroupMeetingPointIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    set_by?: boolean | GroupMeetingPoint$set_byArgs<ExtArgs>
+  }
+
+  export type $GroupMeetingPointPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GroupMeetingPoint"
+    objects: {
+      group: Prisma.$TravelGroupPayload<ExtArgs>
+      set_by: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      group_uuid: string
+      name: string
+      lat: number
+      lng: number
+      /**
+       * Short address or area, shown under the name.
+       */
+      address: string | null
+      /**
+       * Internal place id when picked from search (opens the place sheet).
+       */
+      place_id: string | null
+      google_place_id: string | null
+      set_by_uuid: string | null
+      updated_at: Date
+    }, ExtArgs["result"]["groupMeetingPoint"]>
+    composites: {}
+  }
+
+  type GroupMeetingPointGetPayload<S extends boolean | null | undefined | GroupMeetingPointDefaultArgs> = $Result.GetResult<Prisma.$GroupMeetingPointPayload, S>
+
+  type GroupMeetingPointCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GroupMeetingPointFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GroupMeetingPointCountAggregateInputType | true
+    }
+
+  export interface GroupMeetingPointDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GroupMeetingPoint'], meta: { name: 'GroupMeetingPoint' } }
+    /**
+     * Find zero or one GroupMeetingPoint that matches the filter.
+     * @param {GroupMeetingPointFindUniqueArgs} args - Arguments to find a GroupMeetingPoint
+     * @example
+     * // Get one GroupMeetingPoint
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GroupMeetingPointFindUniqueArgs>(args: SelectSubset<T, GroupMeetingPointFindUniqueArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GroupMeetingPoint that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GroupMeetingPointFindUniqueOrThrowArgs} args - Arguments to find a GroupMeetingPoint
+     * @example
+     * // Get one GroupMeetingPoint
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GroupMeetingPointFindUniqueOrThrowArgs>(args: SelectSubset<T, GroupMeetingPointFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GroupMeetingPoint that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMeetingPointFindFirstArgs} args - Arguments to find a GroupMeetingPoint
+     * @example
+     * // Get one GroupMeetingPoint
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GroupMeetingPointFindFirstArgs>(args?: SelectSubset<T, GroupMeetingPointFindFirstArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GroupMeetingPoint that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMeetingPointFindFirstOrThrowArgs} args - Arguments to find a GroupMeetingPoint
+     * @example
+     * // Get one GroupMeetingPoint
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GroupMeetingPointFindFirstOrThrowArgs>(args?: SelectSubset<T, GroupMeetingPointFindFirstOrThrowArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GroupMeetingPoints that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMeetingPointFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GroupMeetingPoints
+     * const groupMeetingPoints = await prisma.groupMeetingPoint.findMany()
+     * 
+     * // Get first 10 GroupMeetingPoints
+     * const groupMeetingPoints = await prisma.groupMeetingPoint.findMany({ take: 10 })
+     * 
+     * // Only select the `group_uuid`
+     * const groupMeetingPointWithGroup_uuidOnly = await prisma.groupMeetingPoint.findMany({ select: { group_uuid: true } })
+     * 
+     */
+    findMany<T extends GroupMeetingPointFindManyArgs>(args?: SelectSubset<T, GroupMeetingPointFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GroupMeetingPoint.
+     * @param {GroupMeetingPointCreateArgs} args - Arguments to create a GroupMeetingPoint.
+     * @example
+     * // Create one GroupMeetingPoint
+     * const GroupMeetingPoint = await prisma.groupMeetingPoint.create({
+     *   data: {
+     *     // ... data to create a GroupMeetingPoint
+     *   }
+     * })
+     * 
+     */
+    create<T extends GroupMeetingPointCreateArgs>(args: SelectSubset<T, GroupMeetingPointCreateArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GroupMeetingPoints.
+     * @param {GroupMeetingPointCreateManyArgs} args - Arguments to create many GroupMeetingPoints.
+     * @example
+     * // Create many GroupMeetingPoints
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GroupMeetingPointCreateManyArgs>(args?: SelectSubset<T, GroupMeetingPointCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GroupMeetingPoints and returns the data saved in the database.
+     * @param {GroupMeetingPointCreateManyAndReturnArgs} args - Arguments to create many GroupMeetingPoints.
+     * @example
+     * // Create many GroupMeetingPoints
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GroupMeetingPoints and only return the `group_uuid`
+     * const groupMeetingPointWithGroup_uuidOnly = await prisma.groupMeetingPoint.createManyAndReturn({
+     *   select: { group_uuid: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GroupMeetingPointCreateManyAndReturnArgs>(args?: SelectSubset<T, GroupMeetingPointCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GroupMeetingPoint.
+     * @param {GroupMeetingPointDeleteArgs} args - Arguments to delete one GroupMeetingPoint.
+     * @example
+     * // Delete one GroupMeetingPoint
+     * const GroupMeetingPoint = await prisma.groupMeetingPoint.delete({
+     *   where: {
+     *     // ... filter to delete one GroupMeetingPoint
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GroupMeetingPointDeleteArgs>(args: SelectSubset<T, GroupMeetingPointDeleteArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GroupMeetingPoint.
+     * @param {GroupMeetingPointUpdateArgs} args - Arguments to update one GroupMeetingPoint.
+     * @example
+     * // Update one GroupMeetingPoint
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GroupMeetingPointUpdateArgs>(args: SelectSubset<T, GroupMeetingPointUpdateArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GroupMeetingPoints.
+     * @param {GroupMeetingPointDeleteManyArgs} args - Arguments to filter GroupMeetingPoints to delete.
+     * @example
+     * // Delete a few GroupMeetingPoints
+     * const { count } = await prisma.groupMeetingPoint.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GroupMeetingPointDeleteManyArgs>(args?: SelectSubset<T, GroupMeetingPointDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GroupMeetingPoints.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMeetingPointUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GroupMeetingPoints
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GroupMeetingPointUpdateManyArgs>(args: SelectSubset<T, GroupMeetingPointUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GroupMeetingPoints and returns the data updated in the database.
+     * @param {GroupMeetingPointUpdateManyAndReturnArgs} args - Arguments to update many GroupMeetingPoints.
+     * @example
+     * // Update many GroupMeetingPoints
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GroupMeetingPoints and only return the `group_uuid`
+     * const groupMeetingPointWithGroup_uuidOnly = await prisma.groupMeetingPoint.updateManyAndReturn({
+     *   select: { group_uuid: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GroupMeetingPointUpdateManyAndReturnArgs>(args: SelectSubset<T, GroupMeetingPointUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GroupMeetingPoint.
+     * @param {GroupMeetingPointUpsertArgs} args - Arguments to update or create a GroupMeetingPoint.
+     * @example
+     * // Update or create a GroupMeetingPoint
+     * const groupMeetingPoint = await prisma.groupMeetingPoint.upsert({
+     *   create: {
+     *     // ... data to create a GroupMeetingPoint
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GroupMeetingPoint we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GroupMeetingPointUpsertArgs>(args: SelectSubset<T, GroupMeetingPointUpsertArgs<ExtArgs>>): Prisma__GroupMeetingPointClient<$Result.GetResult<Prisma.$GroupMeetingPointPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GroupMeetingPoints.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMeetingPointCountArgs} args - Arguments to filter GroupMeetingPoints to count.
+     * @example
+     * // Count the number of GroupMeetingPoints
+     * const count = await prisma.groupMeetingPoint.count({
+     *   where: {
+     *     // ... the filter for the GroupMeetingPoints we want to count
+     *   }
+     * })
+    **/
+    count<T extends GroupMeetingPointCountArgs>(
+      args?: Subset<T, GroupMeetingPointCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GroupMeetingPointCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GroupMeetingPoint.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMeetingPointAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GroupMeetingPointAggregateArgs>(args: Subset<T, GroupMeetingPointAggregateArgs>): Prisma.PrismaPromise<GetGroupMeetingPointAggregateType<T>>
+
+    /**
+     * Group by GroupMeetingPoint.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMeetingPointGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GroupMeetingPointGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GroupMeetingPointGroupByArgs['orderBy'] }
+        : { orderBy?: GroupMeetingPointGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GroupMeetingPointGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGroupMeetingPointGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GroupMeetingPoint model
+   */
+  readonly fields: GroupMeetingPointFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GroupMeetingPoint.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GroupMeetingPointClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    group<T extends TravelGroupDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TravelGroupDefaultArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    set_by<T extends GroupMeetingPoint$set_byArgs<ExtArgs> = {}>(args?: Subset<T, GroupMeetingPoint$set_byArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GroupMeetingPoint model
+   */
+  interface GroupMeetingPointFieldRefs {
+    readonly group_uuid: FieldRef<"GroupMeetingPoint", 'String'>
+    readonly name: FieldRef<"GroupMeetingPoint", 'String'>
+    readonly lat: FieldRef<"GroupMeetingPoint", 'Float'>
+    readonly lng: FieldRef<"GroupMeetingPoint", 'Float'>
+    readonly address: FieldRef<"GroupMeetingPoint", 'String'>
+    readonly place_id: FieldRef<"GroupMeetingPoint", 'String'>
+    readonly google_place_id: FieldRef<"GroupMeetingPoint", 'String'>
+    readonly set_by_uuid: FieldRef<"GroupMeetingPoint", 'String'>
+    readonly updated_at: FieldRef<"GroupMeetingPoint", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GroupMeetingPoint findUnique
+   */
+  export type GroupMeetingPointFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMeetingPoint to fetch.
+     */
+    where: GroupMeetingPointWhereUniqueInput
+  }
+
+  /**
+   * GroupMeetingPoint findUniqueOrThrow
+   */
+  export type GroupMeetingPointFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMeetingPoint to fetch.
+     */
+    where: GroupMeetingPointWhereUniqueInput
+  }
+
+  /**
+   * GroupMeetingPoint findFirst
+   */
+  export type GroupMeetingPointFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMeetingPoint to fetch.
+     */
+    where?: GroupMeetingPointWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMeetingPoints to fetch.
+     */
+    orderBy?: GroupMeetingPointOrderByWithRelationInput | GroupMeetingPointOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GroupMeetingPoints.
+     */
+    cursor?: GroupMeetingPointWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMeetingPoints from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMeetingPoints.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupMeetingPoints.
+     */
+    distinct?: GroupMeetingPointScalarFieldEnum | GroupMeetingPointScalarFieldEnum[]
+  }
+
+  /**
+   * GroupMeetingPoint findFirstOrThrow
+   */
+  export type GroupMeetingPointFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMeetingPoint to fetch.
+     */
+    where?: GroupMeetingPointWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMeetingPoints to fetch.
+     */
+    orderBy?: GroupMeetingPointOrderByWithRelationInput | GroupMeetingPointOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GroupMeetingPoints.
+     */
+    cursor?: GroupMeetingPointWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMeetingPoints from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMeetingPoints.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupMeetingPoints.
+     */
+    distinct?: GroupMeetingPointScalarFieldEnum | GroupMeetingPointScalarFieldEnum[]
+  }
+
+  /**
+   * GroupMeetingPoint findMany
+   */
+  export type GroupMeetingPointFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMeetingPoints to fetch.
+     */
+    where?: GroupMeetingPointWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMeetingPoints to fetch.
+     */
+    orderBy?: GroupMeetingPointOrderByWithRelationInput | GroupMeetingPointOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GroupMeetingPoints.
+     */
+    cursor?: GroupMeetingPointWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMeetingPoints from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMeetingPoints.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupMeetingPoints.
+     */
+    distinct?: GroupMeetingPointScalarFieldEnum | GroupMeetingPointScalarFieldEnum[]
+  }
+
+  /**
+   * GroupMeetingPoint create
+   */
+  export type GroupMeetingPointCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GroupMeetingPoint.
+     */
+    data: XOR<GroupMeetingPointCreateInput, GroupMeetingPointUncheckedCreateInput>
+  }
+
+  /**
+   * GroupMeetingPoint createMany
+   */
+  export type GroupMeetingPointCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GroupMeetingPoints.
+     */
+    data: GroupMeetingPointCreateManyInput | GroupMeetingPointCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GroupMeetingPoint createManyAndReturn
+   */
+  export type GroupMeetingPointCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * The data used to create many GroupMeetingPoints.
+     */
+    data: GroupMeetingPointCreateManyInput | GroupMeetingPointCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GroupMeetingPoint update
+   */
+  export type GroupMeetingPointUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GroupMeetingPoint.
+     */
+    data: XOR<GroupMeetingPointUpdateInput, GroupMeetingPointUncheckedUpdateInput>
+    /**
+     * Choose, which GroupMeetingPoint to update.
+     */
+    where: GroupMeetingPointWhereUniqueInput
+  }
+
+  /**
+   * GroupMeetingPoint updateMany
+   */
+  export type GroupMeetingPointUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GroupMeetingPoints.
+     */
+    data: XOR<GroupMeetingPointUpdateManyMutationInput, GroupMeetingPointUncheckedUpdateManyInput>
+    /**
+     * Filter which GroupMeetingPoints to update
+     */
+    where?: GroupMeetingPointWhereInput
+    /**
+     * Limit how many GroupMeetingPoints to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GroupMeetingPoint updateManyAndReturn
+   */
+  export type GroupMeetingPointUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * The data used to update GroupMeetingPoints.
+     */
+    data: XOR<GroupMeetingPointUpdateManyMutationInput, GroupMeetingPointUncheckedUpdateManyInput>
+    /**
+     * Filter which GroupMeetingPoints to update
+     */
+    where?: GroupMeetingPointWhereInput
+    /**
+     * Limit how many GroupMeetingPoints to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GroupMeetingPoint upsert
+   */
+  export type GroupMeetingPointUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GroupMeetingPoint to update in case it exists.
+     */
+    where: GroupMeetingPointWhereUniqueInput
+    /**
+     * In case the GroupMeetingPoint found by the `where` argument doesn't exist, create a new GroupMeetingPoint with this data.
+     */
+    create: XOR<GroupMeetingPointCreateInput, GroupMeetingPointUncheckedCreateInput>
+    /**
+     * In case the GroupMeetingPoint was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GroupMeetingPointUpdateInput, GroupMeetingPointUncheckedUpdateInput>
+  }
+
+  /**
+   * GroupMeetingPoint delete
+   */
+  export type GroupMeetingPointDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+    /**
+     * Filter which GroupMeetingPoint to delete.
+     */
+    where: GroupMeetingPointWhereUniqueInput
+  }
+
+  /**
+   * GroupMeetingPoint deleteMany
+   */
+  export type GroupMeetingPointDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GroupMeetingPoints to delete
+     */
+    where?: GroupMeetingPointWhereInput
+    /**
+     * Limit how many GroupMeetingPoints to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GroupMeetingPoint.set_by
+   */
+  export type GroupMeetingPoint$set_byArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * GroupMeetingPoint without action
+   */
+  export type GroupMeetingPointDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMeetingPoint
+     */
+    select?: GroupMeetingPointSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMeetingPoint
+     */
+    omit?: GroupMeetingPointOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMeetingPointInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GroupMember
+   */
+
+  export type AggregateGroupMember = {
+    _count: GroupMemberCountAggregateOutputType | null
+    _min: GroupMemberMinAggregateOutputType | null
+    _max: GroupMemberMaxAggregateOutputType | null
+  }
+
+  export type GroupMemberMinAggregateOutputType = {
+    id: string | null
+    group_uuid: string | null
+    user_uuid: string | null
+    role: $Enums.GroupRole | null
+    sharing_enabled: boolean | null
+    joined_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type GroupMemberMaxAggregateOutputType = {
+    id: string | null
+    group_uuid: string | null
+    user_uuid: string | null
+    role: $Enums.GroupRole | null
+    sharing_enabled: boolean | null
+    joined_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type GroupMemberCountAggregateOutputType = {
+    id: number
+    group_uuid: number
+    user_uuid: number
+    role: number
+    sharing_enabled: number
+    joined_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type GroupMemberMinAggregateInputType = {
+    id?: true
+    group_uuid?: true
+    user_uuid?: true
+    role?: true
+    sharing_enabled?: true
+    joined_at?: true
+    updated_at?: true
+  }
+
+  export type GroupMemberMaxAggregateInputType = {
+    id?: true
+    group_uuid?: true
+    user_uuid?: true
+    role?: true
+    sharing_enabled?: true
+    joined_at?: true
+    updated_at?: true
+  }
+
+  export type GroupMemberCountAggregateInputType = {
+    id?: true
+    group_uuid?: true
+    user_uuid?: true
+    role?: true
+    sharing_enabled?: true
+    joined_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type GroupMemberAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GroupMember to aggregate.
+     */
+    where?: GroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMembers to fetch.
+     */
+    orderBy?: GroupMemberOrderByWithRelationInput | GroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GroupMembers
+    **/
+    _count?: true | GroupMemberCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GroupMemberMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GroupMemberMaxAggregateInputType
+  }
+
+  export type GetGroupMemberAggregateType<T extends GroupMemberAggregateArgs> = {
+        [P in keyof T & keyof AggregateGroupMember]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGroupMember[P]>
+      : GetScalarType<T[P], AggregateGroupMember[P]>
+  }
+
+
+
+
+  export type GroupMemberGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupMemberWhereInput
+    orderBy?: GroupMemberOrderByWithAggregationInput | GroupMemberOrderByWithAggregationInput[]
+    by: GroupMemberScalarFieldEnum[] | GroupMemberScalarFieldEnum
+    having?: GroupMemberScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GroupMemberCountAggregateInputType | true
+    _min?: GroupMemberMinAggregateInputType
+    _max?: GroupMemberMaxAggregateInputType
+  }
+
+  export type GroupMemberGroupByOutputType = {
+    id: string
+    group_uuid: string
+    user_uuid: string
+    role: $Enums.GroupRole
+    sharing_enabled: boolean
+    joined_at: Date
+    updated_at: Date
+    _count: GroupMemberCountAggregateOutputType | null
+    _min: GroupMemberMinAggregateOutputType | null
+    _max: GroupMemberMaxAggregateOutputType | null
+  }
+
+  type GetGroupMemberGroupByPayload<T extends GroupMemberGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GroupMemberGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GroupMemberGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GroupMemberGroupByOutputType[P]>
+            : GetScalarType<T[P], GroupMemberGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GroupMemberSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    group_uuid?: boolean
+    user_uuid?: boolean
+    role?: boolean
+    sharing_enabled?: boolean
+    joined_at?: boolean
+    updated_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["groupMember"]>
+
+  export type GroupMemberSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    group_uuid?: boolean
+    user_uuid?: boolean
+    role?: boolean
+    sharing_enabled?: boolean
+    joined_at?: boolean
+    updated_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["groupMember"]>
+
+  export type GroupMemberSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    group_uuid?: boolean
+    user_uuid?: boolean
+    role?: boolean
+    sharing_enabled?: boolean
+    joined_at?: boolean
+    updated_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["groupMember"]>
+
+  export type GroupMemberSelectScalar = {
+    id?: boolean
+    group_uuid?: boolean
+    user_uuid?: boolean
+    role?: boolean
+    sharing_enabled?: boolean
+    joined_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type GroupMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "group_uuid" | "user_uuid" | "role" | "sharing_enabled" | "joined_at" | "updated_at", ExtArgs["result"]["groupMember"]>
+  export type GroupMemberInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GroupMemberIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GroupMemberIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $GroupMemberPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GroupMember"
+    objects: {
+      group: Prisma.$TravelGroupPayload<ExtArgs>
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      group_uuid: string
+      user_uuid: string
+      role: $Enums.GroupRole
+      /**
+       * The member chose to share their live location with this group.
+       */
+      sharing_enabled: boolean
+      joined_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["groupMember"]>
+    composites: {}
+  }
+
+  type GroupMemberGetPayload<S extends boolean | null | undefined | GroupMemberDefaultArgs> = $Result.GetResult<Prisma.$GroupMemberPayload, S>
+
+  type GroupMemberCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GroupMemberFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GroupMemberCountAggregateInputType | true
+    }
+
+  export interface GroupMemberDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GroupMember'], meta: { name: 'GroupMember' } }
+    /**
+     * Find zero or one GroupMember that matches the filter.
+     * @param {GroupMemberFindUniqueArgs} args - Arguments to find a GroupMember
+     * @example
+     * // Get one GroupMember
+     * const groupMember = await prisma.groupMember.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GroupMemberFindUniqueArgs>(args: SelectSubset<T, GroupMemberFindUniqueArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GroupMember that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GroupMemberFindUniqueOrThrowArgs} args - Arguments to find a GroupMember
+     * @example
+     * // Get one GroupMember
+     * const groupMember = await prisma.groupMember.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GroupMemberFindUniqueOrThrowArgs>(args: SelectSubset<T, GroupMemberFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GroupMember that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMemberFindFirstArgs} args - Arguments to find a GroupMember
+     * @example
+     * // Get one GroupMember
+     * const groupMember = await prisma.groupMember.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GroupMemberFindFirstArgs>(args?: SelectSubset<T, GroupMemberFindFirstArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GroupMember that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMemberFindFirstOrThrowArgs} args - Arguments to find a GroupMember
+     * @example
+     * // Get one GroupMember
+     * const groupMember = await prisma.groupMember.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GroupMemberFindFirstOrThrowArgs>(args?: SelectSubset<T, GroupMemberFindFirstOrThrowArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GroupMembers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMemberFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GroupMembers
+     * const groupMembers = await prisma.groupMember.findMany()
+     * 
+     * // Get first 10 GroupMembers
+     * const groupMembers = await prisma.groupMember.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const groupMemberWithIdOnly = await prisma.groupMember.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GroupMemberFindManyArgs>(args?: SelectSubset<T, GroupMemberFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GroupMember.
+     * @param {GroupMemberCreateArgs} args - Arguments to create a GroupMember.
+     * @example
+     * // Create one GroupMember
+     * const GroupMember = await prisma.groupMember.create({
+     *   data: {
+     *     // ... data to create a GroupMember
+     *   }
+     * })
+     * 
+     */
+    create<T extends GroupMemberCreateArgs>(args: SelectSubset<T, GroupMemberCreateArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GroupMembers.
+     * @param {GroupMemberCreateManyArgs} args - Arguments to create many GroupMembers.
+     * @example
+     * // Create many GroupMembers
+     * const groupMember = await prisma.groupMember.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GroupMemberCreateManyArgs>(args?: SelectSubset<T, GroupMemberCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GroupMembers and returns the data saved in the database.
+     * @param {GroupMemberCreateManyAndReturnArgs} args - Arguments to create many GroupMembers.
+     * @example
+     * // Create many GroupMembers
+     * const groupMember = await prisma.groupMember.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GroupMembers and only return the `id`
+     * const groupMemberWithIdOnly = await prisma.groupMember.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GroupMemberCreateManyAndReturnArgs>(args?: SelectSubset<T, GroupMemberCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GroupMember.
+     * @param {GroupMemberDeleteArgs} args - Arguments to delete one GroupMember.
+     * @example
+     * // Delete one GroupMember
+     * const GroupMember = await prisma.groupMember.delete({
+     *   where: {
+     *     // ... filter to delete one GroupMember
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GroupMemberDeleteArgs>(args: SelectSubset<T, GroupMemberDeleteArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GroupMember.
+     * @param {GroupMemberUpdateArgs} args - Arguments to update one GroupMember.
+     * @example
+     * // Update one GroupMember
+     * const groupMember = await prisma.groupMember.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GroupMemberUpdateArgs>(args: SelectSubset<T, GroupMemberUpdateArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GroupMembers.
+     * @param {GroupMemberDeleteManyArgs} args - Arguments to filter GroupMembers to delete.
+     * @example
+     * // Delete a few GroupMembers
+     * const { count } = await prisma.groupMember.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GroupMemberDeleteManyArgs>(args?: SelectSubset<T, GroupMemberDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GroupMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMemberUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GroupMembers
+     * const groupMember = await prisma.groupMember.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GroupMemberUpdateManyArgs>(args: SelectSubset<T, GroupMemberUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GroupMembers and returns the data updated in the database.
+     * @param {GroupMemberUpdateManyAndReturnArgs} args - Arguments to update many GroupMembers.
+     * @example
+     * // Update many GroupMembers
+     * const groupMember = await prisma.groupMember.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GroupMembers and only return the `id`
+     * const groupMemberWithIdOnly = await prisma.groupMember.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GroupMemberUpdateManyAndReturnArgs>(args: SelectSubset<T, GroupMemberUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GroupMember.
+     * @param {GroupMemberUpsertArgs} args - Arguments to update or create a GroupMember.
+     * @example
+     * // Update or create a GroupMember
+     * const groupMember = await prisma.groupMember.upsert({
+     *   create: {
+     *     // ... data to create a GroupMember
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GroupMember we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GroupMemberUpsertArgs>(args: SelectSubset<T, GroupMemberUpsertArgs<ExtArgs>>): Prisma__GroupMemberClient<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GroupMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMemberCountArgs} args - Arguments to filter GroupMembers to count.
+     * @example
+     * // Count the number of GroupMembers
+     * const count = await prisma.groupMember.count({
+     *   where: {
+     *     // ... the filter for the GroupMembers we want to count
+     *   }
+     * })
+    **/
+    count<T extends GroupMemberCountArgs>(
+      args?: Subset<T, GroupMemberCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GroupMemberCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GroupMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMemberAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GroupMemberAggregateArgs>(args: Subset<T, GroupMemberAggregateArgs>): Prisma.PrismaPromise<GetGroupMemberAggregateType<T>>
+
+    /**
+     * Group by GroupMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupMemberGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GroupMemberGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GroupMemberGroupByArgs['orderBy'] }
+        : { orderBy?: GroupMemberGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GroupMemberGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGroupMemberGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GroupMember model
+   */
+  readonly fields: GroupMemberFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GroupMember.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GroupMemberClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    group<T extends TravelGroupDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TravelGroupDefaultArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GroupMember model
+   */
+  interface GroupMemberFieldRefs {
+    readonly id: FieldRef<"GroupMember", 'String'>
+    readonly group_uuid: FieldRef<"GroupMember", 'String'>
+    readonly user_uuid: FieldRef<"GroupMember", 'String'>
+    readonly role: FieldRef<"GroupMember", 'GroupRole'>
+    readonly sharing_enabled: FieldRef<"GroupMember", 'Boolean'>
+    readonly joined_at: FieldRef<"GroupMember", 'DateTime'>
+    readonly updated_at: FieldRef<"GroupMember", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GroupMember findUnique
+   */
+  export type GroupMemberFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMember to fetch.
+     */
+    where: GroupMemberWhereUniqueInput
+  }
+
+  /**
+   * GroupMember findUniqueOrThrow
+   */
+  export type GroupMemberFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMember to fetch.
+     */
+    where: GroupMemberWhereUniqueInput
+  }
+
+  /**
+   * GroupMember findFirst
+   */
+  export type GroupMemberFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMember to fetch.
+     */
+    where?: GroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMembers to fetch.
+     */
+    orderBy?: GroupMemberOrderByWithRelationInput | GroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GroupMembers.
+     */
+    cursor?: GroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupMembers.
+     */
+    distinct?: GroupMemberScalarFieldEnum | GroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * GroupMember findFirstOrThrow
+   */
+  export type GroupMemberFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMember to fetch.
+     */
+    where?: GroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMembers to fetch.
+     */
+    orderBy?: GroupMemberOrderByWithRelationInput | GroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GroupMembers.
+     */
+    cursor?: GroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupMembers.
+     */
+    distinct?: GroupMemberScalarFieldEnum | GroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * GroupMember findMany
+   */
+  export type GroupMemberFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupMembers to fetch.
+     */
+    where?: GroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupMembers to fetch.
+     */
+    orderBy?: GroupMemberOrderByWithRelationInput | GroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GroupMembers.
+     */
+    cursor?: GroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupMembers.
+     */
+    distinct?: GroupMemberScalarFieldEnum | GroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * GroupMember create
+   */
+  export type GroupMemberCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GroupMember.
+     */
+    data: XOR<GroupMemberCreateInput, GroupMemberUncheckedCreateInput>
+  }
+
+  /**
+   * GroupMember createMany
+   */
+  export type GroupMemberCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GroupMembers.
+     */
+    data: GroupMemberCreateManyInput | GroupMemberCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GroupMember createManyAndReturn
+   */
+  export type GroupMemberCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * The data used to create many GroupMembers.
+     */
+    data: GroupMemberCreateManyInput | GroupMemberCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GroupMember update
+   */
+  export type GroupMemberUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GroupMember.
+     */
+    data: XOR<GroupMemberUpdateInput, GroupMemberUncheckedUpdateInput>
+    /**
+     * Choose, which GroupMember to update.
+     */
+    where: GroupMemberWhereUniqueInput
+  }
+
+  /**
+   * GroupMember updateMany
+   */
+  export type GroupMemberUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GroupMembers.
+     */
+    data: XOR<GroupMemberUpdateManyMutationInput, GroupMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which GroupMembers to update
+     */
+    where?: GroupMemberWhereInput
+    /**
+     * Limit how many GroupMembers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GroupMember updateManyAndReturn
+   */
+  export type GroupMemberUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * The data used to update GroupMembers.
+     */
+    data: XOR<GroupMemberUpdateManyMutationInput, GroupMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which GroupMembers to update
+     */
+    where?: GroupMemberWhereInput
+    /**
+     * Limit how many GroupMembers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GroupMember upsert
+   */
+  export type GroupMemberUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GroupMember to update in case it exists.
+     */
+    where: GroupMemberWhereUniqueInput
+    /**
+     * In case the GroupMember found by the `where` argument doesn't exist, create a new GroupMember with this data.
+     */
+    create: XOR<GroupMemberCreateInput, GroupMemberUncheckedCreateInput>
+    /**
+     * In case the GroupMember was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GroupMemberUpdateInput, GroupMemberUncheckedUpdateInput>
+  }
+
+  /**
+   * GroupMember delete
+   */
+  export type GroupMemberDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter which GroupMember to delete.
+     */
+    where: GroupMemberWhereUniqueInput
+  }
+
+  /**
+   * GroupMember deleteMany
+   */
+  export type GroupMemberDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GroupMembers to delete
+     */
+    where?: GroupMemberWhereInput
+    /**
+     * Limit how many GroupMembers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GroupMember without action
+   */
+  export type GroupMemberDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupMember
+     */
+    select?: GroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupMember
+     */
+    omit?: GroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupMemberInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GroupInvite
+   */
+
+  export type AggregateGroupInvite = {
+    _count: GroupInviteCountAggregateOutputType | null
+    _min: GroupInviteMinAggregateOutputType | null
+    _max: GroupInviteMaxAggregateOutputType | null
+  }
+
+  export type GroupInviteMinAggregateOutputType = {
+    id: string | null
+    group_uuid: string | null
+    inviter_uuid: string | null
+    phone: string | null
+    invitee_uuid: string | null
+    token: string | null
+    status: $Enums.GroupInviteStatus | null
+    expires_at: Date | null
+    responded_at: Date | null
+    created_at: Date | null
+  }
+
+  export type GroupInviteMaxAggregateOutputType = {
+    id: string | null
+    group_uuid: string | null
+    inviter_uuid: string | null
+    phone: string | null
+    invitee_uuid: string | null
+    token: string | null
+    status: $Enums.GroupInviteStatus | null
+    expires_at: Date | null
+    responded_at: Date | null
+    created_at: Date | null
+  }
+
+  export type GroupInviteCountAggregateOutputType = {
+    id: number
+    group_uuid: number
+    inviter_uuid: number
+    phone: number
+    invitee_uuid: number
+    token: number
+    status: number
+    expires_at: number
+    responded_at: number
+    created_at: number
+    _all: number
+  }
+
+
+  export type GroupInviteMinAggregateInputType = {
+    id?: true
+    group_uuid?: true
+    inviter_uuid?: true
+    phone?: true
+    invitee_uuid?: true
+    token?: true
+    status?: true
+    expires_at?: true
+    responded_at?: true
+    created_at?: true
+  }
+
+  export type GroupInviteMaxAggregateInputType = {
+    id?: true
+    group_uuid?: true
+    inviter_uuid?: true
+    phone?: true
+    invitee_uuid?: true
+    token?: true
+    status?: true
+    expires_at?: true
+    responded_at?: true
+    created_at?: true
+  }
+
+  export type GroupInviteCountAggregateInputType = {
+    id?: true
+    group_uuid?: true
+    inviter_uuid?: true
+    phone?: true
+    invitee_uuid?: true
+    token?: true
+    status?: true
+    expires_at?: true
+    responded_at?: true
+    created_at?: true
+    _all?: true
+  }
+
+  export type GroupInviteAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GroupInvite to aggregate.
+     */
+    where?: GroupInviteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupInvites to fetch.
+     */
+    orderBy?: GroupInviteOrderByWithRelationInput | GroupInviteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GroupInviteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupInvites from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupInvites.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GroupInvites
+    **/
+    _count?: true | GroupInviteCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GroupInviteMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GroupInviteMaxAggregateInputType
+  }
+
+  export type GetGroupInviteAggregateType<T extends GroupInviteAggregateArgs> = {
+        [P in keyof T & keyof AggregateGroupInvite]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGroupInvite[P]>
+      : GetScalarType<T[P], AggregateGroupInvite[P]>
+  }
+
+
+
+
+  export type GroupInviteGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GroupInviteWhereInput
+    orderBy?: GroupInviteOrderByWithAggregationInput | GroupInviteOrderByWithAggregationInput[]
+    by: GroupInviteScalarFieldEnum[] | GroupInviteScalarFieldEnum
+    having?: GroupInviteScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GroupInviteCountAggregateInputType | true
+    _min?: GroupInviteMinAggregateInputType
+    _max?: GroupInviteMaxAggregateInputType
+  }
+
+  export type GroupInviteGroupByOutputType = {
+    id: string
+    group_uuid: string
+    inviter_uuid: string | null
+    phone: string
+    invitee_uuid: string | null
+    token: string
+    status: $Enums.GroupInviteStatus
+    expires_at: Date
+    responded_at: Date | null
+    created_at: Date
+    _count: GroupInviteCountAggregateOutputType | null
+    _min: GroupInviteMinAggregateOutputType | null
+    _max: GroupInviteMaxAggregateOutputType | null
+  }
+
+  type GetGroupInviteGroupByPayload<T extends GroupInviteGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GroupInviteGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GroupInviteGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GroupInviteGroupByOutputType[P]>
+            : GetScalarType<T[P], GroupInviteGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GroupInviteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    group_uuid?: boolean
+    inviter_uuid?: boolean
+    phone?: boolean
+    invitee_uuid?: boolean
+    token?: boolean
+    status?: boolean
+    expires_at?: boolean
+    responded_at?: boolean
+    created_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    inviter?: boolean | GroupInvite$inviterArgs<ExtArgs>
+    invitee?: boolean | GroupInvite$inviteeArgs<ExtArgs>
+  }, ExtArgs["result"]["groupInvite"]>
+
+  export type GroupInviteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    group_uuid?: boolean
+    inviter_uuid?: boolean
+    phone?: boolean
+    invitee_uuid?: boolean
+    token?: boolean
+    status?: boolean
+    expires_at?: boolean
+    responded_at?: boolean
+    created_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    inviter?: boolean | GroupInvite$inviterArgs<ExtArgs>
+    invitee?: boolean | GroupInvite$inviteeArgs<ExtArgs>
+  }, ExtArgs["result"]["groupInvite"]>
+
+  export type GroupInviteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    group_uuid?: boolean
+    inviter_uuid?: boolean
+    phone?: boolean
+    invitee_uuid?: boolean
+    token?: boolean
+    status?: boolean
+    expires_at?: boolean
+    responded_at?: boolean
+    created_at?: boolean
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    inviter?: boolean | GroupInvite$inviterArgs<ExtArgs>
+    invitee?: boolean | GroupInvite$inviteeArgs<ExtArgs>
+  }, ExtArgs["result"]["groupInvite"]>
+
+  export type GroupInviteSelectScalar = {
+    id?: boolean
+    group_uuid?: boolean
+    inviter_uuid?: boolean
+    phone?: boolean
+    invitee_uuid?: boolean
+    token?: boolean
+    status?: boolean
+    expires_at?: boolean
+    responded_at?: boolean
+    created_at?: boolean
+  }
+
+  export type GroupInviteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "group_uuid" | "inviter_uuid" | "phone" | "invitee_uuid" | "token" | "status" | "expires_at" | "responded_at" | "created_at", ExtArgs["result"]["groupInvite"]>
+  export type GroupInviteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    inviter?: boolean | GroupInvite$inviterArgs<ExtArgs>
+    invitee?: boolean | GroupInvite$inviteeArgs<ExtArgs>
+  }
+  export type GroupInviteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    inviter?: boolean | GroupInvite$inviterArgs<ExtArgs>
+    invitee?: boolean | GroupInvite$inviteeArgs<ExtArgs>
+  }
+  export type GroupInviteIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | TravelGroupDefaultArgs<ExtArgs>
+    inviter?: boolean | GroupInvite$inviterArgs<ExtArgs>
+    invitee?: boolean | GroupInvite$inviteeArgs<ExtArgs>
+  }
+
+  export type $GroupInvitePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GroupInvite"
+    objects: {
+      group: Prisma.$TravelGroupPayload<ExtArgs>
+      inviter: Prisma.$UserPayload<ExtArgs> | null
+      invitee: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      group_uuid: string
+      inviter_uuid: string | null
+      /**
+       * E.164 phone number the invite was sent to.
+       */
+      phone: string
+      /**
+       * Set when the phone belongs to a registered user (now or after they add it).
+       */
+      invitee_uuid: string | null
+      /**
+       * Secret for the shareable join link.
+       */
+      token: string
+      status: $Enums.GroupInviteStatus
+      expires_at: Date
+      responded_at: Date | null
+      created_at: Date
+    }, ExtArgs["result"]["groupInvite"]>
+    composites: {}
+  }
+
+  type GroupInviteGetPayload<S extends boolean | null | undefined | GroupInviteDefaultArgs> = $Result.GetResult<Prisma.$GroupInvitePayload, S>
+
+  type GroupInviteCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GroupInviteFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GroupInviteCountAggregateInputType | true
+    }
+
+  export interface GroupInviteDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GroupInvite'], meta: { name: 'GroupInvite' } }
+    /**
+     * Find zero or one GroupInvite that matches the filter.
+     * @param {GroupInviteFindUniqueArgs} args - Arguments to find a GroupInvite
+     * @example
+     * // Get one GroupInvite
+     * const groupInvite = await prisma.groupInvite.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GroupInviteFindUniqueArgs>(args: SelectSubset<T, GroupInviteFindUniqueArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GroupInvite that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GroupInviteFindUniqueOrThrowArgs} args - Arguments to find a GroupInvite
+     * @example
+     * // Get one GroupInvite
+     * const groupInvite = await prisma.groupInvite.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GroupInviteFindUniqueOrThrowArgs>(args: SelectSubset<T, GroupInviteFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GroupInvite that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupInviteFindFirstArgs} args - Arguments to find a GroupInvite
+     * @example
+     * // Get one GroupInvite
+     * const groupInvite = await prisma.groupInvite.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GroupInviteFindFirstArgs>(args?: SelectSubset<T, GroupInviteFindFirstArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GroupInvite that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupInviteFindFirstOrThrowArgs} args - Arguments to find a GroupInvite
+     * @example
+     * // Get one GroupInvite
+     * const groupInvite = await prisma.groupInvite.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GroupInviteFindFirstOrThrowArgs>(args?: SelectSubset<T, GroupInviteFindFirstOrThrowArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GroupInvites that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupInviteFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GroupInvites
+     * const groupInvites = await prisma.groupInvite.findMany()
+     * 
+     * // Get first 10 GroupInvites
+     * const groupInvites = await prisma.groupInvite.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const groupInviteWithIdOnly = await prisma.groupInvite.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GroupInviteFindManyArgs>(args?: SelectSubset<T, GroupInviteFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GroupInvite.
+     * @param {GroupInviteCreateArgs} args - Arguments to create a GroupInvite.
+     * @example
+     * // Create one GroupInvite
+     * const GroupInvite = await prisma.groupInvite.create({
+     *   data: {
+     *     // ... data to create a GroupInvite
+     *   }
+     * })
+     * 
+     */
+    create<T extends GroupInviteCreateArgs>(args: SelectSubset<T, GroupInviteCreateArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GroupInvites.
+     * @param {GroupInviteCreateManyArgs} args - Arguments to create many GroupInvites.
+     * @example
+     * // Create many GroupInvites
+     * const groupInvite = await prisma.groupInvite.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GroupInviteCreateManyArgs>(args?: SelectSubset<T, GroupInviteCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GroupInvites and returns the data saved in the database.
+     * @param {GroupInviteCreateManyAndReturnArgs} args - Arguments to create many GroupInvites.
+     * @example
+     * // Create many GroupInvites
+     * const groupInvite = await prisma.groupInvite.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GroupInvites and only return the `id`
+     * const groupInviteWithIdOnly = await prisma.groupInvite.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GroupInviteCreateManyAndReturnArgs>(args?: SelectSubset<T, GroupInviteCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GroupInvite.
+     * @param {GroupInviteDeleteArgs} args - Arguments to delete one GroupInvite.
+     * @example
+     * // Delete one GroupInvite
+     * const GroupInvite = await prisma.groupInvite.delete({
+     *   where: {
+     *     // ... filter to delete one GroupInvite
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GroupInviteDeleteArgs>(args: SelectSubset<T, GroupInviteDeleteArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GroupInvite.
+     * @param {GroupInviteUpdateArgs} args - Arguments to update one GroupInvite.
+     * @example
+     * // Update one GroupInvite
+     * const groupInvite = await prisma.groupInvite.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GroupInviteUpdateArgs>(args: SelectSubset<T, GroupInviteUpdateArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GroupInvites.
+     * @param {GroupInviteDeleteManyArgs} args - Arguments to filter GroupInvites to delete.
+     * @example
+     * // Delete a few GroupInvites
+     * const { count } = await prisma.groupInvite.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GroupInviteDeleteManyArgs>(args?: SelectSubset<T, GroupInviteDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GroupInvites.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupInviteUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GroupInvites
+     * const groupInvite = await prisma.groupInvite.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GroupInviteUpdateManyArgs>(args: SelectSubset<T, GroupInviteUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GroupInvites and returns the data updated in the database.
+     * @param {GroupInviteUpdateManyAndReturnArgs} args - Arguments to update many GroupInvites.
+     * @example
+     * // Update many GroupInvites
+     * const groupInvite = await prisma.groupInvite.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GroupInvites and only return the `id`
+     * const groupInviteWithIdOnly = await prisma.groupInvite.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GroupInviteUpdateManyAndReturnArgs>(args: SelectSubset<T, GroupInviteUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GroupInvite.
+     * @param {GroupInviteUpsertArgs} args - Arguments to update or create a GroupInvite.
+     * @example
+     * // Update or create a GroupInvite
+     * const groupInvite = await prisma.groupInvite.upsert({
+     *   create: {
+     *     // ... data to create a GroupInvite
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GroupInvite we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GroupInviteUpsertArgs>(args: SelectSubset<T, GroupInviteUpsertArgs<ExtArgs>>): Prisma__GroupInviteClient<$Result.GetResult<Prisma.$GroupInvitePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GroupInvites.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupInviteCountArgs} args - Arguments to filter GroupInvites to count.
+     * @example
+     * // Count the number of GroupInvites
+     * const count = await prisma.groupInvite.count({
+     *   where: {
+     *     // ... the filter for the GroupInvites we want to count
+     *   }
+     * })
+    **/
+    count<T extends GroupInviteCountArgs>(
+      args?: Subset<T, GroupInviteCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GroupInviteCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GroupInvite.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupInviteAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GroupInviteAggregateArgs>(args: Subset<T, GroupInviteAggregateArgs>): Prisma.PrismaPromise<GetGroupInviteAggregateType<T>>
+
+    /**
+     * Group by GroupInvite.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GroupInviteGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GroupInviteGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GroupInviteGroupByArgs['orderBy'] }
+        : { orderBy?: GroupInviteGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GroupInviteGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGroupInviteGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GroupInvite model
+   */
+  readonly fields: GroupInviteFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GroupInvite.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GroupInviteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    group<T extends TravelGroupDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TravelGroupDefaultArgs<ExtArgs>>): Prisma__TravelGroupClient<$Result.GetResult<Prisma.$TravelGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    inviter<T extends GroupInvite$inviterArgs<ExtArgs> = {}>(args?: Subset<T, GroupInvite$inviterArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    invitee<T extends GroupInvite$inviteeArgs<ExtArgs> = {}>(args?: Subset<T, GroupInvite$inviteeArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GroupInvite model
+   */
+  interface GroupInviteFieldRefs {
+    readonly id: FieldRef<"GroupInvite", 'String'>
+    readonly group_uuid: FieldRef<"GroupInvite", 'String'>
+    readonly inviter_uuid: FieldRef<"GroupInvite", 'String'>
+    readonly phone: FieldRef<"GroupInvite", 'String'>
+    readonly invitee_uuid: FieldRef<"GroupInvite", 'String'>
+    readonly token: FieldRef<"GroupInvite", 'String'>
+    readonly status: FieldRef<"GroupInvite", 'GroupInviteStatus'>
+    readonly expires_at: FieldRef<"GroupInvite", 'DateTime'>
+    readonly responded_at: FieldRef<"GroupInvite", 'DateTime'>
+    readonly created_at: FieldRef<"GroupInvite", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GroupInvite findUnique
+   */
+  export type GroupInviteFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupInvite to fetch.
+     */
+    where: GroupInviteWhereUniqueInput
+  }
+
+  /**
+   * GroupInvite findUniqueOrThrow
+   */
+  export type GroupInviteFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupInvite to fetch.
+     */
+    where: GroupInviteWhereUniqueInput
+  }
+
+  /**
+   * GroupInvite findFirst
+   */
+  export type GroupInviteFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupInvite to fetch.
+     */
+    where?: GroupInviteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupInvites to fetch.
+     */
+    orderBy?: GroupInviteOrderByWithRelationInput | GroupInviteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GroupInvites.
+     */
+    cursor?: GroupInviteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupInvites from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupInvites.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupInvites.
+     */
+    distinct?: GroupInviteScalarFieldEnum | GroupInviteScalarFieldEnum[]
+  }
+
+  /**
+   * GroupInvite findFirstOrThrow
+   */
+  export type GroupInviteFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupInvite to fetch.
+     */
+    where?: GroupInviteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupInvites to fetch.
+     */
+    orderBy?: GroupInviteOrderByWithRelationInput | GroupInviteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GroupInvites.
+     */
+    cursor?: GroupInviteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupInvites from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupInvites.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupInvites.
+     */
+    distinct?: GroupInviteScalarFieldEnum | GroupInviteScalarFieldEnum[]
+  }
+
+  /**
+   * GroupInvite findMany
+   */
+  export type GroupInviteFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GroupInvites to fetch.
+     */
+    where?: GroupInviteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GroupInvites to fetch.
+     */
+    orderBy?: GroupInviteOrderByWithRelationInput | GroupInviteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GroupInvites.
+     */
+    cursor?: GroupInviteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GroupInvites from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GroupInvites.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GroupInvites.
+     */
+    distinct?: GroupInviteScalarFieldEnum | GroupInviteScalarFieldEnum[]
+  }
+
+  /**
+   * GroupInvite create
+   */
+  export type GroupInviteCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GroupInvite.
+     */
+    data: XOR<GroupInviteCreateInput, GroupInviteUncheckedCreateInput>
+  }
+
+  /**
+   * GroupInvite createMany
+   */
+  export type GroupInviteCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GroupInvites.
+     */
+    data: GroupInviteCreateManyInput | GroupInviteCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GroupInvite createManyAndReturn
+   */
+  export type GroupInviteCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * The data used to create many GroupInvites.
+     */
+    data: GroupInviteCreateManyInput | GroupInviteCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GroupInvite update
+   */
+  export type GroupInviteUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GroupInvite.
+     */
+    data: XOR<GroupInviteUpdateInput, GroupInviteUncheckedUpdateInput>
+    /**
+     * Choose, which GroupInvite to update.
+     */
+    where: GroupInviteWhereUniqueInput
+  }
+
+  /**
+   * GroupInvite updateMany
+   */
+  export type GroupInviteUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GroupInvites.
+     */
+    data: XOR<GroupInviteUpdateManyMutationInput, GroupInviteUncheckedUpdateManyInput>
+    /**
+     * Filter which GroupInvites to update
+     */
+    where?: GroupInviteWhereInput
+    /**
+     * Limit how many GroupInvites to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GroupInvite updateManyAndReturn
+   */
+  export type GroupInviteUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * The data used to update GroupInvites.
+     */
+    data: XOR<GroupInviteUpdateManyMutationInput, GroupInviteUncheckedUpdateManyInput>
+    /**
+     * Filter which GroupInvites to update
+     */
+    where?: GroupInviteWhereInput
+    /**
+     * Limit how many GroupInvites to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GroupInvite upsert
+   */
+  export type GroupInviteUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GroupInvite to update in case it exists.
+     */
+    where: GroupInviteWhereUniqueInput
+    /**
+     * In case the GroupInvite found by the `where` argument doesn't exist, create a new GroupInvite with this data.
+     */
+    create: XOR<GroupInviteCreateInput, GroupInviteUncheckedCreateInput>
+    /**
+     * In case the GroupInvite was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GroupInviteUpdateInput, GroupInviteUncheckedUpdateInput>
+  }
+
+  /**
+   * GroupInvite delete
+   */
+  export type GroupInviteDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+    /**
+     * Filter which GroupInvite to delete.
+     */
+    where: GroupInviteWhereUniqueInput
+  }
+
+  /**
+   * GroupInvite deleteMany
+   */
+  export type GroupInviteDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GroupInvites to delete
+     */
+    where?: GroupInviteWhereInput
+    /**
+     * Limit how many GroupInvites to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GroupInvite.inviter
+   */
+  export type GroupInvite$inviterArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * GroupInvite.invitee
+   */
+  export type GroupInvite$inviteeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * GroupInvite without action
+   */
+  export type GroupInviteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GroupInvite
+     */
+    select?: GroupInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GroupInvite
+     */
+    omit?: GroupInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GroupInviteInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserLocation
+   */
+
+  export type AggregateUserLocation = {
+    _count: UserLocationCountAggregateOutputType | null
+    _avg: UserLocationAvgAggregateOutputType | null
+    _sum: UserLocationSumAggregateOutputType | null
+    _min: UserLocationMinAggregateOutputType | null
+    _max: UserLocationMaxAggregateOutputType | null
+  }
+
+  export type UserLocationAvgAggregateOutputType = {
+    lat: number | null
+    lng: number | null
+    accuracy: number | null
+    heading: number | null
+  }
+
+  export type UserLocationSumAggregateOutputType = {
+    lat: number | null
+    lng: number | null
+    accuracy: number | null
+    heading: number | null
+  }
+
+  export type UserLocationMinAggregateOutputType = {
+    user_uuid: string | null
+    lat: number | null
+    lng: number | null
+    accuracy: number | null
+    heading: number | null
+    updated_at: Date | null
+  }
+
+  export type UserLocationMaxAggregateOutputType = {
+    user_uuid: string | null
+    lat: number | null
+    lng: number | null
+    accuracy: number | null
+    heading: number | null
+    updated_at: Date | null
+  }
+
+  export type UserLocationCountAggregateOutputType = {
+    user_uuid: number
+    lat: number
+    lng: number
+    accuracy: number
+    heading: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type UserLocationAvgAggregateInputType = {
+    lat?: true
+    lng?: true
+    accuracy?: true
+    heading?: true
+  }
+
+  export type UserLocationSumAggregateInputType = {
+    lat?: true
+    lng?: true
+    accuracy?: true
+    heading?: true
+  }
+
+  export type UserLocationMinAggregateInputType = {
+    user_uuid?: true
+    lat?: true
+    lng?: true
+    accuracy?: true
+    heading?: true
+    updated_at?: true
+  }
+
+  export type UserLocationMaxAggregateInputType = {
+    user_uuid?: true
+    lat?: true
+    lng?: true
+    accuracy?: true
+    heading?: true
+    updated_at?: true
+  }
+
+  export type UserLocationCountAggregateInputType = {
+    user_uuid?: true
+    lat?: true
+    lng?: true
+    accuracy?: true
+    heading?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type UserLocationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserLocation to aggregate.
+     */
+    where?: UserLocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserLocations to fetch.
+     */
+    orderBy?: UserLocationOrderByWithRelationInput | UserLocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserLocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserLocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserLocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserLocations
+    **/
+    _count?: true | UserLocationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UserLocationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserLocationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserLocationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserLocationMaxAggregateInputType
+  }
+
+  export type GetUserLocationAggregateType<T extends UserLocationAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserLocation]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserLocation[P]>
+      : GetScalarType<T[P], AggregateUserLocation[P]>
+  }
+
+
+
+
+  export type UserLocationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserLocationWhereInput
+    orderBy?: UserLocationOrderByWithAggregationInput | UserLocationOrderByWithAggregationInput[]
+    by: UserLocationScalarFieldEnum[] | UserLocationScalarFieldEnum
+    having?: UserLocationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserLocationCountAggregateInputType | true
+    _avg?: UserLocationAvgAggregateInputType
+    _sum?: UserLocationSumAggregateInputType
+    _min?: UserLocationMinAggregateInputType
+    _max?: UserLocationMaxAggregateInputType
+  }
+
+  export type UserLocationGroupByOutputType = {
+    user_uuid: string
+    lat: number
+    lng: number
+    accuracy: number | null
+    heading: number | null
+    updated_at: Date
+    _count: UserLocationCountAggregateOutputType | null
+    _avg: UserLocationAvgAggregateOutputType | null
+    _sum: UserLocationSumAggregateOutputType | null
+    _min: UserLocationMinAggregateOutputType | null
+    _max: UserLocationMaxAggregateOutputType | null
+  }
+
+  type GetUserLocationGroupByPayload<T extends UserLocationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserLocationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserLocationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserLocationGroupByOutputType[P]>
+            : GetScalarType<T[P], UserLocationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserLocationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    user_uuid?: boolean
+    lat?: boolean
+    lng?: boolean
+    accuracy?: boolean
+    heading?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userLocation"]>
+
+  export type UserLocationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    user_uuid?: boolean
+    lat?: boolean
+    lng?: boolean
+    accuracy?: boolean
+    heading?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userLocation"]>
+
+  export type UserLocationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    user_uuid?: boolean
+    lat?: boolean
+    lng?: boolean
+    accuracy?: boolean
+    heading?: boolean
+    updated_at?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userLocation"]>
+
+  export type UserLocationSelectScalar = {
+    user_uuid?: boolean
+    lat?: boolean
+    lng?: boolean
+    accuracy?: boolean
+    heading?: boolean
+    updated_at?: boolean
+  }
+
+  export type UserLocationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"user_uuid" | "lat" | "lng" | "accuracy" | "heading" | "updated_at", ExtArgs["result"]["userLocation"]>
+  export type UserLocationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UserLocationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UserLocationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $UserLocationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserLocation"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      user_uuid: string
+      lat: number
+      lng: number
+      accuracy: number | null
+      heading: number | null
+      updated_at: Date
+    }, ExtArgs["result"]["userLocation"]>
+    composites: {}
+  }
+
+  type UserLocationGetPayload<S extends boolean | null | undefined | UserLocationDefaultArgs> = $Result.GetResult<Prisma.$UserLocationPayload, S>
+
+  type UserLocationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserLocationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserLocationCountAggregateInputType | true
+    }
+
+  export interface UserLocationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserLocation'], meta: { name: 'UserLocation' } }
+    /**
+     * Find zero or one UserLocation that matches the filter.
+     * @param {UserLocationFindUniqueArgs} args - Arguments to find a UserLocation
+     * @example
+     * // Get one UserLocation
+     * const userLocation = await prisma.userLocation.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserLocationFindUniqueArgs>(args: SelectSubset<T, UserLocationFindUniqueArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserLocation that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserLocationFindUniqueOrThrowArgs} args - Arguments to find a UserLocation
+     * @example
+     * // Get one UserLocation
+     * const userLocation = await prisma.userLocation.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserLocationFindUniqueOrThrowArgs>(args: SelectSubset<T, UserLocationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserLocation that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserLocationFindFirstArgs} args - Arguments to find a UserLocation
+     * @example
+     * // Get one UserLocation
+     * const userLocation = await prisma.userLocation.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserLocationFindFirstArgs>(args?: SelectSubset<T, UserLocationFindFirstArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserLocation that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserLocationFindFirstOrThrowArgs} args - Arguments to find a UserLocation
+     * @example
+     * // Get one UserLocation
+     * const userLocation = await prisma.userLocation.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserLocationFindFirstOrThrowArgs>(args?: SelectSubset<T, UserLocationFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserLocations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserLocationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserLocations
+     * const userLocations = await prisma.userLocation.findMany()
+     * 
+     * // Get first 10 UserLocations
+     * const userLocations = await prisma.userLocation.findMany({ take: 10 })
+     * 
+     * // Only select the `user_uuid`
+     * const userLocationWithUser_uuidOnly = await prisma.userLocation.findMany({ select: { user_uuid: true } })
+     * 
+     */
+    findMany<T extends UserLocationFindManyArgs>(args?: SelectSubset<T, UserLocationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserLocation.
+     * @param {UserLocationCreateArgs} args - Arguments to create a UserLocation.
+     * @example
+     * // Create one UserLocation
+     * const UserLocation = await prisma.userLocation.create({
+     *   data: {
+     *     // ... data to create a UserLocation
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserLocationCreateArgs>(args: SelectSubset<T, UserLocationCreateArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserLocations.
+     * @param {UserLocationCreateManyArgs} args - Arguments to create many UserLocations.
+     * @example
+     * // Create many UserLocations
+     * const userLocation = await prisma.userLocation.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserLocationCreateManyArgs>(args?: SelectSubset<T, UserLocationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UserLocations and returns the data saved in the database.
+     * @param {UserLocationCreateManyAndReturnArgs} args - Arguments to create many UserLocations.
+     * @example
+     * // Create many UserLocations
+     * const userLocation = await prisma.userLocation.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UserLocations and only return the `user_uuid`
+     * const userLocationWithUser_uuidOnly = await prisma.userLocation.createManyAndReturn({
+     *   select: { user_uuid: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UserLocationCreateManyAndReturnArgs>(args?: SelectSubset<T, UserLocationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UserLocation.
+     * @param {UserLocationDeleteArgs} args - Arguments to delete one UserLocation.
+     * @example
+     * // Delete one UserLocation
+     * const UserLocation = await prisma.userLocation.delete({
+     *   where: {
+     *     // ... filter to delete one UserLocation
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserLocationDeleteArgs>(args: SelectSubset<T, UserLocationDeleteArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserLocation.
+     * @param {UserLocationUpdateArgs} args - Arguments to update one UserLocation.
+     * @example
+     * // Update one UserLocation
+     * const userLocation = await prisma.userLocation.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserLocationUpdateArgs>(args: SelectSubset<T, UserLocationUpdateArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserLocations.
+     * @param {UserLocationDeleteManyArgs} args - Arguments to filter UserLocations to delete.
+     * @example
+     * // Delete a few UserLocations
+     * const { count } = await prisma.userLocation.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserLocationDeleteManyArgs>(args?: SelectSubset<T, UserLocationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserLocations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserLocationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserLocations
+     * const userLocation = await prisma.userLocation.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserLocationUpdateManyArgs>(args: SelectSubset<T, UserLocationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserLocations and returns the data updated in the database.
+     * @param {UserLocationUpdateManyAndReturnArgs} args - Arguments to update many UserLocations.
+     * @example
+     * // Update many UserLocations
+     * const userLocation = await prisma.userLocation.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UserLocations and only return the `user_uuid`
+     * const userLocationWithUser_uuidOnly = await prisma.userLocation.updateManyAndReturn({
+     *   select: { user_uuid: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UserLocationUpdateManyAndReturnArgs>(args: SelectSubset<T, UserLocationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UserLocation.
+     * @param {UserLocationUpsertArgs} args - Arguments to update or create a UserLocation.
+     * @example
+     * // Update or create a UserLocation
+     * const userLocation = await prisma.userLocation.upsert({
+     *   create: {
+     *     // ... data to create a UserLocation
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserLocation we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserLocationUpsertArgs>(args: SelectSubset<T, UserLocationUpsertArgs<ExtArgs>>): Prisma__UserLocationClient<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserLocations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserLocationCountArgs} args - Arguments to filter UserLocations to count.
+     * @example
+     * // Count the number of UserLocations
+     * const count = await prisma.userLocation.count({
+     *   where: {
+     *     // ... the filter for the UserLocations we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserLocationCountArgs>(
+      args?: Subset<T, UserLocationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserLocationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserLocation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserLocationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserLocationAggregateArgs>(args: Subset<T, UserLocationAggregateArgs>): Prisma.PrismaPromise<GetUserLocationAggregateType<T>>
+
+    /**
+     * Group by UserLocation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserLocationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserLocationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserLocationGroupByArgs['orderBy'] }
+        : { orderBy?: UserLocationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserLocationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserLocationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserLocation model
+   */
+  readonly fields: UserLocationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserLocation.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserLocationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserLocation model
+   */
+  interface UserLocationFieldRefs {
+    readonly user_uuid: FieldRef<"UserLocation", 'String'>
+    readonly lat: FieldRef<"UserLocation", 'Float'>
+    readonly lng: FieldRef<"UserLocation", 'Float'>
+    readonly accuracy: FieldRef<"UserLocation", 'Float'>
+    readonly heading: FieldRef<"UserLocation", 'Float'>
+    readonly updated_at: FieldRef<"UserLocation", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserLocation findUnique
+   */
+  export type UserLocationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserLocation to fetch.
+     */
+    where: UserLocationWhereUniqueInput
+  }
+
+  /**
+   * UserLocation findUniqueOrThrow
+   */
+  export type UserLocationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserLocation to fetch.
+     */
+    where: UserLocationWhereUniqueInput
+  }
+
+  /**
+   * UserLocation findFirst
+   */
+  export type UserLocationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserLocation to fetch.
+     */
+    where?: UserLocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserLocations to fetch.
+     */
+    orderBy?: UserLocationOrderByWithRelationInput | UserLocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserLocations.
+     */
+    cursor?: UserLocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserLocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserLocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserLocations.
+     */
+    distinct?: UserLocationScalarFieldEnum | UserLocationScalarFieldEnum[]
+  }
+
+  /**
+   * UserLocation findFirstOrThrow
+   */
+  export type UserLocationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserLocation to fetch.
+     */
+    where?: UserLocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserLocations to fetch.
+     */
+    orderBy?: UserLocationOrderByWithRelationInput | UserLocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserLocations.
+     */
+    cursor?: UserLocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserLocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserLocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserLocations.
+     */
+    distinct?: UserLocationScalarFieldEnum | UserLocationScalarFieldEnum[]
+  }
+
+  /**
+   * UserLocation findMany
+   */
+  export type UserLocationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserLocations to fetch.
+     */
+    where?: UserLocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserLocations to fetch.
+     */
+    orderBy?: UserLocationOrderByWithRelationInput | UserLocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserLocations.
+     */
+    cursor?: UserLocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserLocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserLocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserLocations.
+     */
+    distinct?: UserLocationScalarFieldEnum | UserLocationScalarFieldEnum[]
+  }
+
+  /**
+   * UserLocation create
+   */
+  export type UserLocationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserLocation.
+     */
+    data: XOR<UserLocationCreateInput, UserLocationUncheckedCreateInput>
+  }
+
+  /**
+   * UserLocation createMany
+   */
+  export type UserLocationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserLocations.
+     */
+    data: UserLocationCreateManyInput | UserLocationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserLocation createManyAndReturn
+   */
+  export type UserLocationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * The data used to create many UserLocations.
+     */
+    data: UserLocationCreateManyInput | UserLocationCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserLocation update
+   */
+  export type UserLocationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserLocation.
+     */
+    data: XOR<UserLocationUpdateInput, UserLocationUncheckedUpdateInput>
+    /**
+     * Choose, which UserLocation to update.
+     */
+    where: UserLocationWhereUniqueInput
+  }
+
+  /**
+   * UserLocation updateMany
+   */
+  export type UserLocationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserLocations.
+     */
+    data: XOR<UserLocationUpdateManyMutationInput, UserLocationUncheckedUpdateManyInput>
+    /**
+     * Filter which UserLocations to update
+     */
+    where?: UserLocationWhereInput
+    /**
+     * Limit how many UserLocations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserLocation updateManyAndReturn
+   */
+  export type UserLocationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * The data used to update UserLocations.
+     */
+    data: XOR<UserLocationUpdateManyMutationInput, UserLocationUncheckedUpdateManyInput>
+    /**
+     * Filter which UserLocations to update
+     */
+    where?: UserLocationWhereInput
+    /**
+     * Limit how many UserLocations to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserLocation upsert
+   */
+  export type UserLocationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserLocation to update in case it exists.
+     */
+    where: UserLocationWhereUniqueInput
+    /**
+     * In case the UserLocation found by the `where` argument doesn't exist, create a new UserLocation with this data.
+     */
+    create: XOR<UserLocationCreateInput, UserLocationUncheckedCreateInput>
+    /**
+     * In case the UserLocation was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserLocationUpdateInput, UserLocationUncheckedUpdateInput>
+  }
+
+  /**
+   * UserLocation delete
+   */
+  export type UserLocationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+    /**
+     * Filter which UserLocation to delete.
+     */
+    where: UserLocationWhereUniqueInput
+  }
+
+  /**
+   * UserLocation deleteMany
+   */
+  export type UserLocationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserLocations to delete
+     */
+    where?: UserLocationWhereInput
+    /**
+     * Limit how many UserLocations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserLocation without action
+   */
+  export type UserLocationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserLocation
+     */
+    select?: UserLocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserLocation
+     */
+    omit?: UserLocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserLocationInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -28236,6 +34728,73 @@ export namespace Prisma {
   export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+  export const TravelGroupScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    created_by_uuid: 'created_by_uuid',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type TravelGroupScalarFieldEnum = (typeof TravelGroupScalarFieldEnum)[keyof typeof TravelGroupScalarFieldEnum]
+
+
+  export const GroupMeetingPointScalarFieldEnum: {
+    group_uuid: 'group_uuid',
+    name: 'name',
+    lat: 'lat',
+    lng: 'lng',
+    address: 'address',
+    place_id: 'place_id',
+    google_place_id: 'google_place_id',
+    set_by_uuid: 'set_by_uuid',
+    updated_at: 'updated_at'
+  };
+
+  export type GroupMeetingPointScalarFieldEnum = (typeof GroupMeetingPointScalarFieldEnum)[keyof typeof GroupMeetingPointScalarFieldEnum]
+
+
+  export const GroupMemberScalarFieldEnum: {
+    id: 'id',
+    group_uuid: 'group_uuid',
+    user_uuid: 'user_uuid',
+    role: 'role',
+    sharing_enabled: 'sharing_enabled',
+    joined_at: 'joined_at',
+    updated_at: 'updated_at'
+  };
+
+  export type GroupMemberScalarFieldEnum = (typeof GroupMemberScalarFieldEnum)[keyof typeof GroupMemberScalarFieldEnum]
+
+
+  export const GroupInviteScalarFieldEnum: {
+    id: 'id',
+    group_uuid: 'group_uuid',
+    inviter_uuid: 'inviter_uuid',
+    phone: 'phone',
+    invitee_uuid: 'invitee_uuid',
+    token: 'token',
+    status: 'status',
+    expires_at: 'expires_at',
+    responded_at: 'responded_at',
+    created_at: 'created_at'
+  };
+
+  export type GroupInviteScalarFieldEnum = (typeof GroupInviteScalarFieldEnum)[keyof typeof GroupInviteScalarFieldEnum]
+
+
+  export const UserLocationScalarFieldEnum: {
+    user_uuid: 'user_uuid',
+    lat: 'lat',
+    lng: 'lng',
+    accuracy: 'accuracy',
+    heading: 'heading',
+    updated_at: 'updated_at'
+  };
+
+  export type UserLocationScalarFieldEnum = (typeof UserLocationScalarFieldEnum)[keyof typeof UserLocationScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -28574,6 +35133,34 @@ export namespace Prisma {
    */
   export type ListEnumJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStatus[]'>
     
+
+
+  /**
+   * Reference to a field of type 'GroupRole'
+   */
+  export type EnumGroupRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GroupRole'>
+    
+
+
+  /**
+   * Reference to a field of type 'GroupRole[]'
+   */
+  export type ListEnumGroupRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GroupRole[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'GroupInviteStatus'
+   */
+  export type EnumGroupInviteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GroupInviteStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'GroupInviteStatus[]'
+   */
+  export type ListEnumGroupInviteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GroupInviteStatus[]'>
+    
   /**
    * Deep Input Types
    */
@@ -28601,6 +35188,12 @@ export namespace Prisma {
     conversations?: PlaceConversationListRelationFilter
     offline_packs?: OfflinePackListRelationFilter
     push_subscriptions?: PushSubscriptionListRelationFilter
+    created_groups?: TravelGroupListRelationFilter
+    meeting_points_set?: GroupMeetingPointListRelationFilter
+    group_memberships?: GroupMemberListRelationFilter
+    sent_group_invites?: GroupInviteListRelationFilter
+    received_group_invites?: GroupInviteListRelationFilter
+    location?: XOR<UserLocationNullableScalarRelationFilter, UserLocationWhereInput> | null
   }
 
   export type UserOrderByWithRelationInput = {
@@ -28622,6 +35215,12 @@ export namespace Prisma {
     conversations?: PlaceConversationOrderByRelationAggregateInput
     offline_packs?: OfflinePackOrderByRelationAggregateInput
     push_subscriptions?: PushSubscriptionOrderByRelationAggregateInput
+    created_groups?: TravelGroupOrderByRelationAggregateInput
+    meeting_points_set?: GroupMeetingPointOrderByRelationAggregateInput
+    group_memberships?: GroupMemberOrderByRelationAggregateInput
+    sent_group_invites?: GroupInviteOrderByRelationAggregateInput
+    received_group_invites?: GroupInviteOrderByRelationAggregateInput
+    location?: UserLocationOrderByWithRelationInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -28646,6 +35245,12 @@ export namespace Prisma {
     conversations?: PlaceConversationListRelationFilter
     offline_packs?: OfflinePackListRelationFilter
     push_subscriptions?: PushSubscriptionListRelationFilter
+    created_groups?: TravelGroupListRelationFilter
+    meeting_points_set?: GroupMeetingPointListRelationFilter
+    group_memberships?: GroupMemberListRelationFilter
+    sent_group_invites?: GroupInviteListRelationFilter
+    received_group_invites?: GroupInviteListRelationFilter
+    location?: XOR<UserLocationNullableScalarRelationFilter, UserLocationWhereInput> | null
   }, "id" | "email" | "phone">
 
   export type UserOrderByWithAggregationInput = {
@@ -30448,6 +37053,367 @@ export namespace Prisma {
     created_at?: DateTimeWithAggregatesFilter<"AuditLog"> | Date | string
   }
 
+  export type TravelGroupWhereInput = {
+    AND?: TravelGroupWhereInput | TravelGroupWhereInput[]
+    OR?: TravelGroupWhereInput[]
+    NOT?: TravelGroupWhereInput | TravelGroupWhereInput[]
+    id?: StringFilter<"TravelGroup"> | string
+    name?: StringFilter<"TravelGroup"> | string
+    created_by_uuid?: StringNullableFilter<"TravelGroup"> | string | null
+    created_at?: DateTimeFilter<"TravelGroup"> | Date | string
+    updated_at?: DateTimeFilter<"TravelGroup"> | Date | string
+    created_by?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    members?: GroupMemberListRelationFilter
+    invites?: GroupInviteListRelationFilter
+    meeting_point?: XOR<GroupMeetingPointNullableScalarRelationFilter, GroupMeetingPointWhereInput> | null
+  }
+
+  export type TravelGroupOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    created_by_uuid?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    created_by?: UserOrderByWithRelationInput
+    members?: GroupMemberOrderByRelationAggregateInput
+    invites?: GroupInviteOrderByRelationAggregateInput
+    meeting_point?: GroupMeetingPointOrderByWithRelationInput
+  }
+
+  export type TravelGroupWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: TravelGroupWhereInput | TravelGroupWhereInput[]
+    OR?: TravelGroupWhereInput[]
+    NOT?: TravelGroupWhereInput | TravelGroupWhereInput[]
+    name?: StringFilter<"TravelGroup"> | string
+    created_by_uuid?: StringNullableFilter<"TravelGroup"> | string | null
+    created_at?: DateTimeFilter<"TravelGroup"> | Date | string
+    updated_at?: DateTimeFilter<"TravelGroup"> | Date | string
+    created_by?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    members?: GroupMemberListRelationFilter
+    invites?: GroupInviteListRelationFilter
+    meeting_point?: XOR<GroupMeetingPointNullableScalarRelationFilter, GroupMeetingPointWhereInput> | null
+  }, "id">
+
+  export type TravelGroupOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    created_by_uuid?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: TravelGroupCountOrderByAggregateInput
+    _max?: TravelGroupMaxOrderByAggregateInput
+    _min?: TravelGroupMinOrderByAggregateInput
+  }
+
+  export type TravelGroupScalarWhereWithAggregatesInput = {
+    AND?: TravelGroupScalarWhereWithAggregatesInput | TravelGroupScalarWhereWithAggregatesInput[]
+    OR?: TravelGroupScalarWhereWithAggregatesInput[]
+    NOT?: TravelGroupScalarWhereWithAggregatesInput | TravelGroupScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"TravelGroup"> | string
+    name?: StringWithAggregatesFilter<"TravelGroup"> | string
+    created_by_uuid?: StringNullableWithAggregatesFilter<"TravelGroup"> | string | null
+    created_at?: DateTimeWithAggregatesFilter<"TravelGroup"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"TravelGroup"> | Date | string
+  }
+
+  export type GroupMeetingPointWhereInput = {
+    AND?: GroupMeetingPointWhereInput | GroupMeetingPointWhereInput[]
+    OR?: GroupMeetingPointWhereInput[]
+    NOT?: GroupMeetingPointWhereInput | GroupMeetingPointWhereInput[]
+    group_uuid?: StringFilter<"GroupMeetingPoint"> | string
+    name?: StringFilter<"GroupMeetingPoint"> | string
+    lat?: FloatFilter<"GroupMeetingPoint"> | number
+    lng?: FloatFilter<"GroupMeetingPoint"> | number
+    address?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    place_id?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    google_place_id?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    set_by_uuid?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    updated_at?: DateTimeFilter<"GroupMeetingPoint"> | Date | string
+    group?: XOR<TravelGroupScalarRelationFilter, TravelGroupWhereInput>
+    set_by?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }
+
+  export type GroupMeetingPointOrderByWithRelationInput = {
+    group_uuid?: SortOrder
+    name?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    address?: SortOrderInput | SortOrder
+    place_id?: SortOrderInput | SortOrder
+    google_place_id?: SortOrderInput | SortOrder
+    set_by_uuid?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    group?: TravelGroupOrderByWithRelationInput
+    set_by?: UserOrderByWithRelationInput
+  }
+
+  export type GroupMeetingPointWhereUniqueInput = Prisma.AtLeast<{
+    group_uuid?: string
+    AND?: GroupMeetingPointWhereInput | GroupMeetingPointWhereInput[]
+    OR?: GroupMeetingPointWhereInput[]
+    NOT?: GroupMeetingPointWhereInput | GroupMeetingPointWhereInput[]
+    name?: StringFilter<"GroupMeetingPoint"> | string
+    lat?: FloatFilter<"GroupMeetingPoint"> | number
+    lng?: FloatFilter<"GroupMeetingPoint"> | number
+    address?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    place_id?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    google_place_id?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    set_by_uuid?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    updated_at?: DateTimeFilter<"GroupMeetingPoint"> | Date | string
+    group?: XOR<TravelGroupScalarRelationFilter, TravelGroupWhereInput>
+    set_by?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }, "group_uuid">
+
+  export type GroupMeetingPointOrderByWithAggregationInput = {
+    group_uuid?: SortOrder
+    name?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    address?: SortOrderInput | SortOrder
+    place_id?: SortOrderInput | SortOrder
+    google_place_id?: SortOrderInput | SortOrder
+    set_by_uuid?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    _count?: GroupMeetingPointCountOrderByAggregateInput
+    _avg?: GroupMeetingPointAvgOrderByAggregateInput
+    _max?: GroupMeetingPointMaxOrderByAggregateInput
+    _min?: GroupMeetingPointMinOrderByAggregateInput
+    _sum?: GroupMeetingPointSumOrderByAggregateInput
+  }
+
+  export type GroupMeetingPointScalarWhereWithAggregatesInput = {
+    AND?: GroupMeetingPointScalarWhereWithAggregatesInput | GroupMeetingPointScalarWhereWithAggregatesInput[]
+    OR?: GroupMeetingPointScalarWhereWithAggregatesInput[]
+    NOT?: GroupMeetingPointScalarWhereWithAggregatesInput | GroupMeetingPointScalarWhereWithAggregatesInput[]
+    group_uuid?: StringWithAggregatesFilter<"GroupMeetingPoint"> | string
+    name?: StringWithAggregatesFilter<"GroupMeetingPoint"> | string
+    lat?: FloatWithAggregatesFilter<"GroupMeetingPoint"> | number
+    lng?: FloatWithAggregatesFilter<"GroupMeetingPoint"> | number
+    address?: StringNullableWithAggregatesFilter<"GroupMeetingPoint"> | string | null
+    place_id?: StringNullableWithAggregatesFilter<"GroupMeetingPoint"> | string | null
+    google_place_id?: StringNullableWithAggregatesFilter<"GroupMeetingPoint"> | string | null
+    set_by_uuid?: StringNullableWithAggregatesFilter<"GroupMeetingPoint"> | string | null
+    updated_at?: DateTimeWithAggregatesFilter<"GroupMeetingPoint"> | Date | string
+  }
+
+  export type GroupMemberWhereInput = {
+    AND?: GroupMemberWhereInput | GroupMemberWhereInput[]
+    OR?: GroupMemberWhereInput[]
+    NOT?: GroupMemberWhereInput | GroupMemberWhereInput[]
+    id?: StringFilter<"GroupMember"> | string
+    group_uuid?: StringFilter<"GroupMember"> | string
+    user_uuid?: StringFilter<"GroupMember"> | string
+    role?: EnumGroupRoleFilter<"GroupMember"> | $Enums.GroupRole
+    sharing_enabled?: BoolFilter<"GroupMember"> | boolean
+    joined_at?: DateTimeFilter<"GroupMember"> | Date | string
+    updated_at?: DateTimeFilter<"GroupMember"> | Date | string
+    group?: XOR<TravelGroupScalarRelationFilter, TravelGroupWhereInput>
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type GroupMemberOrderByWithRelationInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    user_uuid?: SortOrder
+    role?: SortOrder
+    sharing_enabled?: SortOrder
+    joined_at?: SortOrder
+    updated_at?: SortOrder
+    group?: TravelGroupOrderByWithRelationInput
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type GroupMemberWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    group_uuid_user_uuid?: GroupMemberGroup_uuidUser_uuidCompoundUniqueInput
+    AND?: GroupMemberWhereInput | GroupMemberWhereInput[]
+    OR?: GroupMemberWhereInput[]
+    NOT?: GroupMemberWhereInput | GroupMemberWhereInput[]
+    group_uuid?: StringFilter<"GroupMember"> | string
+    user_uuid?: StringFilter<"GroupMember"> | string
+    role?: EnumGroupRoleFilter<"GroupMember"> | $Enums.GroupRole
+    sharing_enabled?: BoolFilter<"GroupMember"> | boolean
+    joined_at?: DateTimeFilter<"GroupMember"> | Date | string
+    updated_at?: DateTimeFilter<"GroupMember"> | Date | string
+    group?: XOR<TravelGroupScalarRelationFilter, TravelGroupWhereInput>
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "group_uuid_user_uuid">
+
+  export type GroupMemberOrderByWithAggregationInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    user_uuid?: SortOrder
+    role?: SortOrder
+    sharing_enabled?: SortOrder
+    joined_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: GroupMemberCountOrderByAggregateInput
+    _max?: GroupMemberMaxOrderByAggregateInput
+    _min?: GroupMemberMinOrderByAggregateInput
+  }
+
+  export type GroupMemberScalarWhereWithAggregatesInput = {
+    AND?: GroupMemberScalarWhereWithAggregatesInput | GroupMemberScalarWhereWithAggregatesInput[]
+    OR?: GroupMemberScalarWhereWithAggregatesInput[]
+    NOT?: GroupMemberScalarWhereWithAggregatesInput | GroupMemberScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GroupMember"> | string
+    group_uuid?: StringWithAggregatesFilter<"GroupMember"> | string
+    user_uuid?: StringWithAggregatesFilter<"GroupMember"> | string
+    role?: EnumGroupRoleWithAggregatesFilter<"GroupMember"> | $Enums.GroupRole
+    sharing_enabled?: BoolWithAggregatesFilter<"GroupMember"> | boolean
+    joined_at?: DateTimeWithAggregatesFilter<"GroupMember"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"GroupMember"> | Date | string
+  }
+
+  export type GroupInviteWhereInput = {
+    AND?: GroupInviteWhereInput | GroupInviteWhereInput[]
+    OR?: GroupInviteWhereInput[]
+    NOT?: GroupInviteWhereInput | GroupInviteWhereInput[]
+    id?: StringFilter<"GroupInvite"> | string
+    group_uuid?: StringFilter<"GroupInvite"> | string
+    inviter_uuid?: StringNullableFilter<"GroupInvite"> | string | null
+    phone?: StringFilter<"GroupInvite"> | string
+    invitee_uuid?: StringNullableFilter<"GroupInvite"> | string | null
+    token?: StringFilter<"GroupInvite"> | string
+    status?: EnumGroupInviteStatusFilter<"GroupInvite"> | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFilter<"GroupInvite"> | Date | string
+    responded_at?: DateTimeNullableFilter<"GroupInvite"> | Date | string | null
+    created_at?: DateTimeFilter<"GroupInvite"> | Date | string
+    group?: XOR<TravelGroupScalarRelationFilter, TravelGroupWhereInput>
+    inviter?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    invitee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }
+
+  export type GroupInviteOrderByWithRelationInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    inviter_uuid?: SortOrderInput | SortOrder
+    phone?: SortOrder
+    invitee_uuid?: SortOrderInput | SortOrder
+    token?: SortOrder
+    status?: SortOrder
+    expires_at?: SortOrder
+    responded_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    group?: TravelGroupOrderByWithRelationInput
+    inviter?: UserOrderByWithRelationInput
+    invitee?: UserOrderByWithRelationInput
+  }
+
+  export type GroupInviteWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: GroupInviteWhereInput | GroupInviteWhereInput[]
+    OR?: GroupInviteWhereInput[]
+    NOT?: GroupInviteWhereInput | GroupInviteWhereInput[]
+    group_uuid?: StringFilter<"GroupInvite"> | string
+    inviter_uuid?: StringNullableFilter<"GroupInvite"> | string | null
+    phone?: StringFilter<"GroupInvite"> | string
+    invitee_uuid?: StringNullableFilter<"GroupInvite"> | string | null
+    status?: EnumGroupInviteStatusFilter<"GroupInvite"> | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFilter<"GroupInvite"> | Date | string
+    responded_at?: DateTimeNullableFilter<"GroupInvite"> | Date | string | null
+    created_at?: DateTimeFilter<"GroupInvite"> | Date | string
+    group?: XOR<TravelGroupScalarRelationFilter, TravelGroupWhereInput>
+    inviter?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    invitee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }, "id" | "token">
+
+  export type GroupInviteOrderByWithAggregationInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    inviter_uuid?: SortOrderInput | SortOrder
+    phone?: SortOrder
+    invitee_uuid?: SortOrderInput | SortOrder
+    token?: SortOrder
+    status?: SortOrder
+    expires_at?: SortOrder
+    responded_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    _count?: GroupInviteCountOrderByAggregateInput
+    _max?: GroupInviteMaxOrderByAggregateInput
+    _min?: GroupInviteMinOrderByAggregateInput
+  }
+
+  export type GroupInviteScalarWhereWithAggregatesInput = {
+    AND?: GroupInviteScalarWhereWithAggregatesInput | GroupInviteScalarWhereWithAggregatesInput[]
+    OR?: GroupInviteScalarWhereWithAggregatesInput[]
+    NOT?: GroupInviteScalarWhereWithAggregatesInput | GroupInviteScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GroupInvite"> | string
+    group_uuid?: StringWithAggregatesFilter<"GroupInvite"> | string
+    inviter_uuid?: StringNullableWithAggregatesFilter<"GroupInvite"> | string | null
+    phone?: StringWithAggregatesFilter<"GroupInvite"> | string
+    invitee_uuid?: StringNullableWithAggregatesFilter<"GroupInvite"> | string | null
+    token?: StringWithAggregatesFilter<"GroupInvite"> | string
+    status?: EnumGroupInviteStatusWithAggregatesFilter<"GroupInvite"> | $Enums.GroupInviteStatus
+    expires_at?: DateTimeWithAggregatesFilter<"GroupInvite"> | Date | string
+    responded_at?: DateTimeNullableWithAggregatesFilter<"GroupInvite"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"GroupInvite"> | Date | string
+  }
+
+  export type UserLocationWhereInput = {
+    AND?: UserLocationWhereInput | UserLocationWhereInput[]
+    OR?: UserLocationWhereInput[]
+    NOT?: UserLocationWhereInput | UserLocationWhereInput[]
+    user_uuid?: StringFilter<"UserLocation"> | string
+    lat?: FloatFilter<"UserLocation"> | number
+    lng?: FloatFilter<"UserLocation"> | number
+    accuracy?: FloatNullableFilter<"UserLocation"> | number | null
+    heading?: FloatNullableFilter<"UserLocation"> | number | null
+    updated_at?: DateTimeFilter<"UserLocation"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type UserLocationOrderByWithRelationInput = {
+    user_uuid?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    accuracy?: SortOrderInput | SortOrder
+    heading?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type UserLocationWhereUniqueInput = Prisma.AtLeast<{
+    user_uuid?: string
+    AND?: UserLocationWhereInput | UserLocationWhereInput[]
+    OR?: UserLocationWhereInput[]
+    NOT?: UserLocationWhereInput | UserLocationWhereInput[]
+    lat?: FloatFilter<"UserLocation"> | number
+    lng?: FloatFilter<"UserLocation"> | number
+    accuracy?: FloatNullableFilter<"UserLocation"> | number | null
+    heading?: FloatNullableFilter<"UserLocation"> | number | null
+    updated_at?: DateTimeFilter<"UserLocation"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "user_uuid">
+
+  export type UserLocationOrderByWithAggregationInput = {
+    user_uuid?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    accuracy?: SortOrderInput | SortOrder
+    heading?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    _count?: UserLocationCountOrderByAggregateInput
+    _avg?: UserLocationAvgOrderByAggregateInput
+    _max?: UserLocationMaxOrderByAggregateInput
+    _min?: UserLocationMinOrderByAggregateInput
+    _sum?: UserLocationSumOrderByAggregateInput
+  }
+
+  export type UserLocationScalarWhereWithAggregatesInput = {
+    AND?: UserLocationScalarWhereWithAggregatesInput | UserLocationScalarWhereWithAggregatesInput[]
+    OR?: UserLocationScalarWhereWithAggregatesInput[]
+    NOT?: UserLocationScalarWhereWithAggregatesInput | UserLocationScalarWhereWithAggregatesInput[]
+    user_uuid?: StringWithAggregatesFilter<"UserLocation"> | string
+    lat?: FloatWithAggregatesFilter<"UserLocation"> | number
+    lng?: FloatWithAggregatesFilter<"UserLocation"> | number
+    accuracy?: FloatNullableWithAggregatesFilter<"UserLocation"> | number | null
+    heading?: FloatNullableWithAggregatesFilter<"UserLocation"> | number | null
+    updated_at?: DateTimeWithAggregatesFilter<"UserLocation"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -30467,6 +37433,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -30488,6 +37460,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -30509,6 +37487,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -30530,6 +37514,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -32563,6 +39553,373 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type TravelGroupCreateInput = {
+    id?: string
+    name: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    created_by?: UserCreateNestedOneWithoutCreated_groupsInput
+    members?: GroupMemberCreateNestedManyWithoutGroupInput
+    invites?: GroupInviteCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupUncheckedCreateInput = {
+    id?: string
+    name: string
+    created_by_uuid?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    members?: GroupMemberUncheckedCreateNestedManyWithoutGroupInput
+    invites?: GroupInviteUncheckedCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointUncheckedCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    created_by?: UserUpdateOneWithoutCreated_groupsNestedInput
+    members?: GroupMemberUpdateManyWithoutGroupNestedInput
+    invites?: GroupInviteUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUpdateOneWithoutGroupNestedInput
+  }
+
+  export type TravelGroupUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: GroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+    invites?: GroupInviteUncheckedUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUncheckedUpdateOneWithoutGroupNestedInput
+  }
+
+  export type TravelGroupCreateManyInput = {
+    id?: string
+    name: string
+    created_by_uuid?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type TravelGroupUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelGroupUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMeetingPointCreateInput = {
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    updated_at?: Date | string
+    group: TravelGroupCreateNestedOneWithoutMeeting_pointInput
+    set_by?: UserCreateNestedOneWithoutMeeting_points_setInput
+  }
+
+  export type GroupMeetingPointUncheckedCreateInput = {
+    group_uuid: string
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    set_by_uuid?: string | null
+    updated_at?: Date | string
+  }
+
+  export type GroupMeetingPointUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: TravelGroupUpdateOneRequiredWithoutMeeting_pointNestedInput
+    set_by?: UserUpdateOneWithoutMeeting_points_setNestedInput
+  }
+
+  export type GroupMeetingPointUncheckedUpdateInput = {
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    set_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMeetingPointCreateManyInput = {
+    group_uuid: string
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    set_by_uuid?: string | null
+    updated_at?: Date | string
+  }
+
+  export type GroupMeetingPointUpdateManyMutationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMeetingPointUncheckedUpdateManyInput = {
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    set_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMemberCreateInput = {
+    id?: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+    group: TravelGroupCreateNestedOneWithoutMembersInput
+    user: UserCreateNestedOneWithoutGroup_membershipsInput
+  }
+
+  export type GroupMemberUncheckedCreateInput = {
+    id?: string
+    group_uuid: string
+    user_uuid: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GroupMemberUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: TravelGroupUpdateOneRequiredWithoutMembersNestedInput
+    user?: UserUpdateOneRequiredWithoutGroup_membershipsNestedInput
+  }
+
+  export type GroupMemberUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMemberCreateManyInput = {
+    id?: string
+    group_uuid: string
+    user_uuid: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GroupMemberUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMemberUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteCreateInput = {
+    id?: string
+    phone: string
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+    group: TravelGroupCreateNestedOneWithoutInvitesInput
+    inviter?: UserCreateNestedOneWithoutSent_group_invitesInput
+    invitee?: UserCreateNestedOneWithoutReceived_group_invitesInput
+  }
+
+  export type GroupInviteUncheckedCreateInput = {
+    id?: string
+    group_uuid: string
+    inviter_uuid?: string | null
+    phone: string
+    invitee_uuid?: string | null
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type GroupInviteUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: TravelGroupUpdateOneRequiredWithoutInvitesNestedInput
+    inviter?: UserUpdateOneWithoutSent_group_invitesNestedInput
+    invitee?: UserUpdateOneWithoutReceived_group_invitesNestedInput
+  }
+
+  export type GroupInviteUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    inviter_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    invitee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteCreateManyInput = {
+    id?: string
+    group_uuid: string
+    inviter_uuid?: string | null
+    phone: string
+    invitee_uuid?: string | null
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type GroupInviteUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    inviter_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    invitee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserLocationCreateInput = {
+    lat: number
+    lng: number
+    accuracy?: number | null
+    heading?: number | null
+    updated_at?: Date | string
+    user: UserCreateNestedOneWithoutLocationInput
+  }
+
+  export type UserLocationUncheckedCreateInput = {
+    user_uuid: string
+    lat: number
+    lng: number
+    accuracy?: number | null
+    heading?: number | null
+    updated_at?: Date | string
+  }
+
+  export type UserLocationUpdateInput = {
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
+    heading?: NullableFloatFieldUpdateOperationsInput | number | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutLocationNestedInput
+  }
+
+  export type UserLocationUncheckedUpdateInput = {
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
+    heading?: NullableFloatFieldUpdateOperationsInput | number | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserLocationCreateManyInput = {
+    user_uuid: string
+    lat: number
+    lng: number
+    accuracy?: number | null
+    heading?: number | null
+    updated_at?: Date | string
+  }
+
+  export type UserLocationUpdateManyMutationInput = {
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
+    heading?: NullableFloatFieldUpdateOperationsInput | number | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserLocationUncheckedUpdateManyInput = {
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
+    heading?: NullableFloatFieldUpdateOperationsInput | number | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -32670,6 +40027,35 @@ export namespace Prisma {
     none?: PushSubscriptionWhereInput
   }
 
+  export type TravelGroupListRelationFilter = {
+    every?: TravelGroupWhereInput
+    some?: TravelGroupWhereInput
+    none?: TravelGroupWhereInput
+  }
+
+  export type GroupMeetingPointListRelationFilter = {
+    every?: GroupMeetingPointWhereInput
+    some?: GroupMeetingPointWhereInput
+    none?: GroupMeetingPointWhereInput
+  }
+
+  export type GroupMemberListRelationFilter = {
+    every?: GroupMemberWhereInput
+    some?: GroupMemberWhereInput
+    none?: GroupMemberWhereInput
+  }
+
+  export type GroupInviteListRelationFilter = {
+    every?: GroupInviteWhereInput
+    some?: GroupInviteWhereInput
+    none?: GroupInviteWhereInput
+  }
+
+  export type UserLocationNullableScalarRelationFilter = {
+    is?: UserLocationWhereInput | null
+    isNot?: UserLocationWhereInput | null
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -32708,6 +40094,22 @@ export namespace Prisma {
   }
 
   export type PushSubscriptionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TravelGroupOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GroupMeetingPointOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GroupMemberOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GroupInviteOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -34375,6 +41777,240 @@ export namespace Prisma {
     created_at?: SortOrder
   }
 
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
+  export type GroupMeetingPointNullableScalarRelationFilter = {
+    is?: GroupMeetingPointWhereInput | null
+    isNot?: GroupMeetingPointWhereInput | null
+  }
+
+  export type TravelGroupCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    created_by_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type TravelGroupMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    created_by_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type TravelGroupMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    created_by_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type TravelGroupScalarRelationFilter = {
+    is?: TravelGroupWhereInput
+    isNot?: TravelGroupWhereInput
+  }
+
+  export type GroupMeetingPointCountOrderByAggregateInput = {
+    group_uuid?: SortOrder
+    name?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    address?: SortOrder
+    place_id?: SortOrder
+    google_place_id?: SortOrder
+    set_by_uuid?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GroupMeetingPointAvgOrderByAggregateInput = {
+    lat?: SortOrder
+    lng?: SortOrder
+  }
+
+  export type GroupMeetingPointMaxOrderByAggregateInput = {
+    group_uuid?: SortOrder
+    name?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    address?: SortOrder
+    place_id?: SortOrder
+    google_place_id?: SortOrder
+    set_by_uuid?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GroupMeetingPointMinOrderByAggregateInput = {
+    group_uuid?: SortOrder
+    name?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    address?: SortOrder
+    place_id?: SortOrder
+    google_place_id?: SortOrder
+    set_by_uuid?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GroupMeetingPointSumOrderByAggregateInput = {
+    lat?: SortOrder
+    lng?: SortOrder
+  }
+
+  export type EnumGroupRoleFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupRole | EnumGroupRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupRoleFilter<$PrismaModel> | $Enums.GroupRole
+  }
+
+  export type GroupMemberGroup_uuidUser_uuidCompoundUniqueInput = {
+    group_uuid: string
+    user_uuid: string
+  }
+
+  export type GroupMemberCountOrderByAggregateInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    user_uuid?: SortOrder
+    role?: SortOrder
+    sharing_enabled?: SortOrder
+    joined_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GroupMemberMaxOrderByAggregateInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    user_uuid?: SortOrder
+    role?: SortOrder
+    sharing_enabled?: SortOrder
+    joined_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type GroupMemberMinOrderByAggregateInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    user_uuid?: SortOrder
+    role?: SortOrder
+    sharing_enabled?: SortOrder
+    joined_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type EnumGroupRoleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupRole | EnumGroupRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupRoleWithAggregatesFilter<$PrismaModel> | $Enums.GroupRole
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumGroupRoleFilter<$PrismaModel>
+    _max?: NestedEnumGroupRoleFilter<$PrismaModel>
+  }
+
+  export type EnumGroupInviteStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupInviteStatus | EnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupInviteStatusFilter<$PrismaModel> | $Enums.GroupInviteStatus
+  }
+
+  export type GroupInviteCountOrderByAggregateInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    inviter_uuid?: SortOrder
+    phone?: SortOrder
+    invitee_uuid?: SortOrder
+    token?: SortOrder
+    status?: SortOrder
+    expires_at?: SortOrder
+    responded_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type GroupInviteMaxOrderByAggregateInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    inviter_uuid?: SortOrder
+    phone?: SortOrder
+    invitee_uuid?: SortOrder
+    token?: SortOrder
+    status?: SortOrder
+    expires_at?: SortOrder
+    responded_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type GroupInviteMinOrderByAggregateInput = {
+    id?: SortOrder
+    group_uuid?: SortOrder
+    inviter_uuid?: SortOrder
+    phone?: SortOrder
+    invitee_uuid?: SortOrder
+    token?: SortOrder
+    status?: SortOrder
+    expires_at?: SortOrder
+    responded_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type EnumGroupInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupInviteStatus | EnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupInviteStatusWithAggregatesFilter<$PrismaModel> | $Enums.GroupInviteStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumGroupInviteStatusFilter<$PrismaModel>
+    _max?: NestedEnumGroupInviteStatusFilter<$PrismaModel>
+  }
+
+  export type UserLocationCountOrderByAggregateInput = {
+    user_uuid?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    accuracy?: SortOrder
+    heading?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type UserLocationAvgOrderByAggregateInput = {
+    lat?: SortOrder
+    lng?: SortOrder
+    accuracy?: SortOrder
+    heading?: SortOrder
+  }
+
+  export type UserLocationMaxOrderByAggregateInput = {
+    user_uuid?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    accuracy?: SortOrder
+    heading?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type UserLocationMinOrderByAggregateInput = {
+    user_uuid?: SortOrder
+    lat?: SortOrder
+    lng?: SortOrder
+    accuracy?: SortOrder
+    heading?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type UserLocationSumOrderByAggregateInput = {
+    lat?: SortOrder
+    lng?: SortOrder
+    accuracy?: SortOrder
+    heading?: SortOrder
+  }
+
   export type PasswordResetTokenCreateNestedManyWithoutUserInput = {
     create?: XOR<PasswordResetTokenCreateWithoutUserInput, PasswordResetTokenUncheckedCreateWithoutUserInput> | PasswordResetTokenCreateWithoutUserInput[] | PasswordResetTokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: PasswordResetTokenCreateOrConnectWithoutUserInput | PasswordResetTokenCreateOrConnectWithoutUserInput[]
@@ -34444,6 +42080,47 @@ export namespace Prisma {
     connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
   }
 
+  export type TravelGroupCreateNestedManyWithoutCreated_byInput = {
+    create?: XOR<TravelGroupCreateWithoutCreated_byInput, TravelGroupUncheckedCreateWithoutCreated_byInput> | TravelGroupCreateWithoutCreated_byInput[] | TravelGroupUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutCreated_byInput | TravelGroupCreateOrConnectWithoutCreated_byInput[]
+    createMany?: TravelGroupCreateManyCreated_byInputEnvelope
+    connect?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+  }
+
+  export type GroupMeetingPointCreateNestedManyWithoutSet_byInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutSet_byInput, GroupMeetingPointUncheckedCreateWithoutSet_byInput> | GroupMeetingPointCreateWithoutSet_byInput[] | GroupMeetingPointUncheckedCreateWithoutSet_byInput[]
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutSet_byInput | GroupMeetingPointCreateOrConnectWithoutSet_byInput[]
+    createMany?: GroupMeetingPointCreateManySet_byInputEnvelope
+    connect?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+  }
+
+  export type GroupMemberCreateNestedManyWithoutUserInput = {
+    create?: XOR<GroupMemberCreateWithoutUserInput, GroupMemberUncheckedCreateWithoutUserInput> | GroupMemberCreateWithoutUserInput[] | GroupMemberUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutUserInput | GroupMemberCreateOrConnectWithoutUserInput[]
+    createMany?: GroupMemberCreateManyUserInputEnvelope
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+  }
+
+  export type GroupInviteCreateNestedManyWithoutInviterInput = {
+    create?: XOR<GroupInviteCreateWithoutInviterInput, GroupInviteUncheckedCreateWithoutInviterInput> | GroupInviteCreateWithoutInviterInput[] | GroupInviteUncheckedCreateWithoutInviterInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviterInput | GroupInviteCreateOrConnectWithoutInviterInput[]
+    createMany?: GroupInviteCreateManyInviterInputEnvelope
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+  }
+
+  export type GroupInviteCreateNestedManyWithoutInviteeInput = {
+    create?: XOR<GroupInviteCreateWithoutInviteeInput, GroupInviteUncheckedCreateWithoutInviteeInput> | GroupInviteCreateWithoutInviteeInput[] | GroupInviteUncheckedCreateWithoutInviteeInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviteeInput | GroupInviteCreateOrConnectWithoutInviteeInput[]
+    createMany?: GroupInviteCreateManyInviteeInputEnvelope
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+  }
+
+  export type UserLocationCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserLocationCreateWithoutUserInput, UserLocationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserLocationCreateOrConnectWithoutUserInput
+    connect?: UserLocationWhereUniqueInput
+  }
+
   export type PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<PasswordResetTokenCreateWithoutUserInput, PasswordResetTokenUncheckedCreateWithoutUserInput> | PasswordResetTokenCreateWithoutUserInput[] | PasswordResetTokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: PasswordResetTokenCreateOrConnectWithoutUserInput | PasswordResetTokenCreateOrConnectWithoutUserInput[]
@@ -34511,6 +42188,47 @@ export namespace Prisma {
     connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
     createMany?: PushSubscriptionCreateManyUserInputEnvelope
     connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+  }
+
+  export type TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput = {
+    create?: XOR<TravelGroupCreateWithoutCreated_byInput, TravelGroupUncheckedCreateWithoutCreated_byInput> | TravelGroupCreateWithoutCreated_byInput[] | TravelGroupUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutCreated_byInput | TravelGroupCreateOrConnectWithoutCreated_byInput[]
+    createMany?: TravelGroupCreateManyCreated_byInputEnvelope
+    connect?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+  }
+
+  export type GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutSet_byInput, GroupMeetingPointUncheckedCreateWithoutSet_byInput> | GroupMeetingPointCreateWithoutSet_byInput[] | GroupMeetingPointUncheckedCreateWithoutSet_byInput[]
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutSet_byInput | GroupMeetingPointCreateOrConnectWithoutSet_byInput[]
+    createMany?: GroupMeetingPointCreateManySet_byInputEnvelope
+    connect?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+  }
+
+  export type GroupMemberUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<GroupMemberCreateWithoutUserInput, GroupMemberUncheckedCreateWithoutUserInput> | GroupMemberCreateWithoutUserInput[] | GroupMemberUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutUserInput | GroupMemberCreateOrConnectWithoutUserInput[]
+    createMany?: GroupMemberCreateManyUserInputEnvelope
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+  }
+
+  export type GroupInviteUncheckedCreateNestedManyWithoutInviterInput = {
+    create?: XOR<GroupInviteCreateWithoutInviterInput, GroupInviteUncheckedCreateWithoutInviterInput> | GroupInviteCreateWithoutInviterInput[] | GroupInviteUncheckedCreateWithoutInviterInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviterInput | GroupInviteCreateOrConnectWithoutInviterInput[]
+    createMany?: GroupInviteCreateManyInviterInputEnvelope
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+  }
+
+  export type GroupInviteUncheckedCreateNestedManyWithoutInviteeInput = {
+    create?: XOR<GroupInviteCreateWithoutInviteeInput, GroupInviteUncheckedCreateWithoutInviteeInput> | GroupInviteCreateWithoutInviteeInput[] | GroupInviteUncheckedCreateWithoutInviteeInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviteeInput | GroupInviteCreateOrConnectWithoutInviteeInput[]
+    createMany?: GroupInviteCreateManyInviteeInputEnvelope
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+  }
+
+  export type UserLocationUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserLocationCreateWithoutUserInput, UserLocationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserLocationCreateOrConnectWithoutUserInput
+    connect?: UserLocationWhereUniqueInput
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -34665,6 +42383,86 @@ export namespace Prisma {
     deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
   }
 
+  export type TravelGroupUpdateManyWithoutCreated_byNestedInput = {
+    create?: XOR<TravelGroupCreateWithoutCreated_byInput, TravelGroupUncheckedCreateWithoutCreated_byInput> | TravelGroupCreateWithoutCreated_byInput[] | TravelGroupUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutCreated_byInput | TravelGroupCreateOrConnectWithoutCreated_byInput[]
+    upsert?: TravelGroupUpsertWithWhereUniqueWithoutCreated_byInput | TravelGroupUpsertWithWhereUniqueWithoutCreated_byInput[]
+    createMany?: TravelGroupCreateManyCreated_byInputEnvelope
+    set?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    disconnect?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    delete?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    connect?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    update?: TravelGroupUpdateWithWhereUniqueWithoutCreated_byInput | TravelGroupUpdateWithWhereUniqueWithoutCreated_byInput[]
+    updateMany?: TravelGroupUpdateManyWithWhereWithoutCreated_byInput | TravelGroupUpdateManyWithWhereWithoutCreated_byInput[]
+    deleteMany?: TravelGroupScalarWhereInput | TravelGroupScalarWhereInput[]
+  }
+
+  export type GroupMeetingPointUpdateManyWithoutSet_byNestedInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutSet_byInput, GroupMeetingPointUncheckedCreateWithoutSet_byInput> | GroupMeetingPointCreateWithoutSet_byInput[] | GroupMeetingPointUncheckedCreateWithoutSet_byInput[]
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutSet_byInput | GroupMeetingPointCreateOrConnectWithoutSet_byInput[]
+    upsert?: GroupMeetingPointUpsertWithWhereUniqueWithoutSet_byInput | GroupMeetingPointUpsertWithWhereUniqueWithoutSet_byInput[]
+    createMany?: GroupMeetingPointCreateManySet_byInputEnvelope
+    set?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    disconnect?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    delete?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    connect?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    update?: GroupMeetingPointUpdateWithWhereUniqueWithoutSet_byInput | GroupMeetingPointUpdateWithWhereUniqueWithoutSet_byInput[]
+    updateMany?: GroupMeetingPointUpdateManyWithWhereWithoutSet_byInput | GroupMeetingPointUpdateManyWithWhereWithoutSet_byInput[]
+    deleteMany?: GroupMeetingPointScalarWhereInput | GroupMeetingPointScalarWhereInput[]
+  }
+
+  export type GroupMemberUpdateManyWithoutUserNestedInput = {
+    create?: XOR<GroupMemberCreateWithoutUserInput, GroupMemberUncheckedCreateWithoutUserInput> | GroupMemberCreateWithoutUserInput[] | GroupMemberUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutUserInput | GroupMemberCreateOrConnectWithoutUserInput[]
+    upsert?: GroupMemberUpsertWithWhereUniqueWithoutUserInput | GroupMemberUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: GroupMemberCreateManyUserInputEnvelope
+    set?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    disconnect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    delete?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    update?: GroupMemberUpdateWithWhereUniqueWithoutUserInput | GroupMemberUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: GroupMemberUpdateManyWithWhereWithoutUserInput | GroupMemberUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: GroupMemberScalarWhereInput | GroupMemberScalarWhereInput[]
+  }
+
+  export type GroupInviteUpdateManyWithoutInviterNestedInput = {
+    create?: XOR<GroupInviteCreateWithoutInviterInput, GroupInviteUncheckedCreateWithoutInviterInput> | GroupInviteCreateWithoutInviterInput[] | GroupInviteUncheckedCreateWithoutInviterInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviterInput | GroupInviteCreateOrConnectWithoutInviterInput[]
+    upsert?: GroupInviteUpsertWithWhereUniqueWithoutInviterInput | GroupInviteUpsertWithWhereUniqueWithoutInviterInput[]
+    createMany?: GroupInviteCreateManyInviterInputEnvelope
+    set?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    disconnect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    delete?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    update?: GroupInviteUpdateWithWhereUniqueWithoutInviterInput | GroupInviteUpdateWithWhereUniqueWithoutInviterInput[]
+    updateMany?: GroupInviteUpdateManyWithWhereWithoutInviterInput | GroupInviteUpdateManyWithWhereWithoutInviterInput[]
+    deleteMany?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+  }
+
+  export type GroupInviteUpdateManyWithoutInviteeNestedInput = {
+    create?: XOR<GroupInviteCreateWithoutInviteeInput, GroupInviteUncheckedCreateWithoutInviteeInput> | GroupInviteCreateWithoutInviteeInput[] | GroupInviteUncheckedCreateWithoutInviteeInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviteeInput | GroupInviteCreateOrConnectWithoutInviteeInput[]
+    upsert?: GroupInviteUpsertWithWhereUniqueWithoutInviteeInput | GroupInviteUpsertWithWhereUniqueWithoutInviteeInput[]
+    createMany?: GroupInviteCreateManyInviteeInputEnvelope
+    set?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    disconnect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    delete?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    update?: GroupInviteUpdateWithWhereUniqueWithoutInviteeInput | GroupInviteUpdateWithWhereUniqueWithoutInviteeInput[]
+    updateMany?: GroupInviteUpdateManyWithWhereWithoutInviteeInput | GroupInviteUpdateManyWithWhereWithoutInviteeInput[]
+    deleteMany?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+  }
+
+  export type UserLocationUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserLocationCreateWithoutUserInput, UserLocationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserLocationCreateOrConnectWithoutUserInput
+    upsert?: UserLocationUpsertWithoutUserInput
+    disconnect?: UserLocationWhereInput | boolean
+    delete?: UserLocationWhereInput | boolean
+    connect?: UserLocationWhereUniqueInput
+    update?: XOR<XOR<UserLocationUpdateToOneWithWhereWithoutUserInput, UserLocationUpdateWithoutUserInput>, UserLocationUncheckedUpdateWithoutUserInput>
+  }
+
   export type PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<PasswordResetTokenCreateWithoutUserInput, PasswordResetTokenUncheckedCreateWithoutUserInput> | PasswordResetTokenCreateWithoutUserInput[] | PasswordResetTokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: PasswordResetTokenCreateOrConnectWithoutUserInput | PasswordResetTokenCreateOrConnectWithoutUserInput[]
@@ -34799,6 +42597,86 @@ export namespace Prisma {
     update?: PushSubscriptionUpdateWithWhereUniqueWithoutUserInput | PushSubscriptionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: PushSubscriptionUpdateManyWithWhereWithoutUserInput | PushSubscriptionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+  }
+
+  export type TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput = {
+    create?: XOR<TravelGroupCreateWithoutCreated_byInput, TravelGroupUncheckedCreateWithoutCreated_byInput> | TravelGroupCreateWithoutCreated_byInput[] | TravelGroupUncheckedCreateWithoutCreated_byInput[]
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutCreated_byInput | TravelGroupCreateOrConnectWithoutCreated_byInput[]
+    upsert?: TravelGroupUpsertWithWhereUniqueWithoutCreated_byInput | TravelGroupUpsertWithWhereUniqueWithoutCreated_byInput[]
+    createMany?: TravelGroupCreateManyCreated_byInputEnvelope
+    set?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    disconnect?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    delete?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    connect?: TravelGroupWhereUniqueInput | TravelGroupWhereUniqueInput[]
+    update?: TravelGroupUpdateWithWhereUniqueWithoutCreated_byInput | TravelGroupUpdateWithWhereUniqueWithoutCreated_byInput[]
+    updateMany?: TravelGroupUpdateManyWithWhereWithoutCreated_byInput | TravelGroupUpdateManyWithWhereWithoutCreated_byInput[]
+    deleteMany?: TravelGroupScalarWhereInput | TravelGroupScalarWhereInput[]
+  }
+
+  export type GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutSet_byInput, GroupMeetingPointUncheckedCreateWithoutSet_byInput> | GroupMeetingPointCreateWithoutSet_byInput[] | GroupMeetingPointUncheckedCreateWithoutSet_byInput[]
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutSet_byInput | GroupMeetingPointCreateOrConnectWithoutSet_byInput[]
+    upsert?: GroupMeetingPointUpsertWithWhereUniqueWithoutSet_byInput | GroupMeetingPointUpsertWithWhereUniqueWithoutSet_byInput[]
+    createMany?: GroupMeetingPointCreateManySet_byInputEnvelope
+    set?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    disconnect?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    delete?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    connect?: GroupMeetingPointWhereUniqueInput | GroupMeetingPointWhereUniqueInput[]
+    update?: GroupMeetingPointUpdateWithWhereUniqueWithoutSet_byInput | GroupMeetingPointUpdateWithWhereUniqueWithoutSet_byInput[]
+    updateMany?: GroupMeetingPointUpdateManyWithWhereWithoutSet_byInput | GroupMeetingPointUpdateManyWithWhereWithoutSet_byInput[]
+    deleteMany?: GroupMeetingPointScalarWhereInput | GroupMeetingPointScalarWhereInput[]
+  }
+
+  export type GroupMemberUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<GroupMemberCreateWithoutUserInput, GroupMemberUncheckedCreateWithoutUserInput> | GroupMemberCreateWithoutUserInput[] | GroupMemberUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutUserInput | GroupMemberCreateOrConnectWithoutUserInput[]
+    upsert?: GroupMemberUpsertWithWhereUniqueWithoutUserInput | GroupMemberUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: GroupMemberCreateManyUserInputEnvelope
+    set?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    disconnect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    delete?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    update?: GroupMemberUpdateWithWhereUniqueWithoutUserInput | GroupMemberUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: GroupMemberUpdateManyWithWhereWithoutUserInput | GroupMemberUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: GroupMemberScalarWhereInput | GroupMemberScalarWhereInput[]
+  }
+
+  export type GroupInviteUncheckedUpdateManyWithoutInviterNestedInput = {
+    create?: XOR<GroupInviteCreateWithoutInviterInput, GroupInviteUncheckedCreateWithoutInviterInput> | GroupInviteCreateWithoutInviterInput[] | GroupInviteUncheckedCreateWithoutInviterInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviterInput | GroupInviteCreateOrConnectWithoutInviterInput[]
+    upsert?: GroupInviteUpsertWithWhereUniqueWithoutInviterInput | GroupInviteUpsertWithWhereUniqueWithoutInviterInput[]
+    createMany?: GroupInviteCreateManyInviterInputEnvelope
+    set?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    disconnect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    delete?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    update?: GroupInviteUpdateWithWhereUniqueWithoutInviterInput | GroupInviteUpdateWithWhereUniqueWithoutInviterInput[]
+    updateMany?: GroupInviteUpdateManyWithWhereWithoutInviterInput | GroupInviteUpdateManyWithWhereWithoutInviterInput[]
+    deleteMany?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+  }
+
+  export type GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput = {
+    create?: XOR<GroupInviteCreateWithoutInviteeInput, GroupInviteUncheckedCreateWithoutInviteeInput> | GroupInviteCreateWithoutInviteeInput[] | GroupInviteUncheckedCreateWithoutInviteeInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutInviteeInput | GroupInviteCreateOrConnectWithoutInviteeInput[]
+    upsert?: GroupInviteUpsertWithWhereUniqueWithoutInviteeInput | GroupInviteUpsertWithWhereUniqueWithoutInviteeInput[]
+    createMany?: GroupInviteCreateManyInviteeInputEnvelope
+    set?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    disconnect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    delete?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    update?: GroupInviteUpdateWithWhereUniqueWithoutInviteeInput | GroupInviteUpdateWithWhereUniqueWithoutInviteeInput[]
+    updateMany?: GroupInviteUpdateManyWithWhereWithoutInviteeInput | GroupInviteUpdateManyWithWhereWithoutInviteeInput[]
+    deleteMany?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+  }
+
+  export type UserLocationUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserLocationCreateWithoutUserInput, UserLocationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserLocationCreateOrConnectWithoutUserInput
+    upsert?: UserLocationUpsertWithoutUserInput
+    disconnect?: UserLocationWhereInput | boolean
+    delete?: UserLocationWhereInput | boolean
+    connect?: UserLocationWhereUniqueInput
+    update?: XOR<XOR<UserLocationUpdateToOneWithWhereWithoutUserInput, UserLocationUpdateWithoutUserInput>, UserLocationUncheckedUpdateWithoutUserInput>
   }
 
   export type UserCreateNestedOneWithoutPassword_reset_tokensInput = {
@@ -35576,6 +43454,264 @@ export namespace Prisma {
     set?: $Enums.JobStatus
   }
 
+  export type UserCreateNestedOneWithoutCreated_groupsInput = {
+    create?: XOR<UserCreateWithoutCreated_groupsInput, UserUncheckedCreateWithoutCreated_groupsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreated_groupsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type GroupMemberCreateNestedManyWithoutGroupInput = {
+    create?: XOR<GroupMemberCreateWithoutGroupInput, GroupMemberUncheckedCreateWithoutGroupInput> | GroupMemberCreateWithoutGroupInput[] | GroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutGroupInput | GroupMemberCreateOrConnectWithoutGroupInput[]
+    createMany?: GroupMemberCreateManyGroupInputEnvelope
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+  }
+
+  export type GroupInviteCreateNestedManyWithoutGroupInput = {
+    create?: XOR<GroupInviteCreateWithoutGroupInput, GroupInviteUncheckedCreateWithoutGroupInput> | GroupInviteCreateWithoutGroupInput[] | GroupInviteUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutGroupInput | GroupInviteCreateOrConnectWithoutGroupInput[]
+    createMany?: GroupInviteCreateManyGroupInputEnvelope
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+  }
+
+  export type GroupMeetingPointCreateNestedOneWithoutGroupInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutGroupInput, GroupMeetingPointUncheckedCreateWithoutGroupInput>
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutGroupInput
+    connect?: GroupMeetingPointWhereUniqueInput
+  }
+
+  export type GroupMemberUncheckedCreateNestedManyWithoutGroupInput = {
+    create?: XOR<GroupMemberCreateWithoutGroupInput, GroupMemberUncheckedCreateWithoutGroupInput> | GroupMemberCreateWithoutGroupInput[] | GroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutGroupInput | GroupMemberCreateOrConnectWithoutGroupInput[]
+    createMany?: GroupMemberCreateManyGroupInputEnvelope
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+  }
+
+  export type GroupInviteUncheckedCreateNestedManyWithoutGroupInput = {
+    create?: XOR<GroupInviteCreateWithoutGroupInput, GroupInviteUncheckedCreateWithoutGroupInput> | GroupInviteCreateWithoutGroupInput[] | GroupInviteUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutGroupInput | GroupInviteCreateOrConnectWithoutGroupInput[]
+    createMany?: GroupInviteCreateManyGroupInputEnvelope
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+  }
+
+  export type GroupMeetingPointUncheckedCreateNestedOneWithoutGroupInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutGroupInput, GroupMeetingPointUncheckedCreateWithoutGroupInput>
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutGroupInput
+    connect?: GroupMeetingPointWhereUniqueInput
+  }
+
+  export type UserUpdateOneWithoutCreated_groupsNestedInput = {
+    create?: XOR<UserCreateWithoutCreated_groupsInput, UserUncheckedCreateWithoutCreated_groupsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreated_groupsInput
+    upsert?: UserUpsertWithoutCreated_groupsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreated_groupsInput, UserUpdateWithoutCreated_groupsInput>, UserUncheckedUpdateWithoutCreated_groupsInput>
+  }
+
+  export type GroupMemberUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<GroupMemberCreateWithoutGroupInput, GroupMemberUncheckedCreateWithoutGroupInput> | GroupMemberCreateWithoutGroupInput[] | GroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutGroupInput | GroupMemberCreateOrConnectWithoutGroupInput[]
+    upsert?: GroupMemberUpsertWithWhereUniqueWithoutGroupInput | GroupMemberUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: GroupMemberCreateManyGroupInputEnvelope
+    set?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    disconnect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    delete?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    update?: GroupMemberUpdateWithWhereUniqueWithoutGroupInput | GroupMemberUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: GroupMemberUpdateManyWithWhereWithoutGroupInput | GroupMemberUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: GroupMemberScalarWhereInput | GroupMemberScalarWhereInput[]
+  }
+
+  export type GroupInviteUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<GroupInviteCreateWithoutGroupInput, GroupInviteUncheckedCreateWithoutGroupInput> | GroupInviteCreateWithoutGroupInput[] | GroupInviteUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutGroupInput | GroupInviteCreateOrConnectWithoutGroupInput[]
+    upsert?: GroupInviteUpsertWithWhereUniqueWithoutGroupInput | GroupInviteUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: GroupInviteCreateManyGroupInputEnvelope
+    set?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    disconnect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    delete?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    update?: GroupInviteUpdateWithWhereUniqueWithoutGroupInput | GroupInviteUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: GroupInviteUpdateManyWithWhereWithoutGroupInput | GroupInviteUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+  }
+
+  export type GroupMeetingPointUpdateOneWithoutGroupNestedInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutGroupInput, GroupMeetingPointUncheckedCreateWithoutGroupInput>
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutGroupInput
+    upsert?: GroupMeetingPointUpsertWithoutGroupInput
+    disconnect?: GroupMeetingPointWhereInput | boolean
+    delete?: GroupMeetingPointWhereInput | boolean
+    connect?: GroupMeetingPointWhereUniqueInput
+    update?: XOR<XOR<GroupMeetingPointUpdateToOneWithWhereWithoutGroupInput, GroupMeetingPointUpdateWithoutGroupInput>, GroupMeetingPointUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type GroupMemberUncheckedUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<GroupMemberCreateWithoutGroupInput, GroupMemberUncheckedCreateWithoutGroupInput> | GroupMemberCreateWithoutGroupInput[] | GroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupMemberCreateOrConnectWithoutGroupInput | GroupMemberCreateOrConnectWithoutGroupInput[]
+    upsert?: GroupMemberUpsertWithWhereUniqueWithoutGroupInput | GroupMemberUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: GroupMemberCreateManyGroupInputEnvelope
+    set?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    disconnect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    delete?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    connect?: GroupMemberWhereUniqueInput | GroupMemberWhereUniqueInput[]
+    update?: GroupMemberUpdateWithWhereUniqueWithoutGroupInput | GroupMemberUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: GroupMemberUpdateManyWithWhereWithoutGroupInput | GroupMemberUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: GroupMemberScalarWhereInput | GroupMemberScalarWhereInput[]
+  }
+
+  export type GroupInviteUncheckedUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<GroupInviteCreateWithoutGroupInput, GroupInviteUncheckedCreateWithoutGroupInput> | GroupInviteCreateWithoutGroupInput[] | GroupInviteUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: GroupInviteCreateOrConnectWithoutGroupInput | GroupInviteCreateOrConnectWithoutGroupInput[]
+    upsert?: GroupInviteUpsertWithWhereUniqueWithoutGroupInput | GroupInviteUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: GroupInviteCreateManyGroupInputEnvelope
+    set?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    disconnect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    delete?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    connect?: GroupInviteWhereUniqueInput | GroupInviteWhereUniqueInput[]
+    update?: GroupInviteUpdateWithWhereUniqueWithoutGroupInput | GroupInviteUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: GroupInviteUpdateManyWithWhereWithoutGroupInput | GroupInviteUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+  }
+
+  export type GroupMeetingPointUncheckedUpdateOneWithoutGroupNestedInput = {
+    create?: XOR<GroupMeetingPointCreateWithoutGroupInput, GroupMeetingPointUncheckedCreateWithoutGroupInput>
+    connectOrCreate?: GroupMeetingPointCreateOrConnectWithoutGroupInput
+    upsert?: GroupMeetingPointUpsertWithoutGroupInput
+    disconnect?: GroupMeetingPointWhereInput | boolean
+    delete?: GroupMeetingPointWhereInput | boolean
+    connect?: GroupMeetingPointWhereUniqueInput
+    update?: XOR<XOR<GroupMeetingPointUpdateToOneWithWhereWithoutGroupInput, GroupMeetingPointUpdateWithoutGroupInput>, GroupMeetingPointUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type TravelGroupCreateNestedOneWithoutMeeting_pointInput = {
+    create?: XOR<TravelGroupCreateWithoutMeeting_pointInput, TravelGroupUncheckedCreateWithoutMeeting_pointInput>
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutMeeting_pointInput
+    connect?: TravelGroupWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutMeeting_points_setInput = {
+    create?: XOR<UserCreateWithoutMeeting_points_setInput, UserUncheckedCreateWithoutMeeting_points_setInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMeeting_points_setInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type TravelGroupUpdateOneRequiredWithoutMeeting_pointNestedInput = {
+    create?: XOR<TravelGroupCreateWithoutMeeting_pointInput, TravelGroupUncheckedCreateWithoutMeeting_pointInput>
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutMeeting_pointInput
+    upsert?: TravelGroupUpsertWithoutMeeting_pointInput
+    connect?: TravelGroupWhereUniqueInput
+    update?: XOR<XOR<TravelGroupUpdateToOneWithWhereWithoutMeeting_pointInput, TravelGroupUpdateWithoutMeeting_pointInput>, TravelGroupUncheckedUpdateWithoutMeeting_pointInput>
+  }
+
+  export type UserUpdateOneWithoutMeeting_points_setNestedInput = {
+    create?: XOR<UserCreateWithoutMeeting_points_setInput, UserUncheckedCreateWithoutMeeting_points_setInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMeeting_points_setInput
+    upsert?: UserUpsertWithoutMeeting_points_setInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutMeeting_points_setInput, UserUpdateWithoutMeeting_points_setInput>, UserUncheckedUpdateWithoutMeeting_points_setInput>
+  }
+
+  export type TravelGroupCreateNestedOneWithoutMembersInput = {
+    create?: XOR<TravelGroupCreateWithoutMembersInput, TravelGroupUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutMembersInput
+    connect?: TravelGroupWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutGroup_membershipsInput = {
+    create?: XOR<UserCreateWithoutGroup_membershipsInput, UserUncheckedCreateWithoutGroup_membershipsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGroup_membershipsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type EnumGroupRoleFieldUpdateOperationsInput = {
+    set?: $Enums.GroupRole
+  }
+
+  export type TravelGroupUpdateOneRequiredWithoutMembersNestedInput = {
+    create?: XOR<TravelGroupCreateWithoutMembersInput, TravelGroupUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutMembersInput
+    upsert?: TravelGroupUpsertWithoutMembersInput
+    connect?: TravelGroupWhereUniqueInput
+    update?: XOR<XOR<TravelGroupUpdateToOneWithWhereWithoutMembersInput, TravelGroupUpdateWithoutMembersInput>, TravelGroupUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutGroup_membershipsNestedInput = {
+    create?: XOR<UserCreateWithoutGroup_membershipsInput, UserUncheckedCreateWithoutGroup_membershipsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGroup_membershipsInput
+    upsert?: UserUpsertWithoutGroup_membershipsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutGroup_membershipsInput, UserUpdateWithoutGroup_membershipsInput>, UserUncheckedUpdateWithoutGroup_membershipsInput>
+  }
+
+  export type TravelGroupCreateNestedOneWithoutInvitesInput = {
+    create?: XOR<TravelGroupCreateWithoutInvitesInput, TravelGroupUncheckedCreateWithoutInvitesInput>
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutInvitesInput
+    connect?: TravelGroupWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutSent_group_invitesInput = {
+    create?: XOR<UserCreateWithoutSent_group_invitesInput, UserUncheckedCreateWithoutSent_group_invitesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSent_group_invitesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutReceived_group_invitesInput = {
+    create?: XOR<UserCreateWithoutReceived_group_invitesInput, UserUncheckedCreateWithoutReceived_group_invitesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutReceived_group_invitesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type EnumGroupInviteStatusFieldUpdateOperationsInput = {
+    set?: $Enums.GroupInviteStatus
+  }
+
+  export type TravelGroupUpdateOneRequiredWithoutInvitesNestedInput = {
+    create?: XOR<TravelGroupCreateWithoutInvitesInput, TravelGroupUncheckedCreateWithoutInvitesInput>
+    connectOrCreate?: TravelGroupCreateOrConnectWithoutInvitesInput
+    upsert?: TravelGroupUpsertWithoutInvitesInput
+    connect?: TravelGroupWhereUniqueInput
+    update?: XOR<XOR<TravelGroupUpdateToOneWithWhereWithoutInvitesInput, TravelGroupUpdateWithoutInvitesInput>, TravelGroupUncheckedUpdateWithoutInvitesInput>
+  }
+
+  export type UserUpdateOneWithoutSent_group_invitesNestedInput = {
+    create?: XOR<UserCreateWithoutSent_group_invitesInput, UserUncheckedCreateWithoutSent_group_invitesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSent_group_invitesInput
+    upsert?: UserUpsertWithoutSent_group_invitesInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSent_group_invitesInput, UserUpdateWithoutSent_group_invitesInput>, UserUncheckedUpdateWithoutSent_group_invitesInput>
+  }
+
+  export type UserUpdateOneWithoutReceived_group_invitesNestedInput = {
+    create?: XOR<UserCreateWithoutReceived_group_invitesInput, UserUncheckedCreateWithoutReceived_group_invitesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutReceived_group_invitesInput
+    upsert?: UserUpsertWithoutReceived_group_invitesInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutReceived_group_invitesInput, UserUpdateWithoutReceived_group_invitesInput>, UserUncheckedUpdateWithoutReceived_group_invitesInput>
+  }
+
+  export type UserCreateNestedOneWithoutLocationInput = {
+    create?: XOR<UserCreateWithoutLocationInput, UserUncheckedCreateWithoutLocationInput>
+    connectOrCreate?: UserCreateOrConnectWithoutLocationInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutLocationNestedInput = {
+    create?: XOR<UserCreateWithoutLocationInput, UserUncheckedCreateWithoutLocationInput>
+    connectOrCreate?: UserCreateOrConnectWithoutLocationInput
+    upsert?: UserUpsertWithoutLocationInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutLocationInput, UserUpdateWithoutLocationInput>, UserUncheckedUpdateWithoutLocationInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -36110,6 +44246,40 @@ export namespace Prisma {
     _max?: NestedEnumJobStatusFilter<$PrismaModel>
   }
 
+  export type NestedEnumGroupRoleFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupRole | EnumGroupRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupRoleFilter<$PrismaModel> | $Enums.GroupRole
+  }
+
+  export type NestedEnumGroupRoleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupRole | EnumGroupRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupRole[] | ListEnumGroupRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupRoleWithAggregatesFilter<$PrismaModel> | $Enums.GroupRole
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumGroupRoleFilter<$PrismaModel>
+    _max?: NestedEnumGroupRoleFilter<$PrismaModel>
+  }
+
+  export type NestedEnumGroupInviteStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupInviteStatus | EnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupInviteStatusFilter<$PrismaModel> | $Enums.GroupInviteStatus
+  }
+
+  export type NestedEnumGroupInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.GroupInviteStatus | EnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.GroupInviteStatus[] | ListEnumGroupInviteStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumGroupInviteStatusWithAggregatesFilter<$PrismaModel> | $Enums.GroupInviteStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumGroupInviteStatusFilter<$PrismaModel>
+    _max?: NestedEnumGroupInviteStatusFilter<$PrismaModel>
+  }
+
   export type PasswordResetTokenCreateWithoutUserInput = {
     id?: string
     token_hash: string
@@ -36459,6 +44629,185 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type TravelGroupCreateWithoutCreated_byInput = {
+    id?: string
+    name: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    members?: GroupMemberCreateNestedManyWithoutGroupInput
+    invites?: GroupInviteCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupUncheckedCreateWithoutCreated_byInput = {
+    id?: string
+    name: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    members?: GroupMemberUncheckedCreateNestedManyWithoutGroupInput
+    invites?: GroupInviteUncheckedCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointUncheckedCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupCreateOrConnectWithoutCreated_byInput = {
+    where: TravelGroupWhereUniqueInput
+    create: XOR<TravelGroupCreateWithoutCreated_byInput, TravelGroupUncheckedCreateWithoutCreated_byInput>
+  }
+
+  export type TravelGroupCreateManyCreated_byInputEnvelope = {
+    data: TravelGroupCreateManyCreated_byInput | TravelGroupCreateManyCreated_byInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GroupMeetingPointCreateWithoutSet_byInput = {
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    updated_at?: Date | string
+    group: TravelGroupCreateNestedOneWithoutMeeting_pointInput
+  }
+
+  export type GroupMeetingPointUncheckedCreateWithoutSet_byInput = {
+    group_uuid: string
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    updated_at?: Date | string
+  }
+
+  export type GroupMeetingPointCreateOrConnectWithoutSet_byInput = {
+    where: GroupMeetingPointWhereUniqueInput
+    create: XOR<GroupMeetingPointCreateWithoutSet_byInput, GroupMeetingPointUncheckedCreateWithoutSet_byInput>
+  }
+
+  export type GroupMeetingPointCreateManySet_byInputEnvelope = {
+    data: GroupMeetingPointCreateManySet_byInput | GroupMeetingPointCreateManySet_byInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GroupMemberCreateWithoutUserInput = {
+    id?: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+    group: TravelGroupCreateNestedOneWithoutMembersInput
+  }
+
+  export type GroupMemberUncheckedCreateWithoutUserInput = {
+    id?: string
+    group_uuid: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GroupMemberCreateOrConnectWithoutUserInput = {
+    where: GroupMemberWhereUniqueInput
+    create: XOR<GroupMemberCreateWithoutUserInput, GroupMemberUncheckedCreateWithoutUserInput>
+  }
+
+  export type GroupMemberCreateManyUserInputEnvelope = {
+    data: GroupMemberCreateManyUserInput | GroupMemberCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GroupInviteCreateWithoutInviterInput = {
+    id?: string
+    phone: string
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+    group: TravelGroupCreateNestedOneWithoutInvitesInput
+    invitee?: UserCreateNestedOneWithoutReceived_group_invitesInput
+  }
+
+  export type GroupInviteUncheckedCreateWithoutInviterInput = {
+    id?: string
+    group_uuid: string
+    phone: string
+    invitee_uuid?: string | null
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type GroupInviteCreateOrConnectWithoutInviterInput = {
+    where: GroupInviteWhereUniqueInput
+    create: XOR<GroupInviteCreateWithoutInviterInput, GroupInviteUncheckedCreateWithoutInviterInput>
+  }
+
+  export type GroupInviteCreateManyInviterInputEnvelope = {
+    data: GroupInviteCreateManyInviterInput | GroupInviteCreateManyInviterInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GroupInviteCreateWithoutInviteeInput = {
+    id?: string
+    phone: string
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+    group: TravelGroupCreateNestedOneWithoutInvitesInput
+    inviter?: UserCreateNestedOneWithoutSent_group_invitesInput
+  }
+
+  export type GroupInviteUncheckedCreateWithoutInviteeInput = {
+    id?: string
+    group_uuid: string
+    inviter_uuid?: string | null
+    phone: string
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type GroupInviteCreateOrConnectWithoutInviteeInput = {
+    where: GroupInviteWhereUniqueInput
+    create: XOR<GroupInviteCreateWithoutInviteeInput, GroupInviteUncheckedCreateWithoutInviteeInput>
+  }
+
+  export type GroupInviteCreateManyInviteeInputEnvelope = {
+    data: GroupInviteCreateManyInviteeInput | GroupInviteCreateManyInviteeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserLocationCreateWithoutUserInput = {
+    lat: number
+    lng: number
+    accuracy?: number | null
+    heading?: number | null
+    updated_at?: Date | string
+  }
+
+  export type UserLocationUncheckedCreateWithoutUserInput = {
+    lat: number
+    lng: number
+    accuracy?: number | null
+    heading?: number | null
+    updated_at?: Date | string
+  }
+
+  export type UserLocationCreateOrConnectWithoutUserInput = {
+    where: UserLocationWhereUniqueInput
+    create: XOR<UserLocationCreateWithoutUserInput, UserLocationUncheckedCreateWithoutUserInput>
+  }
+
   export type PasswordResetTokenUpsertWithWhereUniqueWithoutUserInput = {
     where: PasswordResetTokenWhereUniqueInput
     update: XOR<PasswordResetTokenUpdateWithoutUserInput, PasswordResetTokenUncheckedUpdateWithoutUserInput>
@@ -36790,6 +45139,168 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"PushSubscription"> | Date | string
   }
 
+  export type TravelGroupUpsertWithWhereUniqueWithoutCreated_byInput = {
+    where: TravelGroupWhereUniqueInput
+    update: XOR<TravelGroupUpdateWithoutCreated_byInput, TravelGroupUncheckedUpdateWithoutCreated_byInput>
+    create: XOR<TravelGroupCreateWithoutCreated_byInput, TravelGroupUncheckedCreateWithoutCreated_byInput>
+  }
+
+  export type TravelGroupUpdateWithWhereUniqueWithoutCreated_byInput = {
+    where: TravelGroupWhereUniqueInput
+    data: XOR<TravelGroupUpdateWithoutCreated_byInput, TravelGroupUncheckedUpdateWithoutCreated_byInput>
+  }
+
+  export type TravelGroupUpdateManyWithWhereWithoutCreated_byInput = {
+    where: TravelGroupScalarWhereInput
+    data: XOR<TravelGroupUpdateManyMutationInput, TravelGroupUncheckedUpdateManyWithoutCreated_byInput>
+  }
+
+  export type TravelGroupScalarWhereInput = {
+    AND?: TravelGroupScalarWhereInput | TravelGroupScalarWhereInput[]
+    OR?: TravelGroupScalarWhereInput[]
+    NOT?: TravelGroupScalarWhereInput | TravelGroupScalarWhereInput[]
+    id?: StringFilter<"TravelGroup"> | string
+    name?: StringFilter<"TravelGroup"> | string
+    created_by_uuid?: StringNullableFilter<"TravelGroup"> | string | null
+    created_at?: DateTimeFilter<"TravelGroup"> | Date | string
+    updated_at?: DateTimeFilter<"TravelGroup"> | Date | string
+  }
+
+  export type GroupMeetingPointUpsertWithWhereUniqueWithoutSet_byInput = {
+    where: GroupMeetingPointWhereUniqueInput
+    update: XOR<GroupMeetingPointUpdateWithoutSet_byInput, GroupMeetingPointUncheckedUpdateWithoutSet_byInput>
+    create: XOR<GroupMeetingPointCreateWithoutSet_byInput, GroupMeetingPointUncheckedCreateWithoutSet_byInput>
+  }
+
+  export type GroupMeetingPointUpdateWithWhereUniqueWithoutSet_byInput = {
+    where: GroupMeetingPointWhereUniqueInput
+    data: XOR<GroupMeetingPointUpdateWithoutSet_byInput, GroupMeetingPointUncheckedUpdateWithoutSet_byInput>
+  }
+
+  export type GroupMeetingPointUpdateManyWithWhereWithoutSet_byInput = {
+    where: GroupMeetingPointScalarWhereInput
+    data: XOR<GroupMeetingPointUpdateManyMutationInput, GroupMeetingPointUncheckedUpdateManyWithoutSet_byInput>
+  }
+
+  export type GroupMeetingPointScalarWhereInput = {
+    AND?: GroupMeetingPointScalarWhereInput | GroupMeetingPointScalarWhereInput[]
+    OR?: GroupMeetingPointScalarWhereInput[]
+    NOT?: GroupMeetingPointScalarWhereInput | GroupMeetingPointScalarWhereInput[]
+    group_uuid?: StringFilter<"GroupMeetingPoint"> | string
+    name?: StringFilter<"GroupMeetingPoint"> | string
+    lat?: FloatFilter<"GroupMeetingPoint"> | number
+    lng?: FloatFilter<"GroupMeetingPoint"> | number
+    address?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    place_id?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    google_place_id?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    set_by_uuid?: StringNullableFilter<"GroupMeetingPoint"> | string | null
+    updated_at?: DateTimeFilter<"GroupMeetingPoint"> | Date | string
+  }
+
+  export type GroupMemberUpsertWithWhereUniqueWithoutUserInput = {
+    where: GroupMemberWhereUniqueInput
+    update: XOR<GroupMemberUpdateWithoutUserInput, GroupMemberUncheckedUpdateWithoutUserInput>
+    create: XOR<GroupMemberCreateWithoutUserInput, GroupMemberUncheckedCreateWithoutUserInput>
+  }
+
+  export type GroupMemberUpdateWithWhereUniqueWithoutUserInput = {
+    where: GroupMemberWhereUniqueInput
+    data: XOR<GroupMemberUpdateWithoutUserInput, GroupMemberUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GroupMemberUpdateManyWithWhereWithoutUserInput = {
+    where: GroupMemberScalarWhereInput
+    data: XOR<GroupMemberUpdateManyMutationInput, GroupMemberUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type GroupMemberScalarWhereInput = {
+    AND?: GroupMemberScalarWhereInput | GroupMemberScalarWhereInput[]
+    OR?: GroupMemberScalarWhereInput[]
+    NOT?: GroupMemberScalarWhereInput | GroupMemberScalarWhereInput[]
+    id?: StringFilter<"GroupMember"> | string
+    group_uuid?: StringFilter<"GroupMember"> | string
+    user_uuid?: StringFilter<"GroupMember"> | string
+    role?: EnumGroupRoleFilter<"GroupMember"> | $Enums.GroupRole
+    sharing_enabled?: BoolFilter<"GroupMember"> | boolean
+    joined_at?: DateTimeFilter<"GroupMember"> | Date | string
+    updated_at?: DateTimeFilter<"GroupMember"> | Date | string
+  }
+
+  export type GroupInviteUpsertWithWhereUniqueWithoutInviterInput = {
+    where: GroupInviteWhereUniqueInput
+    update: XOR<GroupInviteUpdateWithoutInviterInput, GroupInviteUncheckedUpdateWithoutInviterInput>
+    create: XOR<GroupInviteCreateWithoutInviterInput, GroupInviteUncheckedCreateWithoutInviterInput>
+  }
+
+  export type GroupInviteUpdateWithWhereUniqueWithoutInviterInput = {
+    where: GroupInviteWhereUniqueInput
+    data: XOR<GroupInviteUpdateWithoutInviterInput, GroupInviteUncheckedUpdateWithoutInviterInput>
+  }
+
+  export type GroupInviteUpdateManyWithWhereWithoutInviterInput = {
+    where: GroupInviteScalarWhereInput
+    data: XOR<GroupInviteUpdateManyMutationInput, GroupInviteUncheckedUpdateManyWithoutInviterInput>
+  }
+
+  export type GroupInviteScalarWhereInput = {
+    AND?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+    OR?: GroupInviteScalarWhereInput[]
+    NOT?: GroupInviteScalarWhereInput | GroupInviteScalarWhereInput[]
+    id?: StringFilter<"GroupInvite"> | string
+    group_uuid?: StringFilter<"GroupInvite"> | string
+    inviter_uuid?: StringNullableFilter<"GroupInvite"> | string | null
+    phone?: StringFilter<"GroupInvite"> | string
+    invitee_uuid?: StringNullableFilter<"GroupInvite"> | string | null
+    token?: StringFilter<"GroupInvite"> | string
+    status?: EnumGroupInviteStatusFilter<"GroupInvite"> | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFilter<"GroupInvite"> | Date | string
+    responded_at?: DateTimeNullableFilter<"GroupInvite"> | Date | string | null
+    created_at?: DateTimeFilter<"GroupInvite"> | Date | string
+  }
+
+  export type GroupInviteUpsertWithWhereUniqueWithoutInviteeInput = {
+    where: GroupInviteWhereUniqueInput
+    update: XOR<GroupInviteUpdateWithoutInviteeInput, GroupInviteUncheckedUpdateWithoutInviteeInput>
+    create: XOR<GroupInviteCreateWithoutInviteeInput, GroupInviteUncheckedCreateWithoutInviteeInput>
+  }
+
+  export type GroupInviteUpdateWithWhereUniqueWithoutInviteeInput = {
+    where: GroupInviteWhereUniqueInput
+    data: XOR<GroupInviteUpdateWithoutInviteeInput, GroupInviteUncheckedUpdateWithoutInviteeInput>
+  }
+
+  export type GroupInviteUpdateManyWithWhereWithoutInviteeInput = {
+    where: GroupInviteScalarWhereInput
+    data: XOR<GroupInviteUpdateManyMutationInput, GroupInviteUncheckedUpdateManyWithoutInviteeInput>
+  }
+
+  export type UserLocationUpsertWithoutUserInput = {
+    update: XOR<UserLocationUpdateWithoutUserInput, UserLocationUncheckedUpdateWithoutUserInput>
+    create: XOR<UserLocationCreateWithoutUserInput, UserLocationUncheckedCreateWithoutUserInput>
+    where?: UserLocationWhereInput
+  }
+
+  export type UserLocationUpdateToOneWithWhereWithoutUserInput = {
+    where?: UserLocationWhereInput
+    data: XOR<UserLocationUpdateWithoutUserInput, UserLocationUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UserLocationUpdateWithoutUserInput = {
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
+    heading?: NullableFloatFieldUpdateOperationsInput | number | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserLocationUncheckedUpdateWithoutUserInput = {
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
+    heading?: NullableFloatFieldUpdateOperationsInput | number | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateWithoutPassword_reset_tokensInput = {
     id?: string
     email: string
@@ -36808,6 +45319,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPassword_reset_tokensInput = {
@@ -36828,6 +45345,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPassword_reset_tokensInput = {
@@ -36864,6 +45387,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPassword_reset_tokensInput = {
@@ -36884,6 +45413,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRefresh_tokensInput = {
@@ -36904,6 +45439,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRefresh_tokensInput = {
@@ -36924,6 +45465,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRefresh_tokensInput = {
@@ -36960,6 +45507,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefresh_tokensInput = {
@@ -36980,6 +45533,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutPreferenceInput = {
@@ -37000,6 +45559,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferenceInput = {
@@ -37020,6 +45585,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferenceInput = {
@@ -37056,6 +45627,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferenceInput = {
@@ -37076,6 +45653,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutPush_subscriptionsInput = {
@@ -37096,6 +45679,12 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPush_subscriptionsInput = {
@@ -37116,6 +45705,12 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPush_subscriptionsInput = {
@@ -37152,6 +45747,12 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPush_subscriptionsInput = {
@@ -37172,6 +45773,12 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type JournalPhotoCreateWithoutDocumentInput = {
@@ -37860,6 +46467,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutListsInput = {
@@ -37880,6 +46493,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutListsInput = {
@@ -37950,6 +46569,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutListsInput = {
@@ -37970,6 +46595,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type PlaceListItemUpsertWithWhereUniqueWithoutListInput = {
@@ -38210,6 +46841,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutUser_placesInput = {
@@ -38230,6 +46867,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutUser_placesInput = {
@@ -38333,6 +46976,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutUser_placesInput = {
@@ -38353,6 +47002,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type PlaceUpsertWithoutUser_placesInput = {
@@ -38446,6 +47101,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJournal_photosInput = {
@@ -38466,6 +47127,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJournal_photosInput = {
@@ -38598,6 +47265,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJournal_photosInput = {
@@ -38618,6 +47291,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type PlaceUpsertWithoutPhotosInput = {
@@ -38746,6 +47425,12 @@ export namespace Prisma {
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRoutesInput = {
@@ -38766,6 +47451,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRoutesInput = {
@@ -38802,6 +47493,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRoutesInput = {
@@ -38822,6 +47519,12 @@ export namespace Prisma {
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutConversationsInput = {
@@ -38842,6 +47545,12 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutConversationsInput = {
@@ -38862,6 +47571,12 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutConversationsInput = {
@@ -39007,6 +47722,12 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -39027,6 +47748,12 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type PlaceUpsertWithoutConversationsInput = {
@@ -39216,6 +47943,12 @@ export namespace Prisma {
     routes?: RouteCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOffline_packsInput = {
@@ -39236,6 +47969,12 @@ export namespace Prisma {
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
     push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOffline_packsInput = {
@@ -39272,6 +48011,12 @@ export namespace Prisma {
     routes?: RouteUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOffline_packsInput = {
@@ -39292,6 +48037,1054 @@ export namespace Prisma {
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
     push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutCreated_groupsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    lists?: PlaceListCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
+    routes?: RouteCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutCreated_groupsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    lists?: PlaceListUncheckedCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceUncheckedCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
+    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutCreated_groupsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCreated_groupsInput, UserUncheckedCreateWithoutCreated_groupsInput>
+  }
+
+  export type GroupMemberCreateWithoutGroupInput = {
+    id?: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+    user: UserCreateNestedOneWithoutGroup_membershipsInput
+  }
+
+  export type GroupMemberUncheckedCreateWithoutGroupInput = {
+    id?: string
+    user_uuid: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GroupMemberCreateOrConnectWithoutGroupInput = {
+    where: GroupMemberWhereUniqueInput
+    create: XOR<GroupMemberCreateWithoutGroupInput, GroupMemberUncheckedCreateWithoutGroupInput>
+  }
+
+  export type GroupMemberCreateManyGroupInputEnvelope = {
+    data: GroupMemberCreateManyGroupInput | GroupMemberCreateManyGroupInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GroupInviteCreateWithoutGroupInput = {
+    id?: string
+    phone: string
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+    inviter?: UserCreateNestedOneWithoutSent_group_invitesInput
+    invitee?: UserCreateNestedOneWithoutReceived_group_invitesInput
+  }
+
+  export type GroupInviteUncheckedCreateWithoutGroupInput = {
+    id?: string
+    inviter_uuid?: string | null
+    phone: string
+    invitee_uuid?: string | null
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type GroupInviteCreateOrConnectWithoutGroupInput = {
+    where: GroupInviteWhereUniqueInput
+    create: XOR<GroupInviteCreateWithoutGroupInput, GroupInviteUncheckedCreateWithoutGroupInput>
+  }
+
+  export type GroupInviteCreateManyGroupInputEnvelope = {
+    data: GroupInviteCreateManyGroupInput | GroupInviteCreateManyGroupInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GroupMeetingPointCreateWithoutGroupInput = {
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    updated_at?: Date | string
+    set_by?: UserCreateNestedOneWithoutMeeting_points_setInput
+  }
+
+  export type GroupMeetingPointUncheckedCreateWithoutGroupInput = {
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    set_by_uuid?: string | null
+    updated_at?: Date | string
+  }
+
+  export type GroupMeetingPointCreateOrConnectWithoutGroupInput = {
+    where: GroupMeetingPointWhereUniqueInput
+    create: XOR<GroupMeetingPointCreateWithoutGroupInput, GroupMeetingPointUncheckedCreateWithoutGroupInput>
+  }
+
+  export type UserUpsertWithoutCreated_groupsInput = {
+    update: XOR<UserUpdateWithoutCreated_groupsInput, UserUncheckedUpdateWithoutCreated_groupsInput>
+    create: XOR<UserCreateWithoutCreated_groupsInput, UserUncheckedCreateWithoutCreated_groupsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCreated_groupsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCreated_groupsInput, UserUncheckedUpdateWithoutCreated_groupsInput>
+  }
+
+  export type UserUpdateWithoutCreated_groupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
+    routes?: RouteUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCreated_groupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
+    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type GroupMemberUpsertWithWhereUniqueWithoutGroupInput = {
+    where: GroupMemberWhereUniqueInput
+    update: XOR<GroupMemberUpdateWithoutGroupInput, GroupMemberUncheckedUpdateWithoutGroupInput>
+    create: XOR<GroupMemberCreateWithoutGroupInput, GroupMemberUncheckedCreateWithoutGroupInput>
+  }
+
+  export type GroupMemberUpdateWithWhereUniqueWithoutGroupInput = {
+    where: GroupMemberWhereUniqueInput
+    data: XOR<GroupMemberUpdateWithoutGroupInput, GroupMemberUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type GroupMemberUpdateManyWithWhereWithoutGroupInput = {
+    where: GroupMemberScalarWhereInput
+    data: XOR<GroupMemberUpdateManyMutationInput, GroupMemberUncheckedUpdateManyWithoutGroupInput>
+  }
+
+  export type GroupInviteUpsertWithWhereUniqueWithoutGroupInput = {
+    where: GroupInviteWhereUniqueInput
+    update: XOR<GroupInviteUpdateWithoutGroupInput, GroupInviteUncheckedUpdateWithoutGroupInput>
+    create: XOR<GroupInviteCreateWithoutGroupInput, GroupInviteUncheckedCreateWithoutGroupInput>
+  }
+
+  export type GroupInviteUpdateWithWhereUniqueWithoutGroupInput = {
+    where: GroupInviteWhereUniqueInput
+    data: XOR<GroupInviteUpdateWithoutGroupInput, GroupInviteUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type GroupInviteUpdateManyWithWhereWithoutGroupInput = {
+    where: GroupInviteScalarWhereInput
+    data: XOR<GroupInviteUpdateManyMutationInput, GroupInviteUncheckedUpdateManyWithoutGroupInput>
+  }
+
+  export type GroupMeetingPointUpsertWithoutGroupInput = {
+    update: XOR<GroupMeetingPointUpdateWithoutGroupInput, GroupMeetingPointUncheckedUpdateWithoutGroupInput>
+    create: XOR<GroupMeetingPointCreateWithoutGroupInput, GroupMeetingPointUncheckedCreateWithoutGroupInput>
+    where?: GroupMeetingPointWhereInput
+  }
+
+  export type GroupMeetingPointUpdateToOneWithWhereWithoutGroupInput = {
+    where?: GroupMeetingPointWhereInput
+    data: XOR<GroupMeetingPointUpdateWithoutGroupInput, GroupMeetingPointUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type GroupMeetingPointUpdateWithoutGroupInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    set_by?: UserUpdateOneWithoutMeeting_points_setNestedInput
+  }
+
+  export type GroupMeetingPointUncheckedUpdateWithoutGroupInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    set_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelGroupCreateWithoutMeeting_pointInput = {
+    id?: string
+    name: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    created_by?: UserCreateNestedOneWithoutCreated_groupsInput
+    members?: GroupMemberCreateNestedManyWithoutGroupInput
+    invites?: GroupInviteCreateNestedManyWithoutGroupInput
+  }
+
+  export type TravelGroupUncheckedCreateWithoutMeeting_pointInput = {
+    id?: string
+    name: string
+    created_by_uuid?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    members?: GroupMemberUncheckedCreateNestedManyWithoutGroupInput
+    invites?: GroupInviteUncheckedCreateNestedManyWithoutGroupInput
+  }
+
+  export type TravelGroupCreateOrConnectWithoutMeeting_pointInput = {
+    where: TravelGroupWhereUniqueInput
+    create: XOR<TravelGroupCreateWithoutMeeting_pointInput, TravelGroupUncheckedCreateWithoutMeeting_pointInput>
+  }
+
+  export type UserCreateWithoutMeeting_points_setInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    lists?: PlaceListCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
+    routes?: RouteCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutMeeting_points_setInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    lists?: PlaceListUncheckedCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceUncheckedCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
+    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutMeeting_points_setInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutMeeting_points_setInput, UserUncheckedCreateWithoutMeeting_points_setInput>
+  }
+
+  export type TravelGroupUpsertWithoutMeeting_pointInput = {
+    update: XOR<TravelGroupUpdateWithoutMeeting_pointInput, TravelGroupUncheckedUpdateWithoutMeeting_pointInput>
+    create: XOR<TravelGroupCreateWithoutMeeting_pointInput, TravelGroupUncheckedCreateWithoutMeeting_pointInput>
+    where?: TravelGroupWhereInput
+  }
+
+  export type TravelGroupUpdateToOneWithWhereWithoutMeeting_pointInput = {
+    where?: TravelGroupWhereInput
+    data: XOR<TravelGroupUpdateWithoutMeeting_pointInput, TravelGroupUncheckedUpdateWithoutMeeting_pointInput>
+  }
+
+  export type TravelGroupUpdateWithoutMeeting_pointInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    created_by?: UserUpdateOneWithoutCreated_groupsNestedInput
+    members?: GroupMemberUpdateManyWithoutGroupNestedInput
+    invites?: GroupInviteUpdateManyWithoutGroupNestedInput
+  }
+
+  export type TravelGroupUncheckedUpdateWithoutMeeting_pointInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: GroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+    invites?: GroupInviteUncheckedUpdateManyWithoutGroupNestedInput
+  }
+
+  export type UserUpsertWithoutMeeting_points_setInput = {
+    update: XOR<UserUpdateWithoutMeeting_points_setInput, UserUncheckedUpdateWithoutMeeting_points_setInput>
+    create: XOR<UserCreateWithoutMeeting_points_setInput, UserUncheckedCreateWithoutMeeting_points_setInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutMeeting_points_setInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutMeeting_points_setInput, UserUncheckedUpdateWithoutMeeting_points_setInput>
+  }
+
+  export type UserUpdateWithoutMeeting_points_setInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
+    routes?: RouteUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutMeeting_points_setInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
+    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type TravelGroupCreateWithoutMembersInput = {
+    id?: string
+    name: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    created_by?: UserCreateNestedOneWithoutCreated_groupsInput
+    invites?: GroupInviteCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupUncheckedCreateWithoutMembersInput = {
+    id?: string
+    name: string
+    created_by_uuid?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    invites?: GroupInviteUncheckedCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointUncheckedCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupCreateOrConnectWithoutMembersInput = {
+    where: TravelGroupWhereUniqueInput
+    create: XOR<TravelGroupCreateWithoutMembersInput, TravelGroupUncheckedCreateWithoutMembersInput>
+  }
+
+  export type UserCreateWithoutGroup_membershipsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    lists?: PlaceListCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
+    routes?: RouteCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutGroup_membershipsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    lists?: PlaceListUncheckedCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceUncheckedCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
+    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutGroup_membershipsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutGroup_membershipsInput, UserUncheckedCreateWithoutGroup_membershipsInput>
+  }
+
+  export type TravelGroupUpsertWithoutMembersInput = {
+    update: XOR<TravelGroupUpdateWithoutMembersInput, TravelGroupUncheckedUpdateWithoutMembersInput>
+    create: XOR<TravelGroupCreateWithoutMembersInput, TravelGroupUncheckedCreateWithoutMembersInput>
+    where?: TravelGroupWhereInput
+  }
+
+  export type TravelGroupUpdateToOneWithWhereWithoutMembersInput = {
+    where?: TravelGroupWhereInput
+    data: XOR<TravelGroupUpdateWithoutMembersInput, TravelGroupUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type TravelGroupUpdateWithoutMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    created_by?: UserUpdateOneWithoutCreated_groupsNestedInput
+    invites?: GroupInviteUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUpdateOneWithoutGroupNestedInput
+  }
+
+  export type TravelGroupUncheckedUpdateWithoutMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    invites?: GroupInviteUncheckedUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUncheckedUpdateOneWithoutGroupNestedInput
+  }
+
+  export type UserUpsertWithoutGroup_membershipsInput = {
+    update: XOR<UserUpdateWithoutGroup_membershipsInput, UserUncheckedUpdateWithoutGroup_membershipsInput>
+    create: XOR<UserCreateWithoutGroup_membershipsInput, UserUncheckedCreateWithoutGroup_membershipsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutGroup_membershipsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutGroup_membershipsInput, UserUncheckedUpdateWithoutGroup_membershipsInput>
+  }
+
+  export type UserUpdateWithoutGroup_membershipsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
+    routes?: RouteUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutGroup_membershipsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
+    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type TravelGroupCreateWithoutInvitesInput = {
+    id?: string
+    name: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    created_by?: UserCreateNestedOneWithoutCreated_groupsInput
+    members?: GroupMemberCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupUncheckedCreateWithoutInvitesInput = {
+    id?: string
+    name: string
+    created_by_uuid?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    members?: GroupMemberUncheckedCreateNestedManyWithoutGroupInput
+    meeting_point?: GroupMeetingPointUncheckedCreateNestedOneWithoutGroupInput
+  }
+
+  export type TravelGroupCreateOrConnectWithoutInvitesInput = {
+    where: TravelGroupWhereUniqueInput
+    create: XOR<TravelGroupCreateWithoutInvitesInput, TravelGroupUncheckedCreateWithoutInvitesInput>
+  }
+
+  export type UserCreateWithoutSent_group_invitesInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    lists?: PlaceListCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
+    routes?: RouteCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutSent_group_invitesInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    lists?: PlaceListUncheckedCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceUncheckedCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
+    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutSent_group_invitesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSent_group_invitesInput, UserUncheckedCreateWithoutSent_group_invitesInput>
+  }
+
+  export type UserCreateWithoutReceived_group_invitesInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    lists?: PlaceListCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
+    routes?: RouteCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    location?: UserLocationCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutReceived_group_invitesInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    lists?: PlaceListUncheckedCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceUncheckedCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
+    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    location?: UserLocationUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutReceived_group_invitesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutReceived_group_invitesInput, UserUncheckedCreateWithoutReceived_group_invitesInput>
+  }
+
+  export type TravelGroupUpsertWithoutInvitesInput = {
+    update: XOR<TravelGroupUpdateWithoutInvitesInput, TravelGroupUncheckedUpdateWithoutInvitesInput>
+    create: XOR<TravelGroupCreateWithoutInvitesInput, TravelGroupUncheckedCreateWithoutInvitesInput>
+    where?: TravelGroupWhereInput
+  }
+
+  export type TravelGroupUpdateToOneWithWhereWithoutInvitesInput = {
+    where?: TravelGroupWhereInput
+    data: XOR<TravelGroupUpdateWithoutInvitesInput, TravelGroupUncheckedUpdateWithoutInvitesInput>
+  }
+
+  export type TravelGroupUpdateWithoutInvitesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    created_by?: UserUpdateOneWithoutCreated_groupsNestedInput
+    members?: GroupMemberUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUpdateOneWithoutGroupNestedInput
+  }
+
+  export type TravelGroupUncheckedUpdateWithoutInvitesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_by_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: GroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUncheckedUpdateOneWithoutGroupNestedInput
+  }
+
+  export type UserUpsertWithoutSent_group_invitesInput = {
+    update: XOR<UserUpdateWithoutSent_group_invitesInput, UserUncheckedUpdateWithoutSent_group_invitesInput>
+    create: XOR<UserCreateWithoutSent_group_invitesInput, UserUncheckedCreateWithoutSent_group_invitesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSent_group_invitesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSent_group_invitesInput, UserUncheckedUpdateWithoutSent_group_invitesInput>
+  }
+
+  export type UserUpdateWithoutSent_group_invitesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
+    routes?: RouteUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSent_group_invitesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
+    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUpsertWithoutReceived_group_invitesInput = {
+    update: XOR<UserUpdateWithoutReceived_group_invitesInput, UserUncheckedUpdateWithoutReceived_group_invitesInput>
+    create: XOR<UserCreateWithoutReceived_group_invitesInput, UserUncheckedCreateWithoutReceived_group_invitesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutReceived_group_invitesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutReceived_group_invitesInput, UserUncheckedUpdateWithoutReceived_group_invitesInput>
+  }
+
+  export type UserUpdateWithoutReceived_group_invitesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
+    routes?: RouteUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    location?: UserLocationUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutReceived_group_invitesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
+    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    location?: UserLocationUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutLocationInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    lists?: PlaceListCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoCreateNestedManyWithoutUserInput
+    routes?: RouteCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteCreateNestedManyWithoutInviteeInput
+  }
+
+  export type UserUncheckedCreateWithoutLocationInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    password: string
+    display_name?: string | null
+    role: $Enums.AuthRole
+    created_at?: Date | string
+    updated_at?: Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    refresh_tokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    lists?: PlaceListUncheckedCreateNestedManyWithoutUserInput
+    user_places?: UserPlaceUncheckedCreateNestedManyWithoutUserInput
+    journal_photos?: JournalPhotoUncheckedCreateNestedManyWithoutUserInput
+    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
+    conversations?: PlaceConversationUncheckedCreateNestedManyWithoutUserInput
+    offline_packs?: OfflinePackUncheckedCreateNestedManyWithoutUserInput
+    push_subscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    created_groups?: TravelGroupUncheckedCreateNestedManyWithoutCreated_byInput
+    meeting_points_set?: GroupMeetingPointUncheckedCreateNestedManyWithoutSet_byInput
+    group_memberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    sent_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviterInput
+    received_group_invites?: GroupInviteUncheckedCreateNestedManyWithoutInviteeInput
+  }
+
+  export type UserCreateOrConnectWithoutLocationInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutLocationInput, UserUncheckedCreateWithoutLocationInput>
+  }
+
+  export type UserUpsertWithoutLocationInput = {
+    update: XOR<UserUpdateWithoutLocationInput, UserUncheckedUpdateWithoutLocationInput>
+    create: XOR<UserCreateWithoutLocationInput, UserUncheckedCreateWithoutLocationInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutLocationInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutLocationInput, UserUncheckedUpdateWithoutLocationInput>
+  }
+
+  export type UserUpdateWithoutLocationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUpdateManyWithoutUserNestedInput
+    routes?: RouteUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUpdateManyWithoutInviteeNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutLocationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    display_name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    password_reset_tokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    refresh_tokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    lists?: PlaceListUncheckedUpdateManyWithoutUserNestedInput
+    user_places?: UserPlaceUncheckedUpdateManyWithoutUserNestedInput
+    journal_photos?: JournalPhotoUncheckedUpdateManyWithoutUserNestedInput
+    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
+    conversations?: PlaceConversationUncheckedUpdateManyWithoutUserNestedInput
+    offline_packs?: OfflinePackUncheckedUpdateManyWithoutUserNestedInput
+    push_subscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    created_groups?: TravelGroupUncheckedUpdateManyWithoutCreated_byNestedInput
+    meeting_points_set?: GroupMeetingPointUncheckedUpdateManyWithoutSet_byNestedInput
+    group_memberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    sent_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviterNestedInput
+    received_group_invites?: GroupInviteUncheckedUpdateManyWithoutInviteeNestedInput
   }
 
   export type PasswordResetTokenCreateManyUserInput = {
@@ -39402,6 +49195,57 @@ export namespace Prisma {
     last_rain_alert_at?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
+  }
+
+  export type TravelGroupCreateManyCreated_byInput = {
+    id?: string
+    name: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GroupMeetingPointCreateManySet_byInput = {
+    group_uuid: string
+    name: string
+    lat: number
+    lng: number
+    address?: string | null
+    place_id?: string | null
+    google_place_id?: string | null
+    updated_at?: Date | string
+  }
+
+  export type GroupMemberCreateManyUserInput = {
+    id?: string
+    group_uuid: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GroupInviteCreateManyInviterInput = {
+    id?: string
+    group_uuid: string
+    phone: string
+    invitee_uuid?: string | null
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type GroupInviteCreateManyInviteeInput = {
+    id?: string
+    group_uuid: string
+    inviter_uuid?: string | null
+    phone: string
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
   }
 
   export type PasswordResetTokenUpdateWithoutUserInput = {
@@ -39736,6 +49580,165 @@ export namespace Prisma {
     last_rain_alert_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelGroupUpdateWithoutCreated_byInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: GroupMemberUpdateManyWithoutGroupNestedInput
+    invites?: GroupInviteUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUpdateOneWithoutGroupNestedInput
+  }
+
+  export type TravelGroupUncheckedUpdateWithoutCreated_byInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: GroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+    invites?: GroupInviteUncheckedUpdateManyWithoutGroupNestedInput
+    meeting_point?: GroupMeetingPointUncheckedUpdateOneWithoutGroupNestedInput
+  }
+
+  export type TravelGroupUncheckedUpdateManyWithoutCreated_byInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMeetingPointUpdateWithoutSet_byInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: TravelGroupUpdateOneRequiredWithoutMeeting_pointNestedInput
+  }
+
+  export type GroupMeetingPointUncheckedUpdateWithoutSet_byInput = {
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMeetingPointUncheckedUpdateManyWithoutSet_byInput = {
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    lat?: FloatFieldUpdateOperationsInput | number
+    lng?: FloatFieldUpdateOperationsInput | number
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    google_place_id?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMemberUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: TravelGroupUpdateOneRequiredWithoutMembersNestedInput
+  }
+
+  export type GroupMemberUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMemberUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteUpdateWithoutInviterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: TravelGroupUpdateOneRequiredWithoutInvitesNestedInput
+    invitee?: UserUpdateOneWithoutReceived_group_invitesNestedInput
+  }
+
+  export type GroupInviteUncheckedUpdateWithoutInviterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    invitee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteUncheckedUpdateManyWithoutInviterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    invitee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteUpdateWithoutInviteeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: TravelGroupUpdateOneRequiredWithoutInvitesNestedInput
+    inviter?: UserUpdateOneWithoutSent_group_invitesNestedInput
+  }
+
+  export type GroupInviteUncheckedUpdateWithoutInviteeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    inviter_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteUncheckedUpdateManyWithoutInviteeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    group_uuid?: StringFieldUpdateOperationsInput | string
+    inviter_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PlaceSourceSnapshotCreateManyPlaceInput = {
@@ -40109,6 +50112,90 @@ export namespace Prisma {
     tokens_in?: NullableIntFieldUpdateOperationsInput | number | null
     tokens_out?: NullableIntFieldUpdateOperationsInput | number | null
     latency_ms?: NullableIntFieldUpdateOperationsInput | number | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMemberCreateManyGroupInput = {
+    id?: string
+    user_uuid: string
+    role?: $Enums.GroupRole
+    sharing_enabled?: boolean
+    joined_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type GroupInviteCreateManyGroupInput = {
+    id?: string
+    inviter_uuid?: string | null
+    phone: string
+    invitee_uuid?: string | null
+    token: string
+    status?: $Enums.GroupInviteStatus
+    expires_at: Date | string
+    responded_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type GroupMemberUpdateWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutGroup_membershipsNestedInput
+  }
+
+  export type GroupMemberUncheckedUpdateWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupMemberUncheckedUpdateManyWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumGroupRoleFieldUpdateOperationsInput | $Enums.GroupRole
+    sharing_enabled?: BoolFieldUpdateOperationsInput | boolean
+    joined_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteUpdateWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    inviter?: UserUpdateOneWithoutSent_group_invitesNestedInput
+    invitee?: UserUpdateOneWithoutReceived_group_invitesNestedInput
+  }
+
+  export type GroupInviteUncheckedUpdateWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    inviter_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    invitee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GroupInviteUncheckedUpdateManyWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    inviter_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    invitee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    token?: StringFieldUpdateOperationsInput | string
+    status?: EnumGroupInviteStatusFieldUpdateOperationsInput | $Enums.GroupInviteStatus
+    expires_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    responded_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

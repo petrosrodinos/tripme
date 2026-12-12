@@ -109,6 +109,19 @@ enum OfflinePackStatus {
   FAILED
 }
 
+enum GroupRole {
+  OWNER
+  MEMBER
+}
+
+enum GroupInviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REVOKED
+  EXPIRED
+}
+
 // ───────────────────────── Accounts ─────────────────────────
 
 model User {
@@ -122,16 +135,22 @@ model User {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  password_reset_tokens PasswordResetToken[]
-  refresh_tokens        RefreshToken[]
-  preference            UserPreference?
-  lists                 PlaceList[]
-  user_places           UserPlace[]
-  journal_photos        JournalPhoto[]
-  routes                Route[]
-  conversations         PlaceConversation[]
-  offline_packs         OfflinePack[]
-  push_subscriptions    PushSubscription[]
+  password_reset_tokens  PasswordResetToken[]
+  refresh_tokens         RefreshToken[]
+  preference             UserPreference?
+  lists                  PlaceList[]
+  user_places            UserPlace[]
+  journal_photos         JournalPhoto[]
+  routes                 Route[]
+  conversations          PlaceConversation[]
+  offline_packs          OfflinePack[]
+  push_subscriptions     PushSubscription[]
+  created_groups         TravelGroup[]        @relation("GroupCreator")
+  meeting_points_set     GroupMeetingPoint[]  @relation("MeetingPointSetter")
+  group_memberships      GroupMember[]
+  sent_group_invites     GroupInvite[]        @relation("GroupInviter")
+  received_group_invites GroupInvite[]        @relation("GroupInvitee")
+  location               UserLocation?
 
   @@index([email])
   @@index([phone])
@@ -563,4 +582,99 @@ model AuditLog {
   @@index([actor_uuid, created_at])
   @@index([action, created_at])
   @@map("audit_logs")
+}
+
+// ───────────────────────── Travel groups ─────────────────────────
+
+model TravelGroup {
+  id              String   @id @default(uuid())
+  name            String
+  created_by_uuid String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  created_by    User?              @relation("GroupCreator", fields: [created_by_uuid], references: [id], onDelete: SetNull)
+  members       GroupMember[]
+  invites       GroupInvite[]
+  meeting_point GroupMeetingPoint?
+
+  @@map("travel_groups")
+}
+
+/// Where a travel group agreed to meet. One per group; any member can set, move or clear it.
+model GroupMeetingPoint {
+  group_uuid      String   @id
+  name            String
+  lat             Float
+  lng             Float
+  /// Short address or area, shown under the name.
+  address         String?
+  /// Internal place id when picked from search (opens the place sheet).
+  place_id        String?
+  google_place_id String?
+  set_by_uuid     String?
+  updated_at      DateTime @updatedAt
+
+  group  TravelGroup @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
+  set_by User?       @relation("MeetingPointSetter", fields: [set_by_uuid], references: [id], onDelete: SetNull)
+
+  @@map("group_meeting_points")
+}
+
+model GroupMember {
+  id              String    @id @default(uuid())
+  group_uuid      String
+  user_uuid       String
+  role            GroupRole @default(MEMBER)
+  /// The member chose to share their live location with this group.
+  sharing_enabled Boolean   @default(false)
+  joined_at       DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  group TravelGroup @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
+  user  User        @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@unique([group_uuid, user_uuid])
+  @@index([user_uuid])
+  @@map("group_members")
+}
+
+model GroupInvite {
+  id           String            @id @default(uuid())
+  group_uuid   String
+  inviter_uuid String?
+  /// E.164 phone number the invite was sent to.
+  phone        String
+  /// Set when the phone belongs to a registered user (now or after they add it).
+  invitee_uuid String?
+  /// Secret for the shareable join link.
+  token        String            @unique
+  status       GroupInviteStatus @default(PENDING)
+  expires_at   DateTime
+  responded_at DateTime?
+  created_at   DateTime          @default(now())
+
+  group   TravelGroup @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
+  inviter User?       @relation("GroupInviter", fields: [inviter_uuid], references: [id], onDelete: SetNull)
+  invitee User?       @relation("GroupInvitee", fields: [invitee_uuid], references: [id], onDelete: SetNull)
+
+  @@index([group_uuid, status])
+  @@index([phone, status])
+  @@index([invitee_uuid, status])
+  @@map("group_invites")
+}
+
+/// Last known position of a user who shares their location with at least one group.
+model UserLocation {
+  user_uuid  String   @id
+  lat        Float
+  lng        Float
+  accuracy   Float?
+  heading    Float?
+  updated_at DateTime @updatedAt
+
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@index([updated_at])
+  @@map("user_locations")
 }

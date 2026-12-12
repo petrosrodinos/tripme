@@ -1,9 +1,12 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { ApiError } from "@/config/api/axios";
+import { DEFAULT_PHONE_COUNTRY } from "@/lib/phone";
 import { Button } from "@/components/ui/button";
 import { useSignup } from "@/features/auth/hooks/use-auth";
 import { Routes } from "@/routes/routes";
@@ -11,8 +14,16 @@ import { SignUpSchema, type SignUpFormValues } from "../validation-schemas/auth"
 import { AuthCard } from "../components/auth-card";
 
 export default function SignUpPage() {
-    const { mutate, isPending } = useSignup();
-    const form = useForm<SignUpFormValues>({ resolver: zodResolver(SignUpSchema), defaultValues: { display_name: "", email: "", password: "" } });
+    const location = useLocation();
+    const form = useForm<SignUpFormValues>({ resolver: zodResolver(SignUpSchema), defaultValues: { display_name: "", email: "", phone: "", password: "" } });
+    const { mutate, isPending } = useSignup({
+        onError: (error) => {
+            if (error instanceof ApiError && error.code === "phone_taken") {
+                form.setError("phone", { message: error.message });
+                return true;
+            }
+        },
+    });
 
     return (
         <AuthCard
@@ -21,14 +32,14 @@ export default function SignUpPage() {
             footer={
                 <>
                     Already have an account?{" "}
-                    <Link to={Routes.auth.sign_in} className="font-medium text-primary hover:underline">
+                    <Link to={Routes.auth.sign_in} state={location.state} className="font-medium text-primary hover:underline">
                         Sign in
                     </Link>
                 </>
             }
         >
             <Form {...form}>
-                <form onSubmit={form.handleSubmit((d) => mutate({ ...d, display_name: d.display_name || undefined }))} className="flex flex-col gap-4" noValidate>
+                <form onSubmit={form.handleSubmit((d) => mutate({ ...d, display_name: d.display_name || undefined, phone: d.phone || undefined }))} className="flex flex-col gap-4" noValidate>
                     <FormField
                         control={form.control}
                         name="display_name"
@@ -51,6 +62,22 @@ export default function SignUpPage() {
                                 <FormControl>
                                     <Input type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" {...field} />
                                 </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>
+                                    Phone <span className="font-normal text-muted-text">(optional)</span>
+                                </FormLabel>
+                                <FormControl>
+                                    <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="tel" placeholder="Phone number" {...field} />
+                                </FormControl>
+                                <FormDescription>Lets travel companions invite you to their groups.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}

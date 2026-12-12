@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { MapPinOff } from "lucide-react";
 import { requestLocation } from "@/hooks/use-location-tracking";
 import { LocationPermissions, useLocationStore } from "@/stores/location";
+import { showPermissionHelp } from "@/stores/permission-help";
 
 /** "Location off — exploring around X" (§3.2). */
 export const LocationBanner: FC = () => {
@@ -28,9 +29,9 @@ export const LocationBanner: FC = () => {
                     Turn on
                 </button>
             ) : (
-                <span className="px-2 caption text-muted-text" title="Allow location for this site in your browser settings">
-                    Blocked in browser
-                </span>
+                <button type="button" onClick={() => showPermissionHelp("location")} className="h-8 rounded-md px-2 font-medium text-primary hover:bg-primary-soft">
+                    How to allow
+                </button>
             )}
         </div>
     );

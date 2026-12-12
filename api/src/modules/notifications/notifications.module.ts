@@ -8,5 +8,6 @@ import { RainAlertsService } from './rain-alerts.service';
     imports: [WeatherModule],
     controllers: [NotificationsController],
     providers: [NotificationsService, RainAlertsService],
+    exports: [NotificationsService],
 })
 export class NotificationsModule {}

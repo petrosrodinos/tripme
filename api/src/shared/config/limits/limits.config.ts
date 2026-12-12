@@ -65,6 +65,18 @@ export const Limits = {
         quietBeforeHour: 8,
         quietFromHour: 21,
     },
+    groups: {
+        /** Groups a user can belong to. */
+        maxPerUser: 20,
+        maxMembers: 30,
+        nameMax: 60,
+        invitesPerHour: 20,
+        inviteTtlMs: 7 * 24 * 60 * 60 * 1000,
+        /** Location updates closer together than this are ignored. */
+        locationMinIntervalMs: 4000,
+        /** Last positions older than this are deleted. */
+        locationRetentionMs: 7 * 24 * 60 * 60 * 1000,
+    },
     weather: { cacheTtlMs: 30 * 60 * 1000, gridCellMeters: 10000 },
     offline: { maxPacks: 10, maxPlacesPerPack: 300, buildsPerDay: 5, expiryDays: 30, maxSideKm: 20, pageSize: 50 },
     rateLimits: {

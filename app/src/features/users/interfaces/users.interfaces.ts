@@ -29,6 +29,7 @@ export type UpdatePreferencesInput = Partial<Omit<Preferences, "supported_langua
 export interface Me {
     id: string;
     email: string;
+    phone: string | null;
     display_name: string | null;
     role: RoleType;
     created_at: string;

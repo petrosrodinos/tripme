@@ -1,11 +1,15 @@
 import { ConfigService } from '@nestjs/config';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import * as bcrypt from 'bcrypt';
 import { Prisma } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AuditActions, AuditService } from '@/core/audit/audit.service';
 import { RateLimitService } from '@/shared/services/rate-limit/rate-limit.service';
 import { DEFAULT_LIST_NAME } from '@/modules/lists/lists.constants';
+import { UserEvents, type UserPhoneSetEvent } from '@/modules/users/users.events';
+import { ErrorCodes } from '@/shared/config/error-codes';
+import { isPhoneConflict } from '@/shared/utils/phone/phone.utils';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
 import { TokenService } from './token.service';
@@ -23,6 +27,7 @@ export class EmailAuthService {
         private readonly audit: AuditService,
         private readonly rateLimit: RateLimitService,
         private readonly config: ConfigService,
+        private readonly events: EventEmitter2,
     ) {}
 
     /** Accounts listed in ADMIN_EMAILS get the ADMIN role (bootstrap for operators). */
@@ -41,7 +46,13 @@ export class EmailAuthService {
         try {
             user = await this.prisma.$transaction(async (tx) => {
                 const created = await tx.user.create({
-                    data: { email: dto.email, password: hashedPassword, role: this.isAdminEmail(dto.email) ? AuthRoles.ADMIN : AuthRoles.USER, display_name: dto.display_name?.trim() || null },
+                    data: {
+                        email: dto.email,
+                        password: hashedPassword,
+                        role: this.isAdminEmail(dto.email) ? AuthRoles.ADMIN : AuthRoles.USER,
+                        display_name: dto.display_name?.trim() || null,
+                        phone: dto.phone || null,
+                    },
                 });
                 await tx.userPreference.create({ data: { user_uuid: created.id } });
                 await tx.placeList.create({ data: { user_uuid: created.id, name: DEFAULT_LIST_NAME, is_default: true, position: 0 } });
@@ -49,10 +60,12 @@ export class EmailAuthService {
             });
         } catch (e) {
             if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+                if (isPhoneConflict(e)) throw new ConflictException({ message: 'An account with this phone number already exists', code: ErrorCodes.Users.PHONE_TAKEN });
                 throw new ConflictException({ message: 'An account with this email already exists', code: 'email_taken' });
             }
             throw e;
         }
+        if (user.phone) this.events.emit(UserEvents.PHONE_SET, { userId: user.id, phone: user.phone } satisfies UserPhoneSetEvent);
         this.audit.log({ action: AuditActions.AUTH_REGISTER, actorId: user.id, targetType: 'user', targetId: user.id, ip: meta.ip });
         const issued = await this.tokens.issue(user, meta.userAgent);
         return { ...issued, user: this.publicUser(user) };
@@ -91,7 +104,7 @@ export class EmailAuthService {
         return { message: 'Logged out' };
     }
 
-    publicUser(user: { id: string; email: string; display_name: string | null; role: string; created_at: Date }) {
-        return { id: user.id, email: user.email, display_name: user.display_name, role: user.role, created_at: user.created_at };
+    publicUser(user: { id: string; email: string; phone: string | null; display_name: string | null; role: string; created_at: Date }) {
+        return { id: user.id, email: user.email, phone: user.phone, display_name: user.display_name, role: user.role, created_at: user.created_at };
     }
 }

@@ -85,7 +85,7 @@ export const Intro: FC<{ onDone: () => void }> = ({ onDone }) => {
                                 loading={asking}
                                 onClick={async () => {
                                     setAsking(true);
-                                    await requestLocation();
+                                    await requestLocation({ silent: true });
                                     setAsking(false);
                                     setStep(1);
                                 }}

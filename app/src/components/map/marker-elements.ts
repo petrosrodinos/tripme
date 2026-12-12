@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Check, Crosshair, Heart, Bookmark, type LucideIcon } from "lucide-react";
+import { Check, Crosshair, Flag, Heart, Bookmark, type LucideIcon } from "lucide-react";
 import { categoryStyle } from "@/config/categories";
 import type { MapMarker } from "@/stores/map";
 
@@ -24,6 +24,8 @@ export interface MarkerVisualState {
 
 /** Builds the DOM for one TripMe marker (DESIGN.MD map markers). */
 export const buildMarkerElement = (marker: MapMarker, state: MarkerVisualState): HTMLElement => {
+    if (marker.variant === "member") return buildMemberElement(marker);
+    if (marker.variant === "meeting") return buildMeetingElement(marker);
     const style = categoryStyle(marker.category);
     const el = document.createElement("div");
     el.setAttribute("role", "button");
@@ -50,6 +52,37 @@ export const buildMarkerElement = (marker: MapMarker, state: MarkerVisualState):
     else if (marker.saved) badge = `<span class="tm-badge" style="background:#a9583e">${iconSvg("saved", Bookmark, 9, { fill: "currentColor" })}</span>`;
     else if (marker.visited) badge = `<span class="tm-badge" style="background:#2f7d4a">${iconSvg("vis", Check, 10)}</span>`;
     el.innerHTML = `<div class="tm-pin" style="background:${style.color}"><span>${iconSvg(marker.category, style.icon, size)}</span></div>${badge}`;
+    return el;
+};
+
+/** A travel group's meeting point: its name above a flag pin whose tip marks the spot. */
+const buildMeetingElement = (marker: MapMarker): HTMLElement => {
+    const el = document.createElement("div");
+    el.className = "tm-meeting";
+    el.setAttribute("role", marker.placeId ? "button" : "img");
+    el.setAttribute("aria-label", marker.label);
+    if (marker.placeId) el.tabIndex = 0;
+    const pin = document.createElement("div");
+    pin.className = "tm-meeting-pin";
+    pin.innerHTML = iconSvg("meeting", Flag, 18, { fill: "currentColor" });
+    const name = document.createElement("div");
+    name.className = "tm-meeting-name";
+    name.textContent = marker.text ?? "";
+    el.append(name, pin);
+    return el;
+};
+
+/** A travel-group member: round avatar with initials, a small pointer, faded when the position is old. */
+const buildMemberElement = (marker: MapMarker): HTMLElement => {
+    const el = document.createElement("div");
+    el.className = `tm-member${marker.stale ? " is-stale" : ""}`;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", marker.label);
+    const avatar = document.createElement("div");
+    avatar.className = "tm-member-avatar";
+    avatar.style.background = marker.color ?? "#5e5d59";
+    avatar.textContent = marker.text ?? "?";
+    el.appendChild(avatar);
     return el;
 };
 

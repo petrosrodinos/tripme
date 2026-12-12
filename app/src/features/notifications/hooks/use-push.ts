@@ -3,8 +3,12 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
 import { useInstallStore, isIos } from "@/stores/install";
 import { useLocationStore } from "@/stores/location";
+import { showPermissionHelp } from "@/stores/permission-help";
 import { useMe, useUpdatePreferences } from "@/features/users/hooks/use-users";
 import { deletePushSubscription, getPushConfig, savePushSubscription, sendTestPush } from "../services/notifications.services";
+
+/** Thrown after the permission help dialog was already shown, so callers skip their own error toast. */
+class PermissionHandledError extends Error {}
 
 const AREA_SYNC_KEY = "tripme-push-area-sync";
 const AREA_SYNC_EVERY_MS = 30 * 60_000;
@@ -24,9 +28,32 @@ const urlBase64ToUint8Array = (base64: string) => {
     return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
 
+/**
+ * Asks for notification permission. If the browser has it blocked (so it can't prompt again),
+ * shows the "allow notifications again" dialog and returns false.
+ */
+export const requestNotifications = async (): Promise<boolean> => {
+    if (!("Notification" in window)) return false;
+    if (Notification.permission === "granted") return true;
+    if (Notification.permission === "denied") {
+        showPermissionHelp("notifications");
+        return false;
+    }
+    const result = await Notification.requestPermission();
+    if (result === "denied") showPermissionHelp("notifications");
+    return result === "granted";
+};
+
+/** The active service worker registration, or null when none is registered (`.ready` would wait forever, e.g. in `vite dev`). */
+const activeRegistration = async () => {
+    const existing = await navigator.serviceWorker.getRegistration();
+    if (!existing) return null;
+    return navigator.serviceWorker.ready;
+};
+
 const currentSubscription = async () => {
-    const reg = await navigator.serviceWorker.ready;
-    return reg.pushManager.getSubscription();
+    const reg = await activeRegistration();
+    return reg ? reg.pushManager.getSubscription() : null;
 };
 
 const toInput = (sub: PushSubscription, at: { lat: number; lng: number } | null) => {
@@ -62,10 +89,11 @@ export const useRainAlerts = () => {
         mutationFn: async () => {
             const config = await getPushConfig();
             if (!config.enabled || !config.public_key) throw new Error("Notifications aren't available on the server yet.");
-            const result = await Notification.requestPermission();
-            setPermission(result);
-            if (result !== "granted") throw new Error("Notifications are blocked. Allow them for TripMe in your phone or browser settings, then try again.");
-            const reg = await navigator.serviceWorker.ready;
+            const allowed = await requestNotifications();
+            setPermission(Notification.permission);
+            if (!allowed) throw new PermissionHandledError();
+            const reg = await activeRegistration();
+            if (!reg) throw new Error("The app's service worker isn't running. Use the installed or production build (it isn't active in dev mode).");
             const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(config.public_key) }));
             await savePushSubscription(toInput(sub, position));
             localStorage.setItem(AREA_SYNC_KEY, String(Date.now()));
@@ -75,7 +103,8 @@ export const useRainAlerts = () => {
             setSubscribed(true);
             toast({ title: "Rain alerts on", description: "We'll let you know when rain is about to start near you.", duration: 2500 });
         },
-        onError: (e: Error) => toast({ title: "Couldn't turn on rain alerts", description: e.message, variant: "error" }),
+        // A blocked permission already opened the help dialog; no extra toast.
+        onError: (e: Error) => !(e instanceof PermissionHandledError) && toast({ title: "Couldn't turn on rain alerts", description: e.message, variant: "error" }),
     });
 
     const disable = useMutation({

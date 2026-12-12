@@ -186,12 +186,12 @@ export default function ExplorePage() {
             {/* Desktop / tablet panel header */}
             <div className="hidden flex-none px-6 pb-3 pt-5 md:block">
                 <SearchBox variant="panel" ref={panelSearchRef} />
-                <div className="mt-4 flex items-center justify-between gap-2">
-                    <span className="title-sm min-w-0 truncate" aria-live="polite">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <span className="title-sm min-w-0 flex-1 basis-full" aria-live="polite">
                         {countLabel}
                     </span>
                     {!searching && (
-                        <div className="-mr-2 flex flex-none items-center">
+                        <div className="-ml-2 flex flex-none items-center">
                             <PlanMyDayButton />
                             <FiltersToggle open={inlineFiltersOpen} onToggle={() => setInlineFiltersOpen((o) => !o)} />
                             <SortMenu sort={sort} />

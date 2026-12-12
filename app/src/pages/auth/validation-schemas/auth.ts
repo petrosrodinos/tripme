@@ -1,7 +1,14 @@
 import { z } from "zod";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
 const email = z.string().trim().min(1, { message: "Enter your email" }).email({ message: "Enter a valid email" });
 const newPassword = z.string().min(8, { message: "Use at least 8 characters" }).max(128, { message: "Use at most 128 characters" });
+
+/** Optional E.164 phone (empty string = not given). */
+export const optionalPhone = z
+    .string()
+    .trim()
+    .refine((v) => !v || isValidPhoneNumber(v), { message: "Enter a valid phone number" });
 
 export const SignInSchema = z.object({
     email,
@@ -11,6 +18,7 @@ export const SignInSchema = z.object({
 export const SignUpSchema = z.object({
     display_name: z.string().trim().max(60, { message: "Use at most 60 characters" }).optional(),
     email,
+    phone: optionalPhone.optional(),
     password: newPassword,
 });
 

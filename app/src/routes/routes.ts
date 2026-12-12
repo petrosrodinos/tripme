@@ -20,11 +20,18 @@ export const Routes = {
         list: (id: string) => `/saved/lists/${id}`,
         recap: "/saved/journal/recap",
     },
+    groups: {
+        root: "/groups",
+        detail: (id: string) => `/groups/${id}`,
+    },
+    join: (token: string) => `/join/${token}`,
     profile: {
         root: "/profile",
         conversations: "/profile/conversations",
         offline: "/profile/offline",
         privacy: "/profile/privacy",
+        account: "/profile/account",
+        /** Old address of the password screen; now part of Account. */
         password: "/profile/password",
         install: "/profile/install",
     },
@@ -36,6 +43,15 @@ export const Routes = {
         summaries: "/admin/summaries",
     },
     privacy: "/privacy",
+};
+
+/**
+ * Where to go after signing in / up: the protected page that sent the user to the auth screens
+ * (`state.from`, e.g. a group join link), otherwise Explore. Only in-app paths are honoured.
+ */
+export const returnPathFrom = (state: unknown): string => {
+    const from = (state as { from?: unknown } | null)?.from;
+    return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") && !from.startsWith(Routes.auth.root) ? from : Routes.explore;
 };
 
 /** Query param that opens the place sheet on any screen (e.g. `?place=<id>`). */

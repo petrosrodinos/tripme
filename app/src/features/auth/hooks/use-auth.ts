@@ -1,23 +1,28 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { forgotPassword, resetPassword, signIn, signOut, signUp } from "../services/auth";
 import type { ResetPasswordInput, SignInUser, SignUpUser } from "../interfaces/auth.interface";
 import { getAuthStoreState, useAuthStore } from "@/stores/auth";
-import { Routes } from "@/routes/routes";
+import { getGroupsStoreState } from "@/stores/groups";
+import { Routes, returnPathFrom } from "@/routes/routes";
 import { toast } from "@/hooks/use-toast";
 import { clearPersistedCache } from "@/lib/query-client";
 import { clearOfflineData } from "@/lib/offline-store";
 
+/** Where to go after signing in / up (see returnPathFrom). */
+export const useReturnTo = (): string => returnPathFrom(useLocation().state);
+
 export function useSignin() {
     const setSession = useAuthStore((s) => s.setSession);
     const navigate = useNavigate();
+    const returnTo = useReturnTo();
     return useMutation({
         mutationFn: (data: SignInUser) => signIn(data),
         onSuccess: async (session) => {
             await clearPersistedCache();
             setSession(session);
             toast({ title: "Welcome back", duration: 2000 });
-            navigate(Routes.explore, { replace: true });
+            navigate(returnTo, { replace: true });
         },
         onError: (error: Error) => {
             toast({ title: "Could not sign in", description: error.message, variant: "error" });
@@ -25,18 +30,21 @@ export function useSignin() {
     });
 }
 
-export function useSignup() {
+export function useSignup({ onError }: { onError?: (error: Error) => boolean | void } = {}) {
     const setSession = useAuthStore((s) => s.setSession);
     const navigate = useNavigate();
+    const returnTo = useReturnTo();
     return useMutation({
         mutationFn: (data: SignUpUser) => signUp(data),
         onSuccess: async (session) => {
             await clearPersistedCache();
             setSession(session);
             toast({ title: "Account created", description: "Welcome to TripMe.", duration: 2500 });
-            navigate(Routes.explore, { replace: true });
+            navigate(returnTo, { replace: true });
         },
         onError: (error: Error) => {
+            // The form can show some errors on a field instead (return true to skip the toast).
+            if (onError?.(error)) return;
             toast({ title: "Could not sign up", description: error.message, variant: "error" });
         },
     });
@@ -45,6 +53,7 @@ export function useSignup() {
 /** Clears the session, the persisted cache and offline packs on this device only. */
 export const performLocalSignOut = async () => {
     getAuthStoreState().clear();
+    getGroupsStoreState().reset();
     await Promise.all([clearPersistedCache(), clearOfflineData()]);
 };
 

@@ -59,18 +59,16 @@ export const useUpdatePreferences = ({ silent = false }: { silent?: boolean } = 
     });
 };
 
+/** Saves the account details form; errors (e.g. email / phone already used) are shown on the form itself. */
 export const useUpdateMe = () => {
     const queryClient = useQueryClient();
     const updateUser = useAuthStore((s) => s.updateUser);
     return useMutation({
         mutationFn: updateMe,
         onSuccess: (me) => {
-            queryClient.invalidateQueries({ queryKey: ME_KEY });
-            updateUser({ display_name: me.display_name });
-            toast({ title: "Profile updated", duration: 1500 });
-        },
-        onError: (error: Error) => {
-            toast({ title: "Could not update profile", description: error.message, variant: "error" });
+            queryClient.setQueryData<Me>(ME_KEY, me);
+            updateUser({ display_name: me.display_name, email: me.email, phone: me.phone });
+            toast({ title: "Account details saved", duration: 1500 });
         },
     });
 };

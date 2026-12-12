@@ -168,7 +168,7 @@ export const FiltersToggle: FC<{ open: boolean; onToggle: () => void }> = ({ ope
     const active = useExploreStore((s) => s.categories.length > 0 || s.radius != null || s.indoorOnly || s.savedFilter !== SavedFilters.ALL);
     return (
         <Button variant="ghost" size="sm" className="relative gap-1.5" aria-expanded={open} aria-controls="explore-inline-filters" onClick={onToggle}>
-            <SlidersHorizontal className="size-3.5" /> <span className="hidden lg:inline">Filters</span>
+            <SlidersHorizontal className="size-3.5" /> <span>Filters</span>
             <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
             {active && !open && <span className="absolute right-1 top-1.5 size-2 rounded-full bg-primary" />}
         </Button>

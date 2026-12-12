@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsPhoneNumber, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { E164_REGEX, normalizePhone } from '@/shared/utils/phone/phone.utils';
 
 export class RegisterEmailDto {
     @ApiProperty({ example: 'user@example.com', format: 'email' })
@@ -20,4 +21,11 @@ export class RegisterEmailDto {
     @IsString()
     @MaxLength(60)
     display_name?: string;
+
+    @ApiProperty({ required: false, example: '+306912345678', description: 'E.164 phone, lets travel companions invite you to groups' })
+    @IsOptional()
+    @Transform(({ value }) => normalizePhone(value) || undefined)
+    @Matches(E164_REGEX, { message: 'Enter the phone in international format, e.g. +306912345678' })
+    @IsPhoneNumber(undefined, { message: 'Enter a valid phone number' })
+    phone?: string;
 }

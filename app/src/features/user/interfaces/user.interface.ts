@@ -7,6 +7,7 @@ export type RoleType = (typeof RoleTypes)[keyof typeof RoleTypes];
 export interface SessionUser {
     id: string;
     email: string;
+    phone?: string | null;
     display_name: string | null;
     role: RoleType;
     created_at: string;

@@ -414,6 +414,58 @@ exports.Prisma.AuditLogScalarFieldEnum = {
   created_at: 'created_at'
 };
 
+exports.Prisma.TravelGroupScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  created_by_uuid: 'created_by_uuid',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.GroupMeetingPointScalarFieldEnum = {
+  group_uuid: 'group_uuid',
+  name: 'name',
+  lat: 'lat',
+  lng: 'lng',
+  address: 'address',
+  place_id: 'place_id',
+  google_place_id: 'google_place_id',
+  set_by_uuid: 'set_by_uuid',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.GroupMemberScalarFieldEnum = {
+  id: 'id',
+  group_uuid: 'group_uuid',
+  user_uuid: 'user_uuid',
+  role: 'role',
+  sharing_enabled: 'sharing_enabled',
+  joined_at: 'joined_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.GroupInviteScalarFieldEnum = {
+  id: 'id',
+  group_uuid: 'group_uuid',
+  inviter_uuid: 'inviter_uuid',
+  phone: 'phone',
+  invitee_uuid: 'invitee_uuid',
+  token: 'token',
+  status: 'status',
+  expires_at: 'expires_at',
+  responded_at: 'responded_at',
+  created_at: 'created_at'
+};
+
+exports.Prisma.UserLocationScalarFieldEnum = {
+  user_uuid: 'user_uuid',
+  lat: 'lat',
+  lng: 'lng',
+  accuracy: 'accuracy',
+  heading: 'heading',
+  updated_at: 'updated_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -543,6 +595,19 @@ exports.JobStatus = exports.$Enums.JobStatus = {
   FAILED: 'FAILED'
 };
 
+exports.GroupRole = exports.$Enums.GroupRole = {
+  OWNER: 'OWNER',
+  MEMBER: 'MEMBER'
+};
+
+exports.GroupInviteStatus = exports.$Enums.GroupInviteStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED',
+  REVOKED: 'REVOKED',
+  EXPIRED: 'EXPIRED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   PasswordResetToken: 'PasswordResetToken',
@@ -564,7 +629,12 @@ exports.Prisma.ModelName = {
   BackgroundJob: 'BackgroundJob',
   IntegrationCallLog: 'IntegrationCallLog',
   UsageCounter: 'UsageCounter',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  TravelGroup: 'TravelGroup',
+  GroupMeetingPoint: 'GroupMeetingPoint',
+  GroupMember: 'GroupMember',
+  GroupInvite: 'GroupInvite',
+  UserLocation: 'UserLocation'
 };
 
 /**

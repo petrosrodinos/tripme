@@ -24,9 +24,9 @@ export class UsersController {
     }
 
     @Patch()
-    @ApiOperation({ summary: 'Update profile' })
-    updateMe(@CurrentUser('id') userId: string, @Body() dto: UpdateMeDto) {
-        return this.users.updateMe(userId, dto);
+    @ApiOperation({ summary: 'Update profile: name, sign-in email (takes effect immediately; the old address is notified) and phone' })
+    updateMe(@CurrentUser('id') userId: string, @Body() dto: UpdateMeDto, @Req() req: Request) {
+        return this.users.updateMe(userId, dto, req.ip);
     }
 
     @Delete()

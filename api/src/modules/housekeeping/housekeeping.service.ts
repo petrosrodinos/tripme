@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { Limits } from '@/shared/config/limits/limits.config';
 
 const AUDIT_RETENTION_DAYS = 365;
 const STALE_STREAM_MS = 5 * 60_000;
@@ -31,5 +32,16 @@ export class HousekeepingService {
         ]);
         const audit = await this.prisma.auditLog.deleteMany({ where: { created_at: { lt: new Date(now.getTime() - AUDIT_RETENTION_DAYS * 86_400_000) } } });
         this.logger.log(`Housekeeping: ${refresh.count} refresh token(s), ${resets.count} reset token(s), ${audit.count} audit entr(ies) purged`);
+    }
+
+    /** Group invites past their expiry stop being pending; old last-known positions are deleted. */
+    @Cron(CronExpression.EVERY_HOUR)
+    async purgeGroupData() {
+        const now = new Date();
+        const [invites, locations] = await Promise.all([
+            this.prisma.groupInvite.updateMany({ where: { status: 'PENDING', expires_at: { lt: now } }, data: { status: 'EXPIRED' } }),
+            this.prisma.userLocation.deleteMany({ where: { updated_at: { lt: new Date(now.getTime() - Limits.groups.locationRetentionMs) } } }),
+        ]);
+        if (invites.count || locations.count) this.logger.log(`Housekeeping: ${invites.count} group invite(s) expired, ${locations.count} stale location(s) deleted`);
     }
 }

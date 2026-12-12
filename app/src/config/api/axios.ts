@@ -91,15 +91,24 @@ export const apiErrorMessage = (error: unknown, fallback = "Something went wrong
 
 export const apiErrorStatus = (error: unknown): number | null => (error instanceof AxiosError ? (error.response?.status ?? null) : null);
 
+/** Machine-readable `code` from the API error body (e.g. "phone_taken"), when there is one. */
+export const apiErrorCode = (error: unknown): string | null => {
+    if (!(error instanceof AxiosError)) return null;
+    const code = (error.response?.data as { code?: unknown } | undefined)?.code;
+    return typeof code === "string" ? code : null;
+};
+
 /** Re-throws a service error with a readable message but keeps the HTTP status for callers. */
 export class ApiError extends Error {
     readonly status: number | null;
-    constructor(message: string, status: number | null) {
+    readonly code: string | null;
+    constructor(message: string, status: number | null, code: string | null = null) {
         super(message);
         this.status = status;
+        this.code = code;
     }
 }
 
-export const toApiError = (error: unknown, fallback?: string) => new ApiError(apiErrorMessage(error, fallback), apiErrorStatus(error));
+export const toApiError = (error: unknown, fallback?: string) => new ApiError(apiErrorMessage(error, fallback), apiErrorStatus(error), apiErrorCode(error));
 
 export default axiosInstance;

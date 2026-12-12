@@ -7,10 +7,14 @@ import { MapView } from "@/components/map/map-view";
 import { useSheetStore, type SheetSnap } from "@/stores/sheet";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 import { useLocationTracking } from "@/hooks/use-location-tracking";
+import { useShareLocation } from "@/features/groups/hooks/use-share-location";
+import { useInviteStream } from "@/features/groups/hooks/use-invite-stream";
+import { useGroupMapLayer } from "@/features/groups/hooks/use-group-map-layer";
 import { PLACE_PARAM } from "@/routes/routes";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppBanners } from "./app-banners";
+import { PermissionHelpDialog } from "@/components/permissions/permission-help-dialog";
 
 const PlacePanel = lazy(() => import("@/pages/place"));
 
@@ -26,6 +30,9 @@ const snapHeight = (snap: SheetSnap, viewport: number, nav: number) =>
  */
 const AppShell: FC = () => {
     useLocationTracking();
+    useShareLocation();
+    useInviteStream();
+    useGroupMapLayer();
     const isMobile = useIsMobile();
     const isTablet = useIsTablet();
     const snap = useSheetStore((s) => s.snap);
@@ -173,6 +180,7 @@ const AppShell: FC = () => {
             </section>
 
             <AppBanners />
+            <PermissionHelpDialog />
         </div>
         </MapOverlayContext.Provider>
     );

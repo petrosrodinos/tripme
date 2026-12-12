@@ -11,6 +11,8 @@ export default defineConfig({
         tailwindcss(),
         VitePWA({
             registerType: "autoUpdate",
+            // Register the service worker in `vite dev` too, so push / rain alerts can be tested locally.
+            devOptions: { enabled: true, type: "classic" },
             includeAssets: ["favicon.svg", "favicon-64.png", "apple-touch-icon.png"],
             manifest: {
                 name: "TripMe",

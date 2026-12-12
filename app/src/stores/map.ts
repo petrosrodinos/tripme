@@ -7,7 +7,8 @@ const STORE_KEY = "tripme-map";
 /** "roadmap" = the styled map; "satellite" = Earth-style imagery (labels on, tilted 3D view). */
 export type MapType = "roadmap" | "satellite";
 
-export type MarkerVariant = "default" | "numbered" | "origin" | "destination";
+/** "member": a travel-group member (avatar with initials; category is OTHER). */
+export type MarkerVariant = "default" | "numbered" | "origin" | "destination" | "member" | "meeting";
 
 export interface MapMarker {
     id: string;
@@ -24,8 +25,11 @@ export interface MapMarker {
     visited?: boolean;
     /** Clustered when zoomed out (nearby results). */
     cluster?: boolean;
-    /** Text for markers like origin "A" / destination "B". */
+    /** Text for markers like origin "A" / destination "B", or a member's initials. */
     text?: string;
+    /** Member markers: avatar colour, and faded when the position is old. */
+    color?: string;
+    stale?: boolean;
 }
 
 export interface MapPolyline {
