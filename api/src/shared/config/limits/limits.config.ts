@@ -98,6 +98,45 @@ export const Limits = {
         arrivalRadiusMeters: 75,
         /** Location sharing in trip groups turns off this long after the trip's last day (time zones). */
         tripEndGraceMs: 36 * 60 * 60 * 1000,
+        /** CRM */
+        customerNotesMax: 4000,
+        customerTagsMax: 12,
+        customerTagMax: 30,
+        /** Agency knowledge for the AI guide (§12.9). */
+        knowledgeTitleMax: 120,
+        knowledgeBodyMax: 20_000,
+        maxKnowledgeEntries: 200,
+        /** Characters of agency + trip knowledge put in front of the model per answer. */
+        knowledgeGroundingChars: 24_000,
+        /** Itinerary (§12.8) */
+        maxItineraryItems: 400,
+        itineraryTitleMax: 120,
+        itineraryNotesMax: 2000,
+        /** Announcements (§12.10) */
+        announcementMax: 500,
+        announcementsPerHour: 30,
+        /** Drift alert distance range, metres. */
+        driftMinMeters: 100,
+        driftMaxMeters: 20_000,
+        /** A new drift alert for the same traveller waits this long after the last one. */
+        driftCooldownMs: 30 * 60 * 1000,
+        /** Missed meeting point: checked this long after the meeting time. */
+        missedMeetingGraceMs: 5 * 60 * 1000,
+        /** Weather replanning: rain chance that flags an outdoor stop, and how far ahead (hours) we look. */
+        weatherRainThreshold: 60,
+        weatherLookaheadHours: 36,
+        /** How long "is this origin an agency's custom domain?" is cached for CORS. */
+        customDomainCorsCacheMs: 5 * 60 * 1000,
+        /** Partner places (§12.11) */
+        maxPartners: 200,
+        partnerNoteMax: 500,
+        /** "Ask your guide" (§12.9) */
+        tripQuestionMax: 1000,
+        tripQuestionsPerHour: 30,
+        /** Logo upload */
+        maxLogoBytes: 2 * 1024 * 1024,
+        /** Signed logo URLs live this long (the storage maximum is 7 days). */
+        logoUrlMinutes: 6 * 24 * 60,
     },
     offline: { maxPacks: 10, maxPlacesPerPack: 300, buildsPerDay: 5, expiryDays: 30, maxSideKm: 20, pageSize: 50 },
     rateLimits: {

@@ -37,6 +37,8 @@ import { HousekeepingModule } from './modules/housekeeping/housekeeping.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { AgenciesModule } from './modules/agencies/agencies.module';
 import { GeocodingIntegrationModule } from './integrations/geocoding/geocoding.module';
+import { SmsIntegrationModule } from '@/integrations/sms/sms.adapter';
+import { AgencyContextModule } from '@/modules/agency-context/agency-context.service';
 import { TimezoneModule } from './integrations/timezone/timezone.service';
 
 @Module({
@@ -58,6 +60,8 @@ import { TimezoneModule } from './integrations/timezone/timezone.service';
         AiIntegrationModule,
         GcsIntegrationModule,
         GeocodingIntegrationModule,
+        SmsIntegrationModule,
+        AgencyContextModule,
         TimezoneModule,
         AuthModule,
         HealthModule,

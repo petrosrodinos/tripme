@@ -43,7 +43,7 @@ export const OfflineMapCanvas: FC<OfflineMapCanvasProps> = ({ markers, onOpenPla
                         key={m.id}
                         type="button"
                         aria-label={m.label}
-                        onClick={() => m.placeId && onOpenPlace(m.placeId)}
+                        onClick={() => (m.placeId ? onOpenPlace(m.placeId) : m.onClick?.())}
                         className={cn("absolute -translate-x-1/2 -translate-y-full p-1", m.visited && "opacity-70")}
                         style={{ left: `${x}%`, top: `${y}%` }}
                     >

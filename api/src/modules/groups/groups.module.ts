@@ -16,6 +16,6 @@ import { ArrivalsService } from './services/arrivals.service';
     imports: [NotificationsModule, ResendModule],
     controllers: [GroupsController, InvitesController, JoinLinksController, LocationController],
     providers: [GroupsService, InvitesService, LocationsService, GroupRealtimeService, MeetingPointsService, ArrivalsService],
-    exports: [GroupsService],
+    exports: [GroupsService, InvitesService],
 })
 export class GroupsModule {}

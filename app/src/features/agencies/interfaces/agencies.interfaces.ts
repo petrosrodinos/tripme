@@ -79,6 +79,14 @@ export interface TripDetail extends TripSummary {
     organization: { id: string; name: string };
     role: OrgRole;
     groups: TripGroup[];
+    /** Drift alert distance, review link and next-trip offer. */
+    settings: {
+        drift_alert_m: number | null;
+        review_url: string | null;
+        next_trip_title: string | null;
+        next_trip_text: string | null;
+        next_trip_url: string | null;
+    };
 }
 
 export interface Paginated<T> {

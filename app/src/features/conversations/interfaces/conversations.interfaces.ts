@@ -13,7 +13,8 @@ export interface Citation {
     title: string;
     url: string;
     domain: string;
-    source: "WEB" | "WIKIPEDIA" | "GOOGLE" | "WIKIDATA";
+    /** AGENCY: the trip notes of the agency running the traveller's trip (no url). */
+    source: "WEB" | "WIKIPEDIA" | "GOOGLE" | "WIKIDATA" | "AGENCY";
     retrieved_at: string;
 }
 

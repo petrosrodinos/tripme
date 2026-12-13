@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type FC } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { CalendarDays, Megaphone, MoreHorizontal, Pencil, Plus, ShieldAlert, Sparkles, Star, Trash2, Users } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
@@ -18,12 +19,36 @@ import { TripGroupDialog } from "../components/trip-group-dialog";
 import { TripGroupCheck, TripGroupPanel } from "../components/trip-group-panel";
 import { TripStatusPill } from "../components/trip-status-pill";
 import { formatTripDates } from "../utils/trip-dates";
+import { KnowledgeList } from "../components/knowledge-list";
+import { AnnouncementsTab } from "../components/trip/announcements-tab";
+import { ItineraryTab } from "../components/trip/itinerary-tab";
+import { RecapTab } from "../components/trip/recap-tab";
+import { SafetyTab } from "../components/trip/safety-tab";
 
-/** One trip: its groups on the left, the selected group's travellers, headcount and invites on the right. */
+const TABS = [
+    { id: "groups", label: "Groups", icon: Users },
+    { id: "itinerary", label: "Itinerary", icon: CalendarDays },
+    { id: "announcements", label: "Announcements", icon: Megaphone },
+    { id: "safety", label: "Safety", icon: ShieldAlert },
+    { id: "guide", label: "AI notes", icon: Sparkles },
+    { id: "recap", label: "Recap", icon: Star },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
+
+/** One trip, in tabs: groups (travellers, headcount, invites), itinerary, announcements, safety, AI notes and the recap. */
 const TripPage: FC = () => {
-    const { tripId = "" } = useParams();
+    const { tripId = "", agencyId = "" } = useParams();
     const navigate = useNavigate();
+    const [params, setParams] = useSearchParams();
+    const tab: Tab = TABS.some((t) => t.id === params.get("tab")) ? (params.get("tab") as Tab) : "groups";
+    const setTab = (t: string) => setParams(t === "groups" ? {} : { tab: t }, { replace: true });
     const trip = useTrip(tripId);
+    // On a phone the tab strip scrolls: keep the open tab in view (e.g. a link straight to ?tab=safety).
+    const strip = useRef<HTMLDivElement>(null);
+    const loaded = !!trip.data;
+    useEffect(() => {
+        strip.current?.querySelector<HTMLElement>('[data-state="active"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }, [tab, loaded]);
     const isOwner = trip.data?.role === OrgRoles.OWNER;
     // The team, to pick guides (owners only manage groups).
     const agency = useAgency(isOwner ? trip.data!.organization.id : "");
@@ -49,6 +74,8 @@ const TripPage: FC = () => {
     }
 
     const t = trip.data;
+    // A trip opened under another agency's address: move to its own.
+    if (t.organization.id !== agencyId) return <Navigate to={`${Routes.agency.agency_trip(t.organization.id, t.id)}${tab === "groups" ? "" : `?tab=${tab}`}`} replace />;
     const current = groups.find((g) => g.id === selected) ?? null;
     const addGroup = () => setGroupDialog({ open: true, group: null });
 
@@ -56,7 +83,7 @@ const TripPage: FC = () => {
         <>
             <PageTitle
                 title={t.name}
-                back={{ to: Routes.agency.detail(t.organization.id), label: t.organization.name }}
+                back={{ to: Routes.agency.trips(t.organization.id), label: "Trips" }}
                 subtitle={
                     <span className="flex flex-wrap items-center gap-2">
                         <TripStatusPill status={t.status} />
@@ -66,9 +93,11 @@ const TripPage: FC = () => {
                 actions={
                     isOwner && (
                         <>
-                            <Button variant="secondary" onClick={addGroup}>
-                                <Plus /> Add group
-                            </Button>
+                            {tab === "groups" && (
+                                <Button variant="secondary" onClick={addGroup}>
+                                    <Plus /> Add group
+                                </Button>
+                            )}
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="secondary" size="icon" aria-label="Trip actions">
@@ -90,48 +119,79 @@ const TripPage: FC = () => {
                 }
             />
 
-            {!groups.length ? (
-                <EmptyState
-                    icon={Users}
-                    title="No groups yet"
-                    description={isOwner ? "Add a group per coach or guide, then invite the travellers into it." : "The agency owner adds this trip's groups."}
-                    action={
-                        isOwner ? (
-                            <Button onClick={addGroup}>
-                                <Plus /> Add group
-                            </Button>
-                        ) : undefined
-                    }
-                />
-            ) : (
-                <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-                    <nav aria-label="Groups" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-                        {groups.map((g) => (
-                            <button
-                                key={g.id}
-                                type="button"
-                                aria-current={g.id === selected ? "true" : undefined}
-                                onClick={() => setSelected(g.id)}
-                                className={cn(
-                                    "flex min-w-[200px] flex-col gap-0.5 rounded-lg border p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary lg:min-w-0",
-                                    g.id === selected ? "border-primary bg-primary-soft/40" : "border-hairline hover:bg-surface-soft",
-                                )}
-                            >
-                                <span className="truncate font-semibold">{g.name}</span>
-                                <span className="truncate text-[13px] text-muted-text">{g.guides.length ? g.guides.map((x) => x.name).join(", ") : "No guide"}</span>
-                                <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted-text">
-                                    <span>
-                                        {g.traveller_count} traveller{g.traveller_count === 1 ? "" : "s"}
-                                    </span>
-                                    {g.pending_invites > 0 && <span>· {g.pending_invites} invited</span>}
-                                </span>
-                                {g.meeting_point && g.headcount.total > 0 && <TripGroupCheck here={g.headcount.here} total={g.headcount.total} />}
-                            </button>
+            <Tabs value={tab} onValueChange={setTab}>
+                <div ref={strip} className="-mx-4 mb-5 no-scrollbar overflow-x-auto px-4 md:mx-0 md:px-0">
+                    <TabsList className="h-auto w-max gap-1 rounded-full bg-surface-card p-1">
+                        {TABS.map((x) => (
+                            <TabsTrigger key={x.id} value={x.id} className="gap-1.5 rounded-full px-3.5 py-1.5 text-[14px] data-[state=active]:bg-canvas">
+                                <x.icon className="size-4" /> {x.label}
+                            </TabsTrigger>
                         ))}
-                    </nav>
-                    {current && <TripGroupPanel key={current.id} tripId={t.id} group={current} canEdit={isOwner} onEdit={() => setGroupDialog({ open: true, group: current })} />}
+                    </TabsList>
                 </div>
-            )}
+                <TabsContent value="groups">
+                    {!groups.length ? (
+                        <EmptyState
+                            icon={Users}
+                            title="No groups yet"
+                            description={isOwner ? "Add a group per coach or guide, then invite the travellers into it." : "The agency owner adds this trip's groups."}
+                            action={
+                                isOwner ? (
+                                    <Button onClick={addGroup}>
+                                        <Plus /> Add group
+                                    </Button>
+                                ) : undefined
+                            }
+                        />
+                    ) : (
+                        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+                            <nav aria-label="Groups" className="no-scrollbar flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+                                {groups.map((g) => (
+                                    <button
+                                        key={g.id}
+                                        type="button"
+                                        aria-current={g.id === selected ? "true" : undefined}
+                                        onClick={() => setSelected(g.id)}
+                                        className={cn(
+                                            "flex min-w-[200px] flex-col gap-0.5 rounded-lg border p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary lg:min-w-0",
+                                            g.id === selected ? "border-primary bg-primary-soft/40" : "border-hairline hover:bg-surface-soft",
+                                        )}
+                                    >
+                                        <span className="truncate font-semibold">{g.name}</span>
+                                        <span className="truncate text-[13px] text-muted-text">{g.guides.length ? g.guides.map((x) => x.name).join(", ") : "No guide"}</span>
+                                        <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted-text">
+                                            <span>
+                                                {g.traveller_count} traveller{g.traveller_count === 1 ? "" : "s"}
+                                            </span>
+                                            {g.pending_invites > 0 && <span>· {g.pending_invites} invited</span>}
+                                        </span>
+                                        {g.meeting_point && g.headcount.total > 0 && <TripGroupCheck here={g.headcount.here} total={g.headcount.total} />}
+                                    </button>
+                                ))}
+                            </nav>
+                            {current && <TripGroupPanel key={current.id} tripId={t.id} group={current} canEdit={isOwner} onEdit={() => setGroupDialog({ open: true, group: current })} />}
+                        </div>
+                    )}
+                </TabsContent>
+                <TabsContent value="itinerary">
+                    <ItineraryTab trip={t} />
+                </TabsContent>
+                <TabsContent value="announcements">
+                    <AnnouncementsTab trip={t} />
+                </TabsContent>
+                <TabsContent value="safety">
+                    <SafetyTab trip={t} />
+                </TabsContent>
+                <TabsContent value="guide">
+                    <p className="mb-4 max-w-2xl text-[15px] text-muted-text">
+                        What this trip's travellers' AI guide knows besides the itinerary and announcements: the hotel's breakfast hours, what to bring on the boat day. They come before the agency-wide notes.
+                    </p>
+                    <KnowledgeList agencyId={t.organization.id} tripId={t.id} />
+                </TabsContent>
+                <TabsContent value="recap">
+                    <RecapTab trip={t} />
+                </TabsContent>
+            </Tabs>
 
             {isOwner && (
                 <>
@@ -151,7 +211,7 @@ const TripPage: FC = () => {
                         confirmText="Delete trip"
                         variant="destructive"
                         isLoading={deleteTrip.isPending}
-                        onConfirm={() => deleteTrip.mutate(t.id, { onSuccess: () => navigate(Routes.agency.detail(t.organization.id), { replace: true }) })}
+                        onConfirm={() => deleteTrip.mutate(t.id, { onSuccess: () => navigate(Routes.agency.trips(t.organization.id), { replace: true }) })}
                     />
                 </>
             )}

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FC } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ChevronRight, Mail, MapPin, Plus, RotateCw, Users } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { CalendarDays, ChevronRight, Mail, MapPin, Plus, RotateCw, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Overline } from "@/components/ui/overline";
@@ -13,6 +13,8 @@ import { useOnline } from "@/hooks/use-online";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { Routes } from "@/routes/routes";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
+import { useMyTrips } from "@/features/my-trips/hooks/use-my-trips";
 import { GroupsHeader } from "../components/groups-header";
 import { GroupFormDialog } from "../components/group-form-dialog";
 import { JoinDialog } from "../components/join-dialog";
@@ -27,6 +29,7 @@ export default function GroupsListPage() {
     const online = useOnline();
     const groups = useGroups();
     const invites = useMyInvites();
+    const trips = useMyTrips();
     const accept = useAcceptInvite();
     const decline = useDeclineInvite();
     const activeGroupId = useGroupsStore((s) => s.activeGroupId);
@@ -84,6 +87,39 @@ export default function GroupsListPage() {
                                     </div>
                                 </li>
                             ))}
+                        </ul>
+                    </section>
+                )}
+
+                {!!trips.data?.length && (
+                    <section aria-label="Your trips" className="mb-2 px-4 md:px-6">
+                        <Overline>
+                            <CalendarDays /> Your trips
+                        </Overline>
+                        <ul className="mt-2 flex flex-col gap-2">
+                            {trips.data
+                                .filter((t) => t.status !== "past")
+                                .concat(trips.data.filter((t) => t.status === "past").slice(0, 2))
+                                .map((t) => (
+                                    <li key={t.id}>
+                                        <Link to={t.status === "past" ? Routes.trip.recap(t.id) : Routes.trip.detail(t.id)} className="flex items-center gap-3 rounded-lg bg-surface-card p-3 outline-none hover:bg-surface-strong focus-visible:ring-2 focus-visible:ring-primary">
+                                            {t.branding.logo_url ? (
+                                                <img src={t.branding.logo_url} alt="" className="size-10 flex-none rounded-md bg-canvas object-contain" />
+                                            ) : (
+                                                <span className="grid size-10 flex-none place-items-center rounded-md bg-primary-soft text-primary" style={t.branding.brand_color ? { color: t.branding.brand_color } : undefined}>
+                                                    <CalendarDays className="size-5" />
+                                                </span>
+                                            )}
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate font-semibold">{t.name}</span>
+                                                <span className="block truncate text-[13px] text-muted-text">
+                                                    {t.branding.app_name ?? t.branding.name} · {t.status === "ongoing" ? "on now" : t.status === "upcoming" ? `starts ${formatDate(new Date(`${t.starts_on}T12:00:00`), { day: "numeric", month: "short" })}` : "recap"}
+                                                </span>
+                                            </span>
+                                            <ChevronRight className="size-5 flex-none text-muted-text" />
+                                        </Link>
+                                    </li>
+                                ))}
                         </ul>
                     </section>
                 )}

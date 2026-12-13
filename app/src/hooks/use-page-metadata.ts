@@ -7,12 +7,14 @@ interface UsePageMetadataOptions {
 
 export const usePageMetadata = ({ title, iconUrl }: UsePageMetadataOptions) => {
     useEffect(() => {
+        // An agency's app name replaces TripMe while its branding is on (see use-apply-branding).
+        const app = () => document.documentElement.dataset.brand ?? "TripMe";
         if (title) {
-            document.title = `${title} · TripMe`;
+            document.title = `${title} · ${app()}`;
         }
         return () => {
             if (title) {
-                document.title = "TripMe";
+                document.title = app();
             }
         };
     }, [title]);

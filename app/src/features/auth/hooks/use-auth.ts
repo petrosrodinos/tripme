@@ -8,6 +8,7 @@ import { Routes, returnPathFrom } from "@/routes/routes";
 import { toast } from "@/hooks/use-toast";
 import { clearPersistedCache } from "@/lib/query-client";
 import { clearOfflineData } from "@/lib/offline-store";
+import { unregisterNativePush } from "@/features/native/native-push";
 
 /** Where to go after signing in / up (see returnPathFrom). */
 export const useReturnTo = (): string => returnPathFrom(useLocation().state);
@@ -62,6 +63,8 @@ export function useSignout() {
     return useMutation({
         mutationFn: async () => {
             const token = getAuthStoreState().refresh_token;
+            // Native apps: this phone stops getting the account's notifications (needs the session, so first).
+            await unregisterNativePush();
             if (token) await signOut(token);
             await performLocalSignOut();
         },

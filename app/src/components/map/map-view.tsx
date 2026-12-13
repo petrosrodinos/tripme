@@ -215,12 +215,12 @@ export const MapView: FC = () => {
                 position: { lat: m.lat, lng: m.lng },
                 content,
                 title: m.label,
-                gmpClickable: !!m.placeId,
+                gmpClickable: !!m.placeId || !!m.onClick,
                 zIndex: selected ? 1000 : (Z_BY_VARIANT[m.variant ?? "default"] ?? null),
             });
-            if (m.placeId) {
+            if (m.placeId || m.onClick) {
                 const placeId = m.placeId;
-                marker.addListener("click", () => openPlaceRef.current(placeId));
+                marker.addListener("click", () => (placeId ? openPlaceRef.current(placeId) : entries.get(m.id)?.data.onClick?.()));
                 content.addEventListener("mouseenter", () => setHovered(m.id));
                 content.addEventListener("mouseleave", () => setHovered(null));
             }

@@ -18,6 +18,7 @@ const RoutesSection = lazy(() => import("@/pages/routes"));
 const SavedSection = lazy(() => import("@/pages/saved"));
 const ProfileSection = lazy(() => import("@/pages/profile"));
 const GroupsSection = lazy(() => import("@/pages/groups"));
+const TripSection = lazy(() => import("@/pages/trip"));
 const JoinPage = lazy(() => import("@/pages/join"));
 const AdminSection = lazy(() => import("@/pages/admin"));
 const AgencySection = lazy(() => import("@/pages/agency"));
@@ -104,6 +105,7 @@ export default function AppRoutes() {
                     <Route path={`${Routes.saved.root}/*`} element={<Suspense fallback={<PageFallback />}><SavedSection /></Suspense>} />
                     <Route path={`${Routes.profile.root}/*`} element={<Suspense fallback={<PageFallback />}><ProfileSection /></Suspense>} />
                     <Route path={`${Routes.groups.root}/*`} element={<Suspense fallback={<PageFallback />}><GroupsSection /></Suspense>} />
+                    <Route path="/trip/*" element={<Suspense fallback={<PageFallback />}><TripSection /></Suspense>} />
                 </Route>
 
                 {/* Join links work signed out too: they show the invite, then sign-up / sign-in bring the person back. */}

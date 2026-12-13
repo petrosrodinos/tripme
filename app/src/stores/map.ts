@@ -8,7 +8,8 @@ const STORE_KEY = "tripme-map";
 export type MapType = "roadmap" | "satellite";
 
 /** "member": a travel-group member (avatar with initials; category is OTHER). */
-export type MarkerVariant = "default" | "numbered" | "origin" | "destination" | "member" | "meeting";
+/** "partner": an agency's partner place (pin with a star; opens the trip's extras via onClick). */
+export type MarkerVariant = "default" | "numbered" | "origin" | "destination" | "member" | "meeting" | "partner";
 
 export interface MapMarker {
     id: string;
@@ -30,6 +31,8 @@ export interface MapMarker {
     /** Member markers: avatar colour, and faded when the position is old. */
     color?: string;
     stale?: boolean;
+    /** Clicked when there is no place to open (e.g. a partner place opens the trip's extras). */
+    onClick?: () => void;
 }
 
 export interface MapPolyline {

@@ -128,6 +128,29 @@ enum ArrivalSource {
   MANUAL
 }
 
+enum ItineraryKind {
+  STOP
+  MEETING
+  MEAL
+  HOTEL
+  TRANSFER
+  FREE_TIME
+}
+
+enum TripAlertKind {
+  SOS
+  DRIFT
+  MISSED_MEETING
+  WEATHER
+}
+
+enum PartnerRequestStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
+}
+
 enum GroupInviteStatus {
   PENDING
   ACCEPTED
@@ -168,6 +191,11 @@ model User {
   org_memberships        OrganizationMember[]
   org_invites_sent       OrganizationInvite[] @relation("OrgInvitesSent")
   group_arrivals         GroupArrival[]
+  agency_customers       AgencyCustomer[]
+  trip_alerts            TripAlert[]
+  partner_requests       PartnerRequest[]
+  trip_questions         TripQuestion[]
+  emergency_card         EmergencyCard?
 
   @@index([email])
   @@index([phone])
@@ -234,6 +262,8 @@ model PushSubscription {
   id                 String    @id @default(uuid())
   user_uuid          String
   endpoint           String    @unique
+  /// web (Web Push), android or ios (native app; endpoint is "fcm:<FCM registration token>", no keys).
+  platform           String    @default("web")
   p256dh             String
   auth               String
   user_agent         String?
@@ -620,6 +650,9 @@ model TravelGroup {
   invites       GroupInvite[]
   meeting_point GroupMeetingPoint?
   arrivals      GroupArrival[]
+  itinerary     ItineraryItem[]
+  announcements TripAnnouncement[]
+  alerts        TripAlert[]
 
   @@index([trip_uuid])
   @@map("travel_groups")
@@ -714,14 +747,29 @@ model UserLocation {
 
 /// A travel agency or tour operator using TripMe to run group trips.
 model Organization {
-  id         String   @id @default(uuid())
-  name       String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  id            String   @id @default(uuid())
+  name          String
+  /// White-label (§12.9): what travellers on the agency's trips see instead of TripMe.
+  app_name      String?
+  /// Brand colour as #rrggbb.
+  brand_color   String?
+  /// Storage path of the logo (signed for reading).
+  logo_path     String?
+  /// Host the agency serves the app on (e.g. trips.acme.com); resolves the branding before sign-in.
+  custom_domain String?  @unique
+  website       String?
+  support_phone String?
+  /// Where the post-trip recap asks travellers to leave a review (a trip can override it).
+  review_url    String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
 
-  members OrganizationMember[]
-  trips   Trip[]
-  invites OrganizationInvite[]
+  members   OrganizationMember[]
+  trips     Trip[]
+  invites   OrganizationInvite[]
+  customers AgencyCustomer[]
+  knowledge KnowledgeEntry[]
+  partners  PartnerPlace[]
 
   @@map("organizations")
 }
@@ -762,17 +810,32 @@ model OrganizationMember {
 
 /// A group trip run by an agency (e.g. "Crete, 12–18 May"); its travellers are split into groups.
 model Trip {
-  id         String   @id @default(uuid())
-  org_uuid   String
-  name       String
+  id              String    @id @default(uuid())
+  org_uuid        String
+  name            String
   /// First and last day of the trip (calendar dates).
-  starts_on  DateTime @db.Date
-  ends_on    DateTime @db.Date
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  starts_on       DateTime  @db.Date
+  ends_on         DateTime  @db.Date
+  /// Drift alert (§12.10): guides are told when a traveller is further than this from the group. Null = off.
+  drift_alert_m   Int?
+  /// Post-trip recap (§12.11): review link (falls back to the agency's) and the "next trip" offer.
+  review_url      String?
+  next_trip_title String?
+  next_trip_text  String?
+  next_trip_url   String?
+  recap_sent_at   DateTime?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
 
-  organization Organization  @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
-  groups       TravelGroup[]
+  organization  Organization       @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  groups        TravelGroup[]
+  itinerary     ItineraryItem[]
+  announcements TripAnnouncement[]
+  alerts        TripAlert[]
+  knowledge     KnowledgeEntry[]
+  partners      PartnerPlace[]
+  requests      PartnerRequest[]
+  questions     TripQuestion[]
 
   @@index([org_uuid, starts_on])
   @@map("trips")
@@ -792,4 +855,211 @@ model GroupArrival {
 
   @@id([group_uuid, user_uuid])
   @@map("group_arrivals")
+}
+
+// ───────────────────────── Agency edition (§12.7–12.11) ─────────────────────────
+
+/// A traveller in the agency's CRM: everyone it invited or took on a trip, linked to their account when they have one.
+model AgencyCustomer {
+  id         String   @id @default(uuid())
+  org_uuid   String
+  user_uuid  String?
+  name       String?
+  email      String?
+  phone      String?
+  notes      String?  @db.Text
+  tags       String[] @default([])
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [user_uuid], references: [id], onDelete: SetNull)
+
+  @@unique([org_uuid, user_uuid])
+  @@unique([org_uuid, email])
+  @@unique([org_uuid, phone])
+  @@index([org_uuid, updated_at])
+  @@map("agency_customers")
+}
+
+/// Agency knowledge for the AI guide (§12.9): guide notes, FAQs, dress codes… for the whole agency or one trip.
+model KnowledgeEntry {
+  id              String   @id @default(uuid())
+  org_uuid        String
+  /// Null: every trip of the agency.
+  trip_uuid       String?
+  title           String   @db.VarChar(120)
+  body            String   @db.Text
+  created_by_uuid String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  trip         Trip?        @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
+
+  @@index([org_uuid, trip_uuid])
+  @@map("knowledge_entries")
+}
+
+/// One entry of a trip's day-by-day itinerary (§12.8).
+model ItineraryItem {
+  id            String        @id @default(uuid())
+  trip_uuid     String
+  /// Null: every group of the trip.
+  group_uuid    String?
+  day           DateTime      @db.Date
+  /// Local clock times, HH:mm.
+  start_time    String?
+  end_time      String?
+  kind          ItineraryKind @default(STOP)
+  title         String        @db.VarChar(120)
+  notes         String?       @db.Text
+  place_name    String?
+  lat           Float?
+  lng           Float?
+  address       String?
+  /// The address in the local language (hotel card to show a taxi driver).
+  local_address String?
+  place_id      String?
+  /// Outdoors: a candidate for weather-aware replanning.
+  outdoor       Boolean       @default(false)
+  position      Int           @default(0)
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
+
+  trip  Trip         @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
+  group TravelGroup? @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
+
+  @@index([trip_uuid, day])
+  @@map("itinerary_items")
+}
+
+/// Guide or agency broadcast to a trip or one of its groups (§12.10).
+model TripAnnouncement {
+  id           String   @id @default(uuid())
+  trip_uuid    String
+  group_uuid   String?
+  author_uuid  String?
+  body         String   @db.VarChar(500)
+  sms_fallback Boolean  @default(false)
+  recipients   Int      @default(0)
+  push_sent    Int      @default(0)
+  sms_sent     Int      @default(0)
+  created_at   DateTime @default(now())
+
+  trip  Trip         @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
+  group TravelGroup? @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
+
+  @@index([trip_uuid, created_at])
+  @@map("trip_announcements")
+}
+
+/// Something the trip's staff should act on (§12.10): an SOS, a drifting traveller, missed meeting point, rain on an outdoor stop.
+model TripAlert {
+  id               String        @id @default(uuid())
+  trip_uuid        String
+  group_uuid       String?
+  /// The traveller it is about (SOS, drift).
+  user_uuid        String?
+  kind             TripAlertKind
+  message          String
+  data             Json          @default("{}")
+  lat              Float?
+  lng              Float?
+  /// One alert per situation (e.g. one missed-meeting alert per meeting time).
+  dedupe_key       String?       @unique
+  created_at       DateTime      @default(now())
+  resolved_at      DateTime?
+  resolved_by_uuid String?
+
+  trip  Trip         @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
+  group TravelGroup? @relation(fields: [group_uuid], references: [id], onDelete: Cascade)
+  user  User?        @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@index([trip_uuid, resolved_at])
+  @@index([user_uuid, kind, resolved_at])
+  @@map("trip_alerts")
+}
+
+/// A traveller's emergency card (§12.10); their trips' staff can read it while the trip runs.
+model EmergencyCard {
+  user_uuid               String   @id
+  full_name               String?
+  insurance_provider      String?
+  insurance_policy        String?
+  insurance_phone         String?
+  allergies               String?
+  medications             String?
+  medical_notes           String?
+  blood_type              String?
+  emergency_contact_name  String?
+  emergency_contact_phone String?
+  updated_at              DateTime @updatedAt
+
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@map("emergency_cards")
+}
+
+/// A partner restaurant, tasting or excursion the agency pins on the map (§12.11).
+model PartnerPlace {
+  id          String   @id @default(uuid())
+  org_uuid    String
+  /// Null: shown on every trip of the agency.
+  trip_uuid   String?
+  name        String
+  category    String
+  description String?  @db.Text
+  price_text  String?
+  booking_url String?
+  lat         Float
+  lng         Float
+  address     String?
+  active      Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  organization Organization     @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  trip         Trip?            @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
+  requests     PartnerRequest[]
+
+  @@index([org_uuid, trip_uuid])
+  @@map("partner_places")
+}
+
+/// A traveller's "Book / Add to my trip" on a partner place.
+model PartnerRequest {
+  id           String               @id @default(uuid())
+  partner_uuid String
+  trip_uuid    String
+  user_uuid    String
+  note         String?              @db.VarChar(500)
+  status       PartnerRequestStatus @default(REQUESTED)
+  created_at   DateTime             @default(now())
+  updated_at   DateTime             @updatedAt
+
+  partner PartnerPlace @relation(fields: [partner_uuid], references: [id], onDelete: Cascade)
+  trip    Trip         @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@unique([partner_uuid, trip_uuid, user_uuid])
+  @@index([trip_uuid, status])
+  @@map("partner_requests")
+}
+
+/// "Ask your guide" (§12.9): a traveller's question about their trip, answered from the itinerary and the agency's knowledge.
+model TripQuestion {
+  id         String   @id @default(uuid())
+  trip_uuid  String
+  user_uuid  String
+  question   String   @db.Text
+  answer     String   @db.Text
+  failed     Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  trip Trip @relation(fields: [trip_uuid], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+
+  @@index([trip_uuid, user_uuid, created_at])
+  @@map("trip_questions")
 }

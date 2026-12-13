@@ -7,14 +7,14 @@ import { useMyInvites } from "@/features/groups/hooks/use-groups";
 import { Routes } from "@/routes/routes";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
-import { Logo } from "./logo";
+import { BrandLogo } from "./brand-logo";
 
 const ITEMS = [
     { to: Routes.explore, label: "Explore", icon: Compass },
     { to: Routes.routes.root, label: "Routes", icon: Route },
     { to: Routes.saved.root, label: "Saved", icon: Heart },
     // Travel groups live under Profile (no tab of their own), so Profile stays highlighted there.
-    { to: Routes.profile.root, label: "Profile", icon: User, also: [Routes.groups.root] },
+    { to: Routes.profile.root, label: "Profile", icon: User, also: [Routes.groups.root, "/trip"] },
 ];
 
 const within = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
@@ -36,7 +36,7 @@ export const NavBar: FC = () => {
             )}
         >
             <div className="mb-3.5 hidden md:block">
-                <Logo size={34} />
+                <BrandLogo size={34} />
             </div>
             {ITEMS.map(({ to, label, icon: Icon, also = [] }) => {
                 const isActive = [to, ...also].some((base) => within(pathname, base));

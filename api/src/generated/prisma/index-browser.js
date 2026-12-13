@@ -171,6 +171,7 @@ exports.Prisma.PushSubscriptionScalarFieldEnum = {
   id: 'id',
   user_uuid: 'user_uuid',
   endpoint: 'endpoint',
+  platform: 'platform',
   p256dh: 'p256dh',
   auth: 'auth',
   user_agent: 'user_agent',
@@ -474,6 +475,13 @@ exports.Prisma.UserLocationScalarFieldEnum = {
 exports.Prisma.OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  app_name: 'app_name',
+  brand_color: 'brand_color',
+  logo_path: 'logo_path',
+  custom_domain: 'custom_domain',
+  website: 'website',
+  support_phone: 'support_phone',
+  review_url: 'review_url',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -503,6 +511,12 @@ exports.Prisma.TripScalarFieldEnum = {
   name: 'name',
   starts_on: 'starts_on',
   ends_on: 'ends_on',
+  drift_alert_m: 'drift_alert_m',
+  review_url: 'review_url',
+  next_trip_title: 'next_trip_title',
+  next_trip_text: 'next_trip_text',
+  next_trip_url: 'next_trip_url',
+  recap_sent_at: 'recap_sent_at',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -513,6 +527,134 @@ exports.Prisma.GroupArrivalScalarFieldEnum = {
   source: 'source',
   marked_by_uuid: 'marked_by_uuid',
   arrived_at: 'arrived_at'
+};
+
+exports.Prisma.AgencyCustomerScalarFieldEnum = {
+  id: 'id',
+  org_uuid: 'org_uuid',
+  user_uuid: 'user_uuid',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  notes: 'notes',
+  tags: 'tags',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.KnowledgeEntryScalarFieldEnum = {
+  id: 'id',
+  org_uuid: 'org_uuid',
+  trip_uuid: 'trip_uuid',
+  title: 'title',
+  body: 'body',
+  created_by_uuid: 'created_by_uuid',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ItineraryItemScalarFieldEnum = {
+  id: 'id',
+  trip_uuid: 'trip_uuid',
+  group_uuid: 'group_uuid',
+  day: 'day',
+  start_time: 'start_time',
+  end_time: 'end_time',
+  kind: 'kind',
+  title: 'title',
+  notes: 'notes',
+  place_name: 'place_name',
+  lat: 'lat',
+  lng: 'lng',
+  address: 'address',
+  local_address: 'local_address',
+  place_id: 'place_id',
+  outdoor: 'outdoor',
+  position: 'position',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.TripAnnouncementScalarFieldEnum = {
+  id: 'id',
+  trip_uuid: 'trip_uuid',
+  group_uuid: 'group_uuid',
+  author_uuid: 'author_uuid',
+  body: 'body',
+  sms_fallback: 'sms_fallback',
+  recipients: 'recipients',
+  push_sent: 'push_sent',
+  sms_sent: 'sms_sent',
+  created_at: 'created_at'
+};
+
+exports.Prisma.TripAlertScalarFieldEnum = {
+  id: 'id',
+  trip_uuid: 'trip_uuid',
+  group_uuid: 'group_uuid',
+  user_uuid: 'user_uuid',
+  kind: 'kind',
+  message: 'message',
+  data: 'data',
+  lat: 'lat',
+  lng: 'lng',
+  dedupe_key: 'dedupe_key',
+  created_at: 'created_at',
+  resolved_at: 'resolved_at',
+  resolved_by_uuid: 'resolved_by_uuid'
+};
+
+exports.Prisma.EmergencyCardScalarFieldEnum = {
+  user_uuid: 'user_uuid',
+  full_name: 'full_name',
+  insurance_provider: 'insurance_provider',
+  insurance_policy: 'insurance_policy',
+  insurance_phone: 'insurance_phone',
+  allergies: 'allergies',
+  medications: 'medications',
+  medical_notes: 'medical_notes',
+  blood_type: 'blood_type',
+  emergency_contact_name: 'emergency_contact_name',
+  emergency_contact_phone: 'emergency_contact_phone',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.PartnerPlaceScalarFieldEnum = {
+  id: 'id',
+  org_uuid: 'org_uuid',
+  trip_uuid: 'trip_uuid',
+  name: 'name',
+  category: 'category',
+  description: 'description',
+  price_text: 'price_text',
+  booking_url: 'booking_url',
+  lat: 'lat',
+  lng: 'lng',
+  address: 'address',
+  active: 'active',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.PartnerRequestScalarFieldEnum = {
+  id: 'id',
+  partner_uuid: 'partner_uuid',
+  trip_uuid: 'trip_uuid',
+  user_uuid: 'user_uuid',
+  note: 'note',
+  status: 'status',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.TripQuestionScalarFieldEnum = {
+  id: 'id',
+  trip_uuid: 'trip_uuid',
+  user_uuid: 'user_uuid',
+  question: 'question',
+  answer: 'answer',
+  failed: 'failed',
+  created_at: 'created_at'
 };
 
 exports.Prisma.SortOrder = {
@@ -668,6 +810,29 @@ exports.ArrivalSource = exports.$Enums.ArrivalSource = {
   MANUAL: 'MANUAL'
 };
 
+exports.ItineraryKind = exports.$Enums.ItineraryKind = {
+  STOP: 'STOP',
+  MEETING: 'MEETING',
+  MEAL: 'MEAL',
+  HOTEL: 'HOTEL',
+  TRANSFER: 'TRANSFER',
+  FREE_TIME: 'FREE_TIME'
+};
+
+exports.TripAlertKind = exports.$Enums.TripAlertKind = {
+  SOS: 'SOS',
+  DRIFT: 'DRIFT',
+  MISSED_MEETING: 'MISSED_MEETING',
+  WEATHER: 'WEATHER'
+};
+
+exports.PartnerRequestStatus = exports.$Enums.PartnerRequestStatus = {
+  REQUESTED: 'REQUESTED',
+  CONFIRMED: 'CONFIRMED',
+  DECLINED: 'DECLINED',
+  CANCELLED: 'CANCELLED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   PasswordResetToken: 'PasswordResetToken',
@@ -699,7 +864,16 @@ exports.Prisma.ModelName = {
   OrganizationInvite: 'OrganizationInvite',
   OrganizationMember: 'OrganizationMember',
   Trip: 'Trip',
-  GroupArrival: 'GroupArrival'
+  GroupArrival: 'GroupArrival',
+  AgencyCustomer: 'AgencyCustomer',
+  KnowledgeEntry: 'KnowledgeEntry',
+  ItineraryItem: 'ItineraryItem',
+  TripAnnouncement: 'TripAnnouncement',
+  TripAlert: 'TripAlert',
+  EmergencyCard: 'EmergencyCard',
+  PartnerPlace: 'PartnerPlace',
+  PartnerRequest: 'PartnerRequest',
+  TripQuestion: 'TripQuestion'
 };
 
 /**

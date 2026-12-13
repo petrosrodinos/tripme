@@ -17,6 +17,8 @@ import { useAuthStore } from "./stores/auth";
 import { environments } from "./config/environments";
 import { Routes } from "./routes/routes";
 import { toast } from "./hooks/use-toast";
+import { useCustomDomainApp } from "@/features/my-trips/hooks/use-apply-branding";
+import { useNativeApp } from "@/features/native/use-native-app";
 
 registerMutationDefaults(queryClient);
 void loadOfflinePacks();
@@ -51,7 +53,8 @@ const persistOptions = {
     maxAge: PERSIST_MAX_AGE,
     buster: environments.APP_VERSION,
     dehydrateOptions: {
-        shouldDehydrateQuery: (q: Query) => q.state.status === "success" && q.queryKey[0] !== "weather-live",
+        // Agency staff data (customers, travellers' emergency cards) never goes into the device cache.
+        shouldDehydrateQuery: (q: Query) => q.state.status === "success" && q.queryKey[0] !== "weather-live" && q.queryKey[0] !== "agency-ws",
         shouldDehydrateMutation: (m: Mutation) => m.state.isPaused,
     },
 };
@@ -70,6 +73,13 @@ const useFlushCacheOnHide = () => {
     }, []);
 };
 
+/** On an agency's custom domain: its manifest and icons, signed in or not. In the native apps: push, links, background location. */
+function CustomDomainApp() {
+    useCustomDomainApp();
+    useNativeApp();
+    return null;
+}
+
 function App() {
     return (
         <BrowserRouter>
@@ -83,6 +93,7 @@ function App() {
             >
                 <TooltipProvider delayDuration={300}>
                     <SessionEffects />
+                    <CustomDomainApp />
                     <AppRoutes />
                     <Toaster />
                     <RadixPointerEventsGuard />

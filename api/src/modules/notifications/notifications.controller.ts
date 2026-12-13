@@ -4,7 +4,7 @@ import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { PerHour, PerMinute } from '@/shared/decorators/rate-limit.decorator';
 import { NotificationsService } from './notifications.service';
-import { DeletePushSubscriptionDto, SavePushSubscriptionDto } from './dto/push-subscription.dto';
+import { DeleteDeviceDto, DeletePushSubscriptionDto, SaveDeviceDto, SavePushSubscriptionDto } from './dto/push-subscription.dto';
 
 @ApiTags('Notifications')
 @ApiBearerAuth()
@@ -30,6 +30,19 @@ export class NotificationsController {
     @ApiOperation({ summary: "Remove this device's push subscription" })
     remove(@CurrentUser('id') userId: string, @Body() dto: DeletePushSubscriptionDto) {
         return this.notifications.remove(userId, dto);
+    }
+
+    @Post('devices')
+    @PerMinute(20)
+    @ApiOperation({ summary: "Native app: save / refresh this phone's FCM token (and approximate area for rain alerts)" })
+    saveDevice(@CurrentUser('id') userId: string, @Body() dto: SaveDeviceDto, @Headers('user-agent') userAgent?: string) {
+        return this.notifications.saveDevice(userId, dto, userAgent);
+    }
+
+    @Delete('devices')
+    @ApiOperation({ summary: "Native app: remove this phone's FCM token (sign-out)" })
+    removeDevice(@CurrentUser('id') userId: string, @Body() dto: DeleteDeviceDto) {
+        return this.notifications.removeDevice(userId, dto);
     }
 
     @Post('test')

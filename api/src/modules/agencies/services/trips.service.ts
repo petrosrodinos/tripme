@@ -7,22 +7,11 @@ import { Limits } from '@/shared/config/limits/limits.config';
 import { GroupsService, isTraveller, nameOf } from '@/modules/groups/services/groups.service';
 import { AgenciesService } from './agencies.service';
 import type { CreateTripDto, CreateTripGroupDto, UpdateTripDto, UpdateTripGroupDto } from '../dto/trip.dto';
+import type { TripSettingsDto } from '../dto/workspace.dto';
 import type { TripQueryType } from '../dto/trip-query.schema';
-import type { TripDetail, TripGroupView, TripStatus, TripSummary } from '../interfaces/agencies.interface';
+import type { TripDetail, TripGroupView, TripSummary } from '../interfaces/agencies.interface';
 
-const DAY = 86_400_000;
-
-/** 'YYYY-MM-DD' ↔ the UTC midnight Prisma stores for a DATE column. */
-const toDate = (day: string) => new Date(`${day}T00:00:00.000Z`);
-const toDay = (date: Date) => date.toISOString().slice(0, 10);
-const todayUtc = () => toDate(new Date().toISOString().slice(0, 10));
-
-const statusOf = (trip: { starts_on: Date; ends_on: Date }): TripStatus => {
-    const today = todayUtc();
-    if (trip.starts_on > today) return 'upcoming';
-    if (trip.ends_on < today) return 'past';
-    return 'ongoing';
-};
+import { DAY_MS as DAY, statusOf, toDate, toDay, todayUtc } from '../utils/trip-dates.utils';
 
 const GROUP_INCLUDE = {
     members: { select: { user_uuid: true, role: true, sharing_enabled: true, user: { select: { display_name: true, email: true } } } },
@@ -93,7 +82,24 @@ export class TripsService {
             organization: trip.organization,
             role: me.role,
             groups: trip.groups.map((g) => this.toGroupView(g)),
+            settings: {
+                drift_alert_m: trip.drift_alert_m,
+                review_url: trip.review_url,
+                next_trip_title: trip.next_trip_title,
+                next_trip_text: trip.next_trip_text,
+                next_trip_url: trip.next_trip_url,
+            },
         };
+    }
+
+    /** Safety and recap settings (owners): drift alert distance, review link, next-trip offer. */
+    async updateSettings(userId: string, tripId: string, dto: TripSettingsDto) {
+        await this.findOwned(userId, tripId);
+        await this.prisma.trip.update({
+            where: { id: tripId },
+            data: { drift_alert_m: dto.drift_alert_m, review_url: dto.review_url, next_trip_title: dto.next_trip_title, next_trip_text: dto.next_trip_text, next_trip_url: dto.next_trip_url },
+        });
+        return this.get(userId, tripId);
     }
 
     async update(userId: string, tripId: string, dto: UpdateTripDto) {

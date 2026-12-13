@@ -1,3 +1,6 @@
 /node_modules
 /dist
 /.env
+# Native app projects keep their own build outputs ignored (android/.gitignore, ios/.gitignore)
+/native-brand.json
+/assets/.agency-icon.png

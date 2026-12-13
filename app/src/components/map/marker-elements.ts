@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Check, Crosshair, Flag, Heart, Bookmark, type LucideIcon } from "lucide-react";
+import { Check, Crosshair, Flag, Heart, Bookmark, Star, type LucideIcon } from "lucide-react";
 import { categoryStyle } from "@/config/categories";
 import type { MapMarker } from "@/stores/map";
 
@@ -51,7 +51,8 @@ export const buildMarkerElement = (marker: MapMarker, state: MarkerVisualState):
     if (marker.favorite) badge = `<span class="tm-badge" style="background:#d64561">${iconSvg("fav", Heart, 9, { fill: "currentColor" })}</span>`;
     else if (marker.saved) badge = `<span class="tm-badge" style="background:#a9583e">${iconSvg("saved", Bookmark, 9, { fill: "currentColor" })}</span>`;
     else if (marker.visited) badge = `<span class="tm-badge" style="background:#2f7d4a">${iconSvg("vis", Check, 10)}</span>`;
-    el.innerHTML = `<div class="tm-pin" style="background:${style.color}"><span>${iconSvg(marker.category, style.icon, size)}</span></div>${badge}`;
+    if (marker.variant === "partner") badge = `<span class="tm-badge" style="background:#c28a00">${iconSvg("partner", Star, 9, { fill: "currentColor" })}</span>`;
+    el.innerHTML = `<div class="tm-pin" style="background:${marker.color ?? style.color}"><span>${iconSvg(marker.category, style.icon, size)}</span></div>${badge}`;
     return el;
 };
 

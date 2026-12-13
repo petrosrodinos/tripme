@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, GoneException, HttpException, Injectable, Logger, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
+import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { isEmail } from 'class-validator';
 import { GroupInviteStatus, GroupRole, type GroupInvite } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
@@ -14,6 +14,7 @@ import { ErrorCodes } from '@/shared/config/error-codes';
 import { E164_REGEX, normalizePhone } from '@/shared/utils/phone/phone.utils';
 import { GroupsService, nameOf, type GroupAccess } from './groups.service';
 import { GroupRealtimeService } from './group-realtime.service';
+import { TripGroupEvents, type TravellerInvitedEvent, type TravellerJoinedEvent } from '../groups.events';
 import type { AcceptInviteDto } from '../dto/group.dto';
 import type { BulkInviteRowDto, CreateInviteDto } from '../dto/invite.dto';
 import { GroupStreamEvents, InviteStreamEvents, type BulkInviteRowResult, type InviteDelivery, type InvitePreview, type InvitesUpdatedEvent, type MyInviteView } from '../interfaces/groups.interface';
@@ -41,6 +42,7 @@ export class InvitesService {
         private readonly rateLimit: RateLimitService,
         private readonly realtime: GroupRealtimeService,
         private readonly mail: ResendMailService,
+        private readonly events: EventEmitter2,
     ) {}
 
     /**
@@ -247,6 +249,10 @@ export class InvitesService {
         if (targetUser) void this.tellInvitee(targetUser.id, groupId, userId, !existing);
         const email_sent = !!email;
         if (email) this.emailInvite(invite, email, target.name);
+        if (a.tripId && a.orgId) {
+            const ev: TravellerInvitedEvent = { orgId: a.orgId, tripId: a.tripId, groupId, email, phone, name: target.name, userId: targetUser?.id };
+            this.events.emit(TripGroupEvents.TRAVELLER_INVITED, ev);
+        }
 
         const delivered: InviteDelivery = targetUser ? 'in_app' : 'link_only';
         return { invite: { id: invite.id, phone: invite.phone, email: invite.email, expires_at: invite.expires_at }, delivered, email_sent, share_url: this.groups.joinUrl(invite.token) };
@@ -302,6 +308,7 @@ export class InvitesService {
         this.myInvitesChanged([userId]);
         this.invitesChanged(groupId);
         await this.groups.broadcastMember(groupId, userId);
+        this.events.emit(TripGroupEvents.TRAVELLER_JOINED, { groupId, userId } satisfies TravellerJoinedEvent);
         return { group_id: groupId, already_member: false };
     }
 

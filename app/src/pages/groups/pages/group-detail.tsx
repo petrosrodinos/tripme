@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FC } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "@/config/api/axios";
-import { BadgeCheck, Crown, EyeOff, ShieldCheck, LocateFixed, LogOut, Map as MapIcon, MapPin, MoreHorizontal, Pencil, RotateCw, Share2, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { BadgeCheck, CalendarDays, ChevronRight, Crown, EyeOff, ShieldCheck, LocateFixed, LogOut, Map as MapIcon, MapPin, MoreHorizontal, Pencil, RotateCw, Share2, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Overline } from "@/components/ui/overline";
@@ -28,6 +28,7 @@ import { formatAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/routes/routes";
 import { GroupsHeader } from "../components/groups-header";
+import { BackgroundSharingCard } from "../components/background-sharing-card";
 import { GroupFormDialog } from "../components/group-form-dialog";
 import { HeadcountCard } from "../components/headcount-card";
 import { InviteDialog } from "../components/invite-dialog";
@@ -191,6 +192,16 @@ export default function GroupDetailPage() {
             />
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 md:px-6">
+                {isTrip && (
+                    <Link to={Routes.trip.detail(g.trip!.id)} className="mb-3 flex items-center gap-3 rounded-lg bg-primary-soft p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <CalendarDays className="size-5 flex-none text-primary" />
+                        <span className="min-w-0 flex-1">
+                            <span className="block font-semibold">{g.trip!.name}</span>
+                            <span className="block text-[13px] text-muted-text">Itinerary, announcements, ask your guide, SOS</span>
+                        </span>
+                        <ChevronRight className="size-5 flex-none text-muted-text" />
+                    </Link>
+                )}
                 {inGroup && (
                 <div className="flex items-start gap-3 rounded-lg border border-hairline p-3.5">
                     <MapPin className={cn("mt-0.5 size-5 flex-none", g.sharing_enabled ? "text-success" : "text-muted-text")} />
@@ -203,7 +214,7 @@ export default function GroupDetailPage() {
                                     : "Your guides can't see where you are."
                                 : g.sharing_enabled
                                 ? permission === LocationPermissions.GRANTED
-                                    ? "Members see where you are while TripMe is open."
+                                    ? "Members see where you are while the app is open."
                                     : "Location is off on this device — members see your last position."
                                 : "Members of this group can't see where you are."}
                         </span>
@@ -211,6 +222,7 @@ export default function GroupDetailPage() {
                     <Switch id="group-share" checked={g.sharing_enabled} onCheckedChange={(v) => void toggleSharing(v)} disabled={!online || setSharing.isPending} />
                 </div>
                 )}
+                {inGroup && <BackgroundSharingCard sharing={g.sharing_enabled} />}
 
                 <div className="mt-3 flex gap-2">
                     {onMap ? (

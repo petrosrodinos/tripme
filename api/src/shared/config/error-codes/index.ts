@@ -53,6 +53,24 @@ export const ErrorCodes = {
         GROUP_LIMIT_REACHED: 'AGENCY_GROUP_LIMIT_REACHED',
         /** The staff invite link is unknown, used or expired. */
         INVITE_NOT_FOUND: 'AGENCY_INVITE_NOT_FOUND',
+        /** Another agency already uses this custom domain. */
+        DOMAIN_TAKEN: 'AGENCY_DOMAIN_TAKEN',
+        /** The customer's email or phone already belongs to another customer of the agency. */
+        CUSTOMER_EXISTS: 'AGENCY_CUSTOMER_EXISTS',
+        /** A customer needs an email or a phone number. */
+        CUSTOMER_CONTACT_REQUIRED: 'AGENCY_CUSTOMER_CONTACT_REQUIRED',
+        KNOWLEDGE_LIMIT_REACHED: 'AGENCY_KNOWLEDGE_LIMIT_REACHED',
+        ITINERARY_LIMIT_REACHED: 'AGENCY_ITINERARY_LIMIT_REACHED',
+        /** Itinerary day outside the trip's dates. */
+        ITINERARY_DAY_OUTSIDE_TRIP: 'AGENCY_ITINERARY_DAY_OUTSIDE_TRIP',
+        PARTNER_LIMIT_REACHED: 'AGENCY_PARTNER_LIMIT_REACHED',
+        /** Not a traveller (or staff) of this trip. */
+        NOT_ON_TRIP: 'AGENCY_NOT_ON_TRIP',
+        /** Emergency cards are visible to staff only while the trip runs. */
+        TRIP_NOT_RUNNING: 'AGENCY_TRIP_NOT_RUNNING',
+        /** The weather suggestion can no longer be applied (items changed or gone). */
+        SUGGESTION_STALE: 'AGENCY_SUGGESTION_STALE',
+        AI_UNAVAILABLE: 'AGENCY_AI_UNAVAILABLE',
         /** A staff invite is accepted only by the account with the invited email. */
         INVITE_EMAIL_MISMATCH: 'AGENCY_INVITE_EMAIL_MISMATCH',
     },

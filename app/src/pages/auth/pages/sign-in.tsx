@@ -6,12 +6,14 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { useSignin } from "@/features/auth/hooks/use-auth";
+import { useAppName } from "@/features/my-trips/hooks/use-apply-branding";
 import { Routes, returnPathFrom } from "@/routes/routes";
 import { SignInSchema, type SignInFormValues } from "../validation-schemas/auth";
 import { AuthCard } from "../components/auth-card";
 
 export default function SignInPage() {
     const { mutate, isPending } = useSignin();
+    const appName = useAppName();
     const form = useForm<SignInFormValues>({ resolver: zodResolver(SignInSchema), defaultValues: { email: "", password: "" } });
 
     return (
@@ -20,7 +22,7 @@ export default function SignInPage() {
             subtitle="Sign in to see what's around you."
             footer={
                 <>
-                    New to TripMe?{" "}
+                    New to {appName}?{" "}
                     <Link to={signUpPath(useLocation().state)} state={useLocation().state} className="font-medium text-primary hover:underline">
                         Create an account
                     </Link>

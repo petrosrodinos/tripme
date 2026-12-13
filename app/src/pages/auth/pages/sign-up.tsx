@@ -12,6 +12,7 @@ import { DEFAULT_PHONE_COUNTRY } from "@/lib/phone";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSignup } from "@/features/auth/hooks/use-auth";
+import { useAppName } from "@/features/my-trips/hooks/use-apply-branding";
 import { useAgencyInvitePreview } from "@/features/agencies/hooks/use-agencies";
 import { usePublicInvitePreview } from "@/features/groups/hooks/use-groups";
 import { getOrgRoleLabel } from "@/config/constants/dropdowns/agencies/org-role-form.options";
@@ -25,6 +26,7 @@ export default function SignUpPage() {
     // Invite links: an agency staff invite (signing up joins the agency) or a group invite (back to the
     // join page afterwards). An invited email is filled in and locked.
     const [params] = useSearchParams();
+    const appName = useAppName();
     const inviteToken = params.get("agency_invite");
     const groupToken = params.get("group_invite");
     const invite = useAgencyInvitePreview(inviteToken);
@@ -64,7 +66,7 @@ export default function SignUpPage() {
         <AuthCard
             title={staffInvite ? `Join ${staffInvite.organization_name}` : groupInvite ? `Join ${groupInvite.group.name}` : "Create your account"}
             subtitle={
-                staffInvite ? "Create your TripMe account to join the team." : groupInvite ? "Create your TripMe account, then join the group." : "Save places, plan routes and keep a travel journal."
+                staffInvite ? `Create your ${appName} account to join the team.` : groupInvite ? `Create your ${appName} account, then join the group.` : "Save places, plan routes and keep a travel journal."
             }
             footer={
                 <>

@@ -1,4 +1,5 @@
 import type { OrgRole } from 'generated/prisma';
+import type { TripSettingsView } from './workspace.interface';
 
 export interface AgencySummary {
     id: string;
@@ -79,4 +80,5 @@ export interface TripDetail extends TripSummary {
     /** The caller's role in the agency. */
     role: OrgRole;
     groups: TripGroupView[];
+    settings: TripSettingsView;
 }

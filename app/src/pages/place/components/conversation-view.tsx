@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FC } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Copy, Globe, Loader2, MoreHorizontal, Mic, Plus, RefreshCw, SendHorizontal, Sparkles, Square, Trash2, Volume2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Building2, Copy, Globe, Loader2, MoreHorizontal, Mic, Plus, RefreshCw, SendHorizontal, Sparkles, Square, Trash2, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
@@ -380,7 +380,14 @@ const AnswerBubble: FC<AnswerBubbleProps> = ({ message: m, streaming, status, sp
 
 const CitationChips: FC<{ citations: Citation[] }> = ({ citations }) => (
     <div className="mt-2 flex flex-wrap gap-1.5">
-        {citations.map((c) => (
+        {citations.map((c) =>
+            // The agency's trip notes have no link: a plain chip.
+            c.source === "AGENCY" || !c.url ? (
+                <span key={`${c.source}-${c.title}`} title={c.title} className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-hairline bg-primary-soft px-3 text-[13px] text-ink">
+                    <Building2 className="size-3.5 flex-none text-primary" />
+                    <span className="truncate">{c.title}</span>
+                </span>
+            ) : (
             <a
                 key={c.url}
                 href={c.url}
@@ -393,6 +400,7 @@ const CitationChips: FC<{ citations: Citation[] }> = ({ citations }) => (
                 <span className="truncate">{c.source === "WEB" ? c.title : c.title.replace(/^Wikipedia: /, "")}</span>
                 {c.domain && c.domain !== c.title && <span className="flex-none text-muted-text">{c.domain}</span>}
             </a>
-        ))}
+            ),
+        )}
     </div>
 );

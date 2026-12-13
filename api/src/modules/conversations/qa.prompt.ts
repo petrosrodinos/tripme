@@ -4,7 +4,7 @@ import { Limits } from '@/shared/config/limits/limits.config';
 export const QA_PROMPT_VERSION = Limits.qa.promptVersion;
 export const FOLLOWUPS_MARKER = '<<<FOLLOWUPS>>>';
 
-export function qaSystemPrompt(placeName: string, preferredLanguage: string, webSearch: boolean) {
+export function qaSystemPrompt(placeName: string, preferredLanguage: string, webSearch: boolean, agencyName?: string) {
     return [
         `You are TripMe's guide answering a traveller's questions about one place: "${placeName}". Prompt ${QA_PROMPT_VERSION}.`,
         'Rules:',
@@ -13,6 +13,11 @@ export function qaSystemPrompt(placeName: string, preferredLanguage: string, web
             (webSearch
                 ? ` or from web search results. Search the web when the context does not answer the question; use at most ${Limits.qa.maxWebSearchesPerAnswer} searches and include the place name and city in queries.`
                 : '. Web search is not available for this answer.'),
+        ...(agencyName
+            ? [
+                  `- The traveller is on a trip organised by ${agencyName}. AGENCY NOTES in the context come from them: use them first (dress codes, meeting times, partner venues, advice) and say when an answer comes from ${agencyName}. They override general sources for practical matters; facts about the place itself still come from the PLACE CONTEXT or the web.`,
+              ]
+            : []),
         '- Never invent facts. If you cannot find reliable information, say so plainly (e.g. "I couldn\'t find reliable information about a dress code") and suggest where to check (official website, phone).',
         '- Opening hours and open/closed status: prefer the Google data in the context. For other time-sensitive facts from the web (prices, closures, events), name the source and its date when available.',
         '- No medical, legal or safety-critical advice beyond pointing to official sources.',

@@ -6,6 +6,8 @@ import { useLocationStore } from "@/stores/location";
 import { showPermissionHelp } from "@/stores/permission-help";
 import { useMe, useUpdatePreferences } from "@/features/users/hooks/use-users";
 import { deletePushSubscription, getPushConfig, savePushSubscription, sendTestPush } from "../services/notifications.services";
+import { isNative } from "@/features/native/platform";
+import { ensureNativePush, hasNativePushToken, syncNativePushArea } from "@/features/native/native-push";
 
 /** Thrown after the permission help dialog was already shown, so callers skip their own error toast. */
 class PermissionHandledError extends Error {}
@@ -15,8 +17,9 @@ const AREA_SYNC_EVERY_MS = 30 * 60_000;
 
 export type PushSupport = "supported" | "needs-install" | "unsupported";
 
-/** Web Push needs a service worker + PushManager; on iPhone / iPad only inside the installed app. */
+/** Web Push needs a service worker + PushManager; on iPhone / iPad only inside the installed app. The native apps use FCM. */
 export const pushSupport = (installed: boolean): PushSupport => {
+    if (isNative()) return "supported";
     const capable = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     if (capable) return "supported";
     return isIos() && !installed ? "needs-install" : "unsupported";
@@ -72,10 +75,11 @@ export const useRainAlerts = () => {
     const updatePrefs = useUpdatePreferences({ silent: true });
     const support = pushSupport(installed);
     const [subscribed, setSubscribed] = useState<boolean | null>(null);
-    const [permission, setPermission] = useState<NotificationPermission>(() => ("Notification" in window ? Notification.permission : "default"));
+    const [permission, setPermission] = useState<NotificationPermission>(() => (isNative() ? "granted" : "Notification" in window ? Notification.permission : "default"));
 
     useEffect(() => {
         if (support !== "supported") return void setSubscribed(false);
+        if (isNative()) return void setSubscribed(hasNativePushToken());
         let alive = true;
         currentSubscription()
             .then((s) => alive && setSubscribed(!!s))
@@ -87,6 +91,14 @@ export const useRainAlerts = () => {
 
     const enable = useMutation({
         mutationFn: async () => {
+            if (isNative()) {
+                // Native: the phone's FCM token gets every notification; rain alerts follow the account preference.
+                if (!(await ensureNativePush())) throw new Error("Allow notifications for this app in your phone's settings.");
+                if (position) await syncNativePushArea(position).catch(() => undefined);
+                localStorage.setItem(AREA_SYNC_KEY, String(Date.now()));
+                await updatePrefs.mutateAsync({ rain_alerts: true });
+                return;
+            }
             const config = await getPushConfig();
             if (!config.enabled || !config.public_key) throw new Error("Notifications aren't available on the server yet.");
             const allowed = await requestNotifications();
@@ -110,7 +122,8 @@ export const useRainAlerts = () => {
     const disable = useMutation({
         mutationFn: async () => {
             await updatePrefs.mutateAsync({ rain_alerts: false });
-            const sub = support === "supported" ? await currentSubscription() : null;
+            // Native: keep the device token (announcements, alerts and invites still need it).
+            const sub = support === "supported" && !isNative() ? await currentSubscription() : null;
             if (sub) {
                 await deletePushSubscription(sub.endpoint).catch(() => undefined);
                 await sub.unsubscribe().catch(() => undefined);
@@ -151,7 +164,8 @@ export const usePushAreaSync = () => {
     const position = useLocationStore((s) => s.position);
     const me = useMe();
     const installed = useInstallStore((s) => s.installed);
-    const enabled = !!me.data?.preferences.rain_alerts && pushSupport(installed) === "supported" && "Notification" in window && Notification.permission === "granted";
+    const native = isNative();
+    const enabled = !!me.data?.preferences.rain_alerts && pushSupport(installed) === "supported" && (native ? hasNativePushToken() : "Notification" in window && Notification.permission === "granted");
     const lat = position ? Number(position.lat.toFixed(2)) : null;
     const lng = position ? Number(position.lng.toFixed(2)) : null;
 
@@ -159,8 +173,8 @@ export const usePushAreaSync = () => {
         if (!enabled || lat == null || lng == null) return;
         if (Date.now() - Number(localStorage.getItem(AREA_SYNC_KEY) ?? 0) < AREA_SYNC_EVERY_MS) return;
         localStorage.setItem(AREA_SYNC_KEY, String(Date.now()));
-        currentSubscription()
-            .then((sub) => sub && savePushSubscription(toInput(sub, { lat, lng })))
-            .catch(() => localStorage.removeItem(AREA_SYNC_KEY));
-    }, [enabled, lat, lng]);
+        (native ? syncNativePushArea({ lat, lng }) : currentSubscription().then((sub) => sub && savePushSubscription(toInput(sub, { lat, lng })))).catch(() =>
+            localStorage.removeItem(AREA_SYNC_KEY),
+        );
+    }, [enabled, native, lat, lng]);
 };

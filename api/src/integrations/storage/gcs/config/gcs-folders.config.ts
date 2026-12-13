@@ -3,6 +3,7 @@ export const GcsFolders = {
     avatars: 'avatars',
     uploads: 'uploads',
     journal: 'journal',
+    branding: 'branding',
 } as const;
 
 export type GcsFolderKey = keyof typeof GcsFolders;

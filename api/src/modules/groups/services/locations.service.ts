@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { RateLimitService } from '@/shared/services/rate-limit/rate-limit.service';
 import { Limits } from '@/shared/config/limits/limits.config';
 import { GroupRealtimeService, type ListenerFilter } from './group-realtime.service';
 import { ArrivalsService } from './arrivals.service';
 import { isTraveller } from './groups.service';
+import { TripGroupEvents, type TravellerLocationEvent } from '../groups.events';
 import type { UpdateLocationDto } from '../dto/location.dto';
 import { GroupStreamEvents, type LocationEventData } from '../interfaces/groups.interface';
 
@@ -16,6 +18,7 @@ export class LocationsService {
         private readonly realtime: GroupRealtimeService,
         private readonly rateLimit: RateLimitService,
         private readonly arrivals: ArrivalsService,
+        private readonly events: EventEmitter2,
     ) {}
 
     /**
@@ -42,7 +45,10 @@ export class LocationsService {
             event,
             (groupId) => (restricted.has(groupId) ? staffOnly : undefined),
         );
-        if (restricted.size) void this.arrivals.onLocation(userId, { lat: dto.lat, lng: dto.lng }, [...restricted]);
+        if (restricted.size) {
+            void this.arrivals.onLocation(userId, { lat: dto.lat, lng: dto.lng }, [...restricted]);
+            this.events.emit(TripGroupEvents.TRAVELLER_LOCATION, { userId, point: { lat: dto.lat, lng: dto.lng }, groupIds: [...restricted] } satisfies TravellerLocationEvent);
+        }
         return { accepted: true, shared_with: groups.length };
     }
 }

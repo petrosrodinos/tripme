@@ -25,10 +25,25 @@ export const Routes = {
         detail: (id: string) => `/groups/${id}`,
     },
     join: (token: string) => `/join/${token}`,
+    /** A traveller's agency trip: itinerary, announcements, extras, SOS, ask the guide. */
+    trip: {
+        detail: (id: string) => `/trip/${id}`,
+        recap: (id: string) => `/trip/${id}/recap`,
+    },
     agency: {
         root: "/agency",
         detail: (id: string) => `/agency/${id}`,
+        /** Old trip address (no agency in it): redirects to the trip inside its agency's dashboard. */
         trip: (id: string) => `/agency/trips/${id}`,
+        trips: (agencyId: string) => `/agency/${agencyId}/trips`,
+        agency_trip: (agencyId: string, tripId: string) => `/agency/${agencyId}/trips/${tripId}`,
+        customers: (agencyId: string) => `/agency/${agencyId}/customers`,
+        customer: (agencyId: string, customerId: string) => `/agency/${agencyId}/customers/${customerId}`,
+        alerts: (agencyId: string) => `/agency/${agencyId}/alerts`,
+        partners: (agencyId: string) => `/agency/${agencyId}/partners`,
+        knowledge: (agencyId: string) => `/agency/${agencyId}/guide`,
+        team: (agencyId: string) => `/agency/${agencyId}/team`,
+        settings: (agencyId: string) => `/agency/${agencyId}/settings`,
         /** Staff invite link (works signed in or out). */
         invite: (token: string) => `/agency-invite/${token}`,
     },

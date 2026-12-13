@@ -8,5 +8,6 @@ import { JournalService } from './journal.service';
     imports: [PlacesModule, ListsModule],
     controllers: [JournalController],
     providers: [JournalService],
+    exports: [JournalService],
 })
 export class JournalModule {}

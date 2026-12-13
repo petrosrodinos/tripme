@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsLatitude, IsLongitude, IsOptional, IsString, IsUrl, MaxLength, ValidateNested } from 'class-validator';
+import { IsIn, IsLatitude, IsLongitude, IsOptional, IsString, IsUrl, Matches, MaxLength, ValidateNested } from 'class-validator';
 
 export class PushKeysDto {
     @ApiProperty()
@@ -41,4 +41,36 @@ export class DeletePushSubscriptionDto {
     @IsUrl({ protocols: ['https'], require_tld: true })
     @MaxLength(1000)
     endpoint: string;
+}
+
+export const NativePlatforms = ['android', 'ios'] as const;
+export type NativePlatform = (typeof NativePlatforms)[number];
+
+/** A native app's FCM registration token (spec §12.3). */
+export class SaveDeviceDto {
+    @ApiProperty({ description: 'FCM registration token from the native app' })
+    @IsString()
+    @Matches(/^[\w:-]{20,4096}$/)
+    token: string;
+
+    @ApiProperty({ enum: NativePlatforms })
+    @IsIn(NativePlatforms)
+    platform: NativePlatform;
+
+    @ApiProperty({ required: false, description: 'Current position; stored only as a ≈ 10 km area for rain alerts' })
+    @IsOptional()
+    @IsLatitude()
+    lat?: number;
+
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsLongitude()
+    lng?: number;
+}
+
+export class DeleteDeviceDto {
+    @ApiProperty()
+    @IsString()
+    @Matches(/^[\w:-]{20,4096}$/)
+    token: string;
 }

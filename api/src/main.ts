@@ -4,6 +4,10 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { parseCorsUrls, resolveCorsOrigins } from './shared/config/cors';
+import { BrandingService } from './modules/agencies/services/branding.service';
+
+/** The native iOS / Android apps (Capacitor WebView, spec §12.3) call the API from these origins. */
+const NATIVE_APP_ORIGINS = ['capacitor://localhost', 'https://localhost'];
 
 async function bootstrap() {
     const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: false });
@@ -25,8 +29,16 @@ async function bootstrap() {
         appUrl: process.env.APP_URL,
         landingUrl: process.env.LANDING_URL,
     });
+    // Besides the configured origins, any agency's registered custom domain (white-label, spec §12.9).
+    const branding = app.get(BrandingService);
     app.enableCors({
-        origin: corsOrigins,
+        origin: (origin: string | undefined, done: (err: Error | null, allow?: boolean) => void) => {
+            if (!origin || corsOrigins.includes(origin) || NATIVE_APP_ORIGINS.includes(origin)) return done(null, true);
+            branding.isCustomDomainOrigin(origin).then(
+                (ok) => done(null, ok),
+                () => done(null, false),
+            );
+        },
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
         allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],

@@ -14,12 +14,13 @@ import { PlaceSourcesService, type SourceBundle, type WikiArticle } from '@/modu
 import { PlaceStoreService } from '@/modules/places/services/place-store.service';
 import { SummariesService } from '@/modules/places/services/summaries.service';
 import { FOLLOWUPS_MARKER, QA_PROMPT_VERSION, qaSystemPrompt } from '../qa.prompt';
+import { AgencyContextService, type AgencyGrounding } from '@/modules/agency-context/agency-context.service';
 
 export interface Citation {
     title: string;
     url: string;
     domain: string;
-    source: 'WEB' | 'WIKIPEDIA' | 'GOOGLE' | 'WIKIDATA';
+    source: 'WEB' | 'WIKIPEDIA' | 'GOOGLE' | 'WIKIDATA' | 'AGENCY';
     retrieved_at: string;
 }
 
@@ -58,6 +59,7 @@ export class QaService {
         private readonly store: PlaceStoreService,
         private readonly summaries: SummariesService,
         private readonly usage: UsageService,
+        private readonly agencyContext: AgencyContextService,
     ) {}
 
     assertAvailable() {
@@ -139,9 +141,10 @@ export class QaService {
         let usage = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
         let webSearchUnavailable: boolean;
         let bundle: SourceBundle | null = null;
+        let agency: AgencyGrounding | null;
 
         try {
-            const [b, summary, history] = await Promise.all([
+            const [b, summary, history, grounding] = await Promise.all([
                 this.sources.ensure(place, language),
                 this.summaries.getCached(place.id, language, 'SHORT'),
                 this.prisma.placeConversationMessage.findMany({
@@ -149,12 +152,15 @@ export class QaService {
                     orderBy: { created_at: 'desc' },
                     take: Limits.qa.historyMessages,
                 }),
+                this.agencyContext.forUser(userId).catch(() => null),
             ]);
             bundle = b;
+            agency = grounding?.entries.length ? grounding : null;
             const articles = await this.sources.articles(place, b, language, Limits.qa.groundingChars);
             const webSearch = this.ai.webSearchAvailable();
             webSearchUnavailable = !webSearch;
-            const context = this.buildContext(place, b, articles, summary?.status === 'READY' ? summary.content : null);
+            const placeContext = this.buildContext(place, b, articles, summary?.status === 'READY' ? summary.content : null);
+            const context = agency ? `AGENCY NOTES (from ${agency.organization}):\n${AgencyContextService.format(agency)}\n\n${placeContext}` : placeContext;
             const messages = history
                 .reverse()
                 .filter((m) => m.content.trim())
@@ -168,7 +174,7 @@ export class QaService {
             for await (const ev of this.ai.stream({
                 model: this.ai.models.qa,
                 sku: 'place_qa',
-                system: qaSystemPrompt(place.name, language, webSearch),
+                system: qaSystemPrompt(place.name, language, webSearch, agency?.organization),
                 messages,
                 maxOutputTokens: Limits.qa.maxOutputTokens,
                 signal,
@@ -199,7 +205,7 @@ export class QaService {
 
             const { answer, suggestions } = this.splitFollowups(raw);
             if (emitted < answer.length) yield { event: 'delta', data: { text: answer.slice(emitted) } };
-            const citations = this.citations(bundle, [...webSources.values()]);
+            const citations = this.citations(bundle, [...webSources.values()], agency);
             const final = await this.prisma.placeConversationMessage.update({
                 where: { id: assistant.id },
                 data: {
@@ -276,8 +282,9 @@ export class QaService {
         return { answer: raw.slice(0, at).trimEnd(), suggestions };
     }
 
-    private citations(bundle: SourceBundle | null, web: Citation[]): Citation[] {
+    private citations(bundle: SourceBundle | null, web: Citation[], agency?: AgencyGrounding | null): Citation[] {
         const out: Citation[] = [...web];
+        if (agency) out.unshift({ title: `${agency.organization} trip notes`, url: '', domain: '', source: 'AGENCY', retrieved_at: new Date().toISOString() });
         if (bundle?.wikipedia) {
             const w = bundle.wikipedia.data;
             out.push({ title: `Wikipedia: ${w.title}`, url: w.url, domain: domainOf(w.url) ?? 'wikipedia.org', source: 'WIKIPEDIA', retrieved_at: bundle.wikipedia.fetched_at.toISOString() });

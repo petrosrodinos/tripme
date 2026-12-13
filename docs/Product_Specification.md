@@ -850,3 +850,49 @@ Sell TripMe to travel agencies and trip organisers who run group trips. The trav
 - **Partner places and optional excursions:** the agency pins partner restaurants, tastings, boat trips, etc. on the map with a "Book / Add to my trip" action. Agencies earn commission; TripMe can take a share or charge for the feature.
 - **Branded post-trip recap:** at the end of the trip every traveller gets a recap from the journal (§3.12): map, photos, places visited, in the agency's branding.
 - The recap includes a **review request** and a **"next trip" offer**, driving repeat bookings and reviews.
+
+### 12.12 Agency edition: what is built (Dec 2026)
+
+The native apps (§12.3) are built as far as the agency edition needs them:
+- Capacitor 8 iOS and Android projects, with background location and push through FCM (device tokens stored as push subscriptions, so every notification reaches them).
+- App links.
+- Agency-branded builds.
+
+Setup, push keys (`FIREBASE_SERVICE_ACCOUNT`), signing and store notes: docs/Native_Apps.md. The rest of §12.3 (native camera, haptics, share sheet, secure token storage, route-proximity and visit background alerts) is not built.
+
+§12.7–§12.11 are built, except billing. Where the build differs from or narrows the plan above:
+
+- **Console (`/agency/:id`):** a dashboard with a sidebar on desktop, and a top bar, drawer and alerts bell on phones. Pages:
+  - Overview: today's meeting points with headcount, open alerts, booking requests, and trips running this week.
+  - Trips, with tabs Groups / Itinerary / Announcements / Safety / AI notes / Recap.
+  - Customers, Alerts, Partners & extras, AI guide, Team and Settings.
+- **CRM:** everyone invited to an agency trip becomes a customer automatically, matched by account, email or phone; existing details are never overwritten.
+  - Staff add customers by hand, tag them, keep notes, filter by "came back" (repeat customers), export CSV and invite a customer to another trip.
+  - A person can be a customer of several agencies, and staff of one agency while travelling with another.
+- **Itinerary:** entries per day: time, kind, place with coordinates, local-language address, outdoor flag and an optional group. Edits notify travellers ("Lunch moved to 13:30"). Notifications can be turned off while drafting.
+  - Travellers see the plan, hotel card ("Show to driver"), guides and announcements on `/trip/:id`. Today's stops appear numbered on the map.
+  - The trip is kept in the device cache for 30 days, so it works offline. Staff data (customers, emergency cards) is never cached on the device.
+- **White-label:** app name, colour, logo, website, support phone and review link.
+  - Travellers on an agency trip, and anyone opening the app on the agency's custom domain, see the brand: colours, logo and tab title.
+  - On the custom domain the app installs as the agency's own: the API serves a web manifest (`/branding/manifest.webmanifest?host=`) and a square icon built from the logo, or the agency's initial on its colour when there is no logo (`/branding/icon`). Tab title, favicon, theme colour and sign-in/sign-up copy use the agency's name.
+  - A custom domain only needs a DNS CNAME to the app (and TLS on the app's host). The API accepts the origins of registered custom domains automatically (HTTPS only in production). There is no self-serve domain verification yet.
+  - **Branded store apps:** `npm run native:brand -- --host <domain> --app-id <id>` (in `app/`) turns the native projects into the agency's app: app ID, name, icon, splash, colour, and the agency's branding inside. Signing, Firebase config and the store listing stay per agency (docs/Native_Apps.md).
+- **AI guide:**
+  - The agency writes notes, either agency-wide (AI guide page) or for one trip (the trip's AI notes tab). Trip notes come first.
+  - Place Q&A cites them as "AGENCY".
+  - "Ask your guide" on the trip page answers from the trip's itinerary, announcements, hotel and notes, and keeps recent questions as context.
+- **Safety:**
+  - Announcements: push notification to the whole trip or one group. With SMS fallback on, travellers the push didn't reach get a text. SMS needs the Twilio env vars (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`); without them the option shows as unavailable.
+  - Drift alert: distance from the guide, or from the group's median position when no guide shares. It clears itself when the traveller is back.
+  - Missed meeting point: the app checks every 5 minutes, after a 5-minute grace period.
+  - Weather replanning: the app checks hourly, with a 60% rain threshold. It suggests swapping with a later, dry, indoor stop or meal; one tap applies it, and the suggestion is refused if the plan changed meanwhile.
+  - SOS: one open per traveller; the traveller can cancel it.
+  - Emergency card: visible to staff only while the trip runs.
+  - **Background location (native apps):** a traveller turns on "Keep sharing when the app is closed" in the group (off by default, explained before the OS prompt). The phone keeps reporting its position (at most every 30 s or 50 m) with the screen off, so drift and missed-meeting alerts work with the phone in a pocket; it stops when sharing or the trip ends. In the browser, sharing still works only while the app is open.
+- **Extras and recap:**
+  - Partner places show as star pins. "Book / Add to my trip" creates a request; staff confirm or decline it and the traveller is notified. *Commission tracking is not built.*
+  - The recap (`/trip/:id/recap`) is sent as a notification the day after the trip ends. It includes the places and photos from the traveller's journal, the review link (per trip or agency-wide) and an optional next-trip offer.
+- **Known gaps, left on purpose:**
+  - The 20-group cap counts ended trips.
+  - A traveller can be in two groups of the same trip.
+  - Billing is not built.

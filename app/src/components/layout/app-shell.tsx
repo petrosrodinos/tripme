@@ -10,6 +10,8 @@ import { useLocationTracking } from "@/hooks/use-location-tracking";
 import { useShareLocation } from "@/features/groups/hooks/use-share-location";
 import { useInviteStream } from "@/features/groups/hooks/use-invite-stream";
 import { useGroupMapLayer } from "@/features/groups/hooks/use-group-map-layer";
+import { useTripMapLayer } from "@/features/my-trips/hooks/use-trip-map-layer";
+import { useActiveBranding, useApplyBranding } from "@/features/my-trips/hooks/use-apply-branding";
 import { PLACE_PARAM } from "@/routes/routes";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,6 +35,8 @@ const AppShell: FC = () => {
     useShareLocation();
     useInviteStream();
     useGroupMapLayer();
+    useTripMapLayer();
+    useApplyBranding(useActiveBranding());
     const isMobile = useIsMobile();
     const isTablet = useIsTablet();
     const snap = useSheetStore((s) => s.snap);

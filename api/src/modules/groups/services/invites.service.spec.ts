@@ -40,7 +40,15 @@ function setup() {
     const notifications = { sendTo: jest.fn().mockResolvedValue('sent') };
     const rateLimit = { consume: jest.fn() };
     const mail = { sendEmail: jest.fn().mockResolvedValue({}) };
-    const service = new InvitesService(prisma as never, groups as never, notifications as never, rateLimit as never, { broadcast: jest.fn(), notifyUsers: jest.fn() } as never, mail as never);
+    const service = new InvitesService(
+        prisma as never,
+        groups as never,
+        notifications as never,
+        rateLimit as never,
+        { broadcast: jest.fn(), notifyUsers: jest.fn() } as never,
+        mail as never,
+        { emit: jest.fn() } as never,
+    );
     return { service, prisma, tx, groups, notifications, rateLimit, mail };
 }
 
