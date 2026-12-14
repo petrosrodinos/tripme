@@ -401,10 +401,48 @@ export class TripAlertsService {
             traveller: r.user ? { id: r.user.id, name: nameOf(r.user) ?? 'Traveller', phone: r.user.phone } : null,
             lat: r.lat,
             lng: r.lng,
-            data: (r.data ?? {}) as Record<string, unknown>,
+            data: r.kind === TripAlertKind.MISSED_MEETING ? await this.missedDetails(r) : ((r.data ?? {}) as Record<string, unknown>),
             created_at: r.created_at,
             resolved_at: r.resolved_at,
             resolved_by: resolvedBy,
         };
+    }
+
+    /**
+     * A missed-meeting alert only stores who was missing when it fired; read the rest fresh so staff
+     * can act: how to reach each guest, whether they have turned up since, and (only when they share
+     * it with the group) where they were last seen and how far that is from the meeting point.
+     */
+    private async missedDetails(r: AlertRow | (TripAlert & Omit<AlertRow, keyof TripAlert>)): Promise<Record<string, unknown>> {
+        const data = (r.data ?? {}) as Record<string, unknown>;
+        const stored = (Array.isArray(data.missing) ? data.missing : []) as { id: string; name: string | null }[];
+        if (!r.group_uuid || !stored.length) return data;
+        const ids = stored.map((m) => m.id);
+        const [point, members, arrivals] = await Promise.all([
+            this.prisma.groupMeetingPoint.findUnique({ where: { group_uuid: r.group_uuid }, select: { name: true, lat: true, lng: true, address: true } }),
+            this.prisma.groupMember.findMany({
+                where: { group_uuid: r.group_uuid, user_uuid: { in: ids } },
+                select: { user_uuid: true, sharing_enabled: true, user: { select: { email: true, phone: true, location: { select: { lat: true, lng: true, updated_at: true } } } } },
+            }),
+            this.prisma.groupArrival.findMany({ where: { group_uuid: r.group_uuid, user_uuid: { in: ids } }, select: { user_uuid: true, arrived_at: true } }),
+        ]);
+        const byUser = new Map(members.map((m) => [m.user_uuid, m]));
+        const arrived = new Map(arrivals.map((a) => [a.user_uuid, a.arrived_at]));
+        const missing = stored.map((m) => {
+            const member = byUser.get(m.id);
+            const loc = member?.sharing_enabled ? member.user.location : null;
+            return {
+                id: m.id,
+                name: m.name,
+                email: member?.user.email ?? null,
+                phone: member?.user.phone ?? null,
+                in_group: !!member,
+                arrived_at: arrived.get(m.id)?.toISOString() ?? null,
+                sharing: member?.sharing_enabled ?? false,
+                last_seen: loc ? { lat: loc.lat, lng: loc.lng, at: loc.updated_at.toISOString() } : null,
+                distance_m: loc && point ? Math.round(haversineMeters({ lat: loc.lat, lng: loc.lng }, { lat: point.lat, lng: point.lng })) : null,
+            };
+        });
+        return { ...data, missing, meeting: point ?? null };
     }
 }

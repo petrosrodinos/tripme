@@ -23,6 +23,34 @@ export interface AgencyStaff {
     joined_at: string;
 }
 
+/** A group a team member leads on one of the agency's trips. */
+export interface StaffGroup {
+    group_id: string;
+    group_name: string;
+    traveller_count: number;
+    trip: { id: string; name: string; starts_on: string; ends_on: string; status: TripStatus };
+}
+
+/** One team member: profile, and the groups they lead across the agency's trips. */
+export interface StaffDetail extends AgencyStaff {
+    phone: string | null;
+    job_title: string | null;
+    languages: string | null;
+    /** Owners only. */
+    notes: string | null;
+    /** I may edit this profile (I'm an owner, or it's me). */
+    can_edit: boolean;
+    stats: { ongoing: number; upcoming: number; past: number; trips: number; travellers: number };
+    groups: StaffGroup[];
+}
+
+export interface StaffUpdateInput {
+    role?: OrgRole;
+    job_title?: string | null;
+    languages?: string | null;
+    notes?: string | null;
+}
+
 /** Someone invited to the team who hasn't created a TripMe account yet (owners see these). */
 export interface AgencyInvite {
     id: string;

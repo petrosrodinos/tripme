@@ -64,8 +64,14 @@ export class AgenciesController {
         return this.agencies.revokeInvite(userId, id, inviteId);
     }
 
+    @Get(':id/staff/:userId')
+    @ApiOperation({ summary: "A team member's profile and the groups they lead" })
+    getStaff(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Param('userId', ParseUUIDPipe) staffId: string) {
+        return this.agencies.getStaff(userId, id, staffId);
+    }
+
     @Patch(':id/staff/:userId')
-    @ApiOperation({ summary: "Change a staff member's role (owners)" })
+    @ApiOperation({ summary: 'Edit a team member: role, title, languages, notes (owners); title and languages of myself' })
     updateStaff(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Param('userId', ParseUUIDPipe) staffId: string, @Body() dto: UpdateStaffDto) {
         return this.agencies.updateStaff(userId, id, staffId, dto);
     }

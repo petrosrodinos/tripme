@@ -32,6 +32,16 @@ export interface CustomerRow {
 
 export interface CustomerDetail extends CustomerRow {
     notes: string | null;
+    /** YYYY-MM-DD */
+    date_of_birth: string | null;
+    nationality: string | null;
+    preferred_language: string | null;
+    emergency_contact_name: string | null;
+    emergency_contact_relation: string | null;
+    emergency_contact_phone: string | null;
+    allergies: string | null;
+    dietary: string | null;
+    medical_notes: string | null;
     trips: CustomerTrip[];
     created_at: Date;
 }
@@ -216,7 +226,7 @@ export interface MyTripView extends MyTripSummary {
     itinerary: ItineraryItemView[];
     announcements: AnnouncementView[];
     partners: (PartnerView & { my_request: { status: PartnerRequestStatus; note: string | null } | null })[];
-    guides: { id: string; name: string; phone: string | null; group_name: string }[];
+    guides: { id: string; name: string; phone: string | null; group_name: string; job_title: string | null; languages: string | null }[];
     hotel: ItineraryItemView | null;
     open_sos: { id: string; created_at: Date } | null;
     has_emergency_card: boolean;

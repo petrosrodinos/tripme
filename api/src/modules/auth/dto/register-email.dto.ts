@@ -22,12 +22,12 @@ export class RegisterEmailDto {
     @MaxLength(60)
     display_name?: string;
 
-    @ApiProperty({ required: false, example: '+306912345678', description: 'E.164 phone, lets travel companions invite you to groups' })
-    @IsOptional()
+    @ApiProperty({ example: '+306912345678', description: 'E.164 phone (required): travel companions invite you by it, and guides are reachable on it' })
     @Transform(({ value }) => normalizePhone(value) || undefined)
+    @IsString({ message: 'Enter your phone number' })
     @Matches(E164_REGEX, { message: 'Enter the phone in international format, e.g. +306912345678' })
     @IsPhoneNumber(undefined, { message: 'Enter a valid phone number' })
-    phone?: string;
+    phone: string;
 
     @ApiProperty({ required: false, description: 'Staff invite token from an agency invite link: the new account joins that agency' })
     @IsOptional()

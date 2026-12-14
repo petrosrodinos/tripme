@@ -11,6 +11,7 @@ import { PlaceAutocomplete } from "@/components/places/place-autocomplete";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import UnsavedChangesDialog from "@/components/ui/unsaved-changes-dialog";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
+import { PARTNER_BOOKING_ENABLED } from "@/config/features";
 import { useTrips } from "@/features/agencies/hooks/use-agencies";
 import { useSavePartner } from "@/features/agency-workspace/hooks/use-workspace";
 import { PartnerCategories, type Partner } from "@/features/agency-workspace/interfaces/workspace.interfaces";
@@ -58,7 +59,7 @@ export const PartnerDialog: FC<{ agencyId: string; open: boolean; partner: Partn
                     active: v.active,
                 },
             },
-            { onSuccess: () => onOpenChange(false), onError: (e) => form.setError("root", { message: e.message }) },
+            { onSuccess: () => onOpenChange(false), onError: (e) => form.setError("root", { message: e.message }) }
         );
     };
 
@@ -68,7 +69,9 @@ export const PartnerDialog: FC<{ agencyId: string; open: boolean; partner: Partn
                 <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle>{partner ? "Edit partner place" : "New partner place"}</DialogTitle>
-                        <DialogDescription>Pinned on your travellers' map with "Book / Add to my trip". Requests come to you here.</DialogDescription>
+                        <DialogDescription>
+                            {PARTNER_BOOKING_ENABLED ? 'Pinned on your travellers\' map with "Book / Add to my trip". Requests come to you here.' : "Pinned on your travellers' map."}
+                        </DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>

@@ -14,6 +14,7 @@ const AlertsPage = lazy(() => import("./pages/alerts"));
 const PartnersPage = lazy(() => import("./pages/partners"));
 const GuidePage = lazy(() => import("./pages/guide"));
 const TeamPage = lazy(() => import("./pages/team"));
+const TeamMemberPage = lazy(() => import("./pages/team-member"));
 const SettingsPage = lazy(() => import("./pages/settings"));
 
 const page = (el: ReactNode) => <Suspense fallback={<PageSkeleton />}>{el}</Suspense>;
@@ -38,6 +39,7 @@ export default function ConsoleSection() {
                     <Route path="partners" element={page(<PartnersPage />)} />
                     <Route path="guide" element={page(<GuidePage />)} />
                     <Route path="team" element={page(<TeamPage />)} />
+                    <Route path="team/:userId" element={page(<TeamMemberPage />)} />
                     <Route path="settings" element={page(<SettingsPage />)} />
                     <Route path="*" element={<Navigate to={Routes.console.root} replace />} />
                 </Route>

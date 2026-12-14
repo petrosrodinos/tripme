@@ -10,6 +10,13 @@ export const optionalPhone = z
     .trim()
     .refine((v) => !v || isValidPhoneNumber(v), { message: "Enter a valid phone number" });
 
+/** Required E.164 phone. */
+export const requiredPhone = z
+    .string()
+    .trim()
+    .min(1, { message: "Enter your phone number" })
+    .refine((v) => !v || isValidPhoneNumber(v), { message: "Enter a valid phone number" });
+
 export const SignInSchema = z.object({
     email,
     password: z.string().min(1, { message: "Enter your password" }),
@@ -18,7 +25,7 @@ export const SignInSchema = z.object({
 export const SignUpSchema = z.object({
     display_name: z.string().trim().max(60, { message: "Use at most 60 characters" }).optional(),
     email,
-    phone: optionalPhone.optional(),
+    phone: requiredPhone,
     password: newPassword,
 });
 

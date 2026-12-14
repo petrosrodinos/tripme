@@ -13,6 +13,19 @@ import type { CustomerDetail, CustomerRow, CustomerTrip } from '../interfaces/wo
 
 type Participation = Map<string, CustomerTrip>;
 
+/** The profile fields of a create/update (undefined = leave as is, null = clear). */
+const profileData = (dto: UpdateCustomerDto) => ({
+    date_of_birth: dto.date_of_birth === undefined ? undefined : dto.date_of_birth === null ? null : new Date(`${dto.date_of_birth}T00:00:00.000Z`),
+    nationality: dto.nationality,
+    preferred_language: dto.preferred_language,
+    emergency_contact_name: dto.emergency_contact_name,
+    emergency_contact_relation: dto.emergency_contact_relation,
+    emergency_contact_phone: dto.emergency_contact_phone,
+    allergies: dto.allergies,
+    dietary: dto.dietary,
+    medical_notes: dto.medical_notes,
+});
+
 /**
  * The agency's CRM (spec §12.7): every traveller it invited or took on a trip, kept in step with trip
  * invites and joins, with the agency's own notes and tags.
@@ -58,7 +71,21 @@ export class CustomersService {
         await this.agencies.assertStaff(orgId, userId);
         const c = await this.find(orgId, customerId);
         const trips = (await this.participation(orgId, [c])).get(c.id) ?? new Map();
-        return { ...this.toRow(c, trips), notes: c.notes, trips: [...trips.values()].sort((a, b) => b.starts_on.localeCompare(a.starts_on)), created_at: c.created_at };
+        return {
+            ...this.toRow(c, trips),
+            notes: c.notes,
+            date_of_birth: c.date_of_birth ? c.date_of_birth.toISOString().slice(0, 10) : null,
+            nationality: c.nationality,
+            preferred_language: c.preferred_language,
+            emergency_contact_name: c.emergency_contact_name,
+            emergency_contact_relation: c.emergency_contact_relation,
+            emergency_contact_phone: c.emergency_contact_phone,
+            allergies: c.allergies,
+            dietary: c.dietary,
+            medical_notes: c.medical_notes,
+            trips: [...trips.values()].sort((a, b) => b.starts_on.localeCompare(a.starts_on)),
+            created_at: c.created_at,
+        };
     }
 
     async create(userId: string, orgId: string, dto: CreateCustomerDto) {
@@ -75,6 +102,7 @@ export class CustomersService {
                     phone: dto.phone ?? null,
                     notes: dto.notes ?? null,
                     tags: dto.tags ?? [],
+                    ...profileData(dto),
                 },
             }),
         );
@@ -90,7 +118,7 @@ export class CustomersService {
         await this.write(() =>
             this.prisma.agencyCustomer.update({
                 where: { id: c.id },
-                data: { name: dto.name, email: dto.email, phone: dto.phone, notes: dto.notes, tags: dto.tags },
+                data: { name: dto.name, email: dto.email, phone: dto.phone, notes: dto.notes, tags: dto.tags, ...profileData(dto) },
             }),
         );
         return this.get(userId, orgId, customerId);

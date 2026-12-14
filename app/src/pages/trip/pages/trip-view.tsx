@@ -32,7 +32,7 @@ export default function TripViewPage() {
     const trip = useMyTrip(tripId);
     const online = useOnline();
     const partnerParam = params.get("partner");
-    const [section, setSection] = useState<Section>(partnerParam ? "extras" : ((params.get("tab") as Section) ?? "plan"));
+    const [section, setSection] = useState<Section>(partnerParam ? "extras" : (params.get("tab") as Section) ?? "plan");
     const [cardOpen, setCardOpen] = useState(false);
     useSheetSnap("full");
     usePageMetadata({ title: trip.data?.name ?? "Trip" });
@@ -147,7 +147,10 @@ export default function TripViewPage() {
                                         <li key={`${g.id}-${g.group_name}`} className="flex items-center gap-3 rounded-lg border border-hairline p-3">
                                             <div className="min-w-0 flex-1">
                                                 <div className="font-semibold">{g.name}</div>
-                                                <div className="text-[13px] text-muted-text">{g.group_name}</div>
+                                                <div className="text-[13px] text-muted-text">
+                                                    {g.job_title ?? "Guide"} · {g.group_name}
+                                                </div>
+                                                {g.languages && <div className="text-[13px] text-muted-text">Speaks {g.languages}</div>}
                                             </div>
                                             {g.phone && (
                                                 <Button size="sm" variant="secondary" asChild>

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsOptional, IsPhoneNumber, IsString, Matches, MaxLength, ValidateIf } from 'class-validator';
+import { IsEmail, IsOptional, IsPhoneNumber, IsString, Matches, MaxLength } from 'class-validator';
 import { E164_REGEX, normalizePhone } from '@/shared/utils/phone/phone.utils';
 
 export class UpdateMeDto {
@@ -17,11 +17,10 @@ export class UpdateMeDto {
     @MaxLength(254)
     email?: string;
 
-    @ApiProperty({ required: false, nullable: true, example: '+306912345678', description: 'E.164 phone; empty string or null removes it' })
+    @ApiProperty({ required: false, nullable: true, example: '+306912345678', description: 'E.164 phone; it can be changed but not removed' })
     @IsOptional()
     @Transform(({ value }) => (value === null ? '' : normalizePhone(value)))
     @IsString()
-    @ValidateIf((_, v) => v !== '')
     @Matches(E164_REGEX, { message: 'Enter the phone in international format, e.g. +306912345678' })
     @IsPhoneNumber(undefined, { message: 'Enter a valid phone number' })
     phone?: string;

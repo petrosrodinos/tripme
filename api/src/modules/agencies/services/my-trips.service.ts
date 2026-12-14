@@ -89,6 +89,12 @@ export class MyTripsService {
             this.prisma.tripAlert.findFirst({ where: { trip_uuid: tripId, user_uuid: userId, kind: TripAlertKind.SOS, resolved_at: null }, select: { id: true, created_at: true } }),
             this.prisma.emergencyCard.findUnique({ where: { user_uuid: userId }, select: { user_uuid: true } }),
         ]);
+        // What the agency keeps about each guide: their title and the languages they guide in.
+        const profiles = await this.prisma.organizationMember.findMany({
+            where: { org_uuid: trip.org_uuid, user_uuid: { in: guides.map((g) => g.user.id) } },
+            select: { user_uuid: true, job_title: true, languages: true },
+        });
+        const profileOf = new Map(profiles.map((p) => [p.user_uuid, p]));
         const status = statusOf(trip);
         return {
             id: trip.id,
@@ -102,7 +108,14 @@ export class MyTripsService {
             itinerary: items.map(toItemView),
             announcements: await this.announcements.toViews(announcements),
             partners: await this.partners.forTrip(trip.org_uuid, tripId, userId),
-            guides: guides.map((g) => ({ id: g.user.id, name: nameOf(g.user) ?? 'Guide', phone: g.user.phone, group_name: g.group.name })),
+            guides: guides.map((g) => ({
+                id: g.user.id,
+                name: nameOf(g.user) ?? 'Guide',
+                phone: g.user.phone,
+                group_name: g.group.name,
+                job_title: profileOf.get(g.user.id)?.job_title ?? null,
+                languages: profileOf.get(g.user.id)?.languages ?? null,
+            })),
             hotel: this.hotelFor(items),
             open_sos: sos,
             has_emergency_card: !!card,
@@ -173,7 +186,7 @@ export class MyTripsService {
         return [
             `Trip: ${v.name}, ${v.starts_on} to ${v.ends_on}. Agency: ${v.branding.name}${v.branding.support_phone ? `, phone ${v.branding.support_phone}` : ''}.`,
             v.groups.length && `Traveller's group: ${v.groups.map((g) => g.name).join(', ')}.`,
-            v.guides.length && `Guides: ${v.guides.map((g) => `${g.name} (${g.group_name}${g.phone ? `, ${g.phone}` : ''})`).join('; ')}.`,
+            v.guides.length && `Guides: ${v.guides.map((g) => `${g.name} (${[g.job_title, g.group_name, g.languages && `speaks ${g.languages}`, g.phone].filter(Boolean).join(', ')})`).join('; ')}.`,
             v.hotel && `Hotel: ${v.hotel.title}${v.hotel.address ? `, ${v.hotel.address}` : ''}${v.hotel.local_address ? ` / ${v.hotel.local_address}` : ''}.`,
             v.itinerary.length ? `Itinerary:\n${v.itinerary.map(item).join('\n')}` : 'Itinerary: none yet.',
             v.announcements.length && `Announcements (newest first):\n${v.announcements.map((a) => `- ${a.created_at.toISOString().slice(0, 16).replace('T', ' ')} UTC: ${a.body}`).join('\n')}`,

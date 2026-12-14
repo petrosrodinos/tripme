@@ -747,16 +747,16 @@ model UserLocation {
 
 /// A travel agency or tour operator using TripMe to run group trips.
 model Organization {
-  id            String   @id @default(uuid())
-  name          String
+  id                        String    @id @default(uuid())
+  name                      String
   /// White-label (§12.9): what travellers on the agency's trips see instead of TripMe.
-  app_name      String?
+  app_name                  String?
   /// Brand colour as #rrggbb.
-  brand_color   String?
+  brand_color               String?
   /// Storage path of the logo (signed for reading).
-  logo_path     String?
+  logo_path                 String?
   /// Host the agency serves the app on (e.g. trips.acme.com); resolves the branding before sign-in.
-  custom_domain String?  @unique
+  custom_domain             String?   @unique
   /// Custom domain setup (§12.9): pending (DNS not right yet) → connecting (DNS verified, waiting for HTTPS) → active.
   custom_domain_status      String    @default("none")
   /// Proves the agency owns the domain: TXT _tripme.<domain> = "tripme-verify=<token>".
@@ -767,12 +767,12 @@ model Organization {
   custom_domain_verified_at DateTime?
   /// Last check: what was found, problems, records the host asks for (e.g. Vercel's own TXT).
   custom_domain_check       Json?
-  website       String?
-  support_phone String?
+  website                   String?
+  support_phone             String?
   /// Where the post-trip recap asks travellers to leave a review (a trip can override it).
-  review_url    String?
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  review_url                String?
+  created_at                DateTime  @default(now())
+  updated_at                DateTime  @updatedAt
 
   members   OrganizationMember[]
   trips     Trip[]
@@ -808,6 +808,12 @@ model OrganizationMember {
   org_uuid   String
   user_uuid  String
   role       OrgRole  @default(GUIDE)
+  /// What the agency calls them ("Senior guide", "Operations"); theirs or an owner's to edit.
+  job_title  String?
+  /// Languages they guide in, free text ("Greek, English, German").
+  languages  String?
+  /// Owners' private notes about the team member.
+  notes      String?  @db.Text
   created_at DateTime @default(now())
 
   organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
@@ -871,16 +877,26 @@ model GroupArrival {
 
 /// A traveller in the agency's CRM: everyone it invited or took on a trip, linked to their account when they have one.
 model AgencyCustomer {
-  id         String   @id @default(uuid())
-  org_uuid   String
-  user_uuid  String?
-  name       String?
-  email      String?
-  phone      String?
-  notes      String?  @db.Text
-  tags       String[] @default([])
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  id                         String    @id @default(uuid())
+  org_uuid                   String
+  user_uuid                  String?
+  name                       String?
+  email                      String?
+  phone                      String?
+  notes                      String?   @db.Text
+  tags                       String[]  @default([])
+  /// Entered by the agency (its own records, not the traveller's emergency card).
+  date_of_birth              DateTime? @db.Date
+  nationality                String?
+  preferred_language         String?
+  emergency_contact_name     String?
+  emergency_contact_relation String?
+  emergency_contact_phone    String?
+  allergies                  String?   @db.Text
+  dietary                    String?   @db.Text
+  medical_notes              String?   @db.Text
+  created_at                 DateTime  @default(now())
+  updated_at                 DateTime  @updatedAt
 
   organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
   user         User?        @relation(fields: [user_uuid], references: [id], onDelete: SetNull)

@@ -41,6 +41,7 @@ export const Routes = {
         partners: "/console/partners",
         knowledge: "/console/guide",
         team: "/console/team",
+        teamMember: (userId: string) => `/console/team/${userId}`,
         settings: "/console/settings",
     },
     agency: {

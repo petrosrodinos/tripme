@@ -38993,6 +38993,9 @@ export namespace Prisma {
     org_uuid: string | null
     user_uuid: string | null
     role: $Enums.OrgRole | null
+    job_title: string | null
+    languages: string | null
+    notes: string | null
     created_at: Date | null
   }
 
@@ -39001,6 +39004,9 @@ export namespace Prisma {
     org_uuid: string | null
     user_uuid: string | null
     role: $Enums.OrgRole | null
+    job_title: string | null
+    languages: string | null
+    notes: string | null
     created_at: Date | null
   }
 
@@ -39009,6 +39015,9 @@ export namespace Prisma {
     org_uuid: number
     user_uuid: number
     role: number
+    job_title: number
+    languages: number
+    notes: number
     created_at: number
     _all: number
   }
@@ -39019,6 +39028,9 @@ export namespace Prisma {
     org_uuid?: true
     user_uuid?: true
     role?: true
+    job_title?: true
+    languages?: true
+    notes?: true
     created_at?: true
   }
 
@@ -39027,6 +39039,9 @@ export namespace Prisma {
     org_uuid?: true
     user_uuid?: true
     role?: true
+    job_title?: true
+    languages?: true
+    notes?: true
     created_at?: true
   }
 
@@ -39035,6 +39050,9 @@ export namespace Prisma {
     org_uuid?: true
     user_uuid?: true
     role?: true
+    job_title?: true
+    languages?: true
+    notes?: true
     created_at?: true
     _all?: true
   }
@@ -39116,6 +39134,9 @@ export namespace Prisma {
     org_uuid: string
     user_uuid: string
     role: $Enums.OrgRole
+    job_title: string | null
+    languages: string | null
+    notes: string | null
     created_at: Date
     _count: OrganizationMemberCountAggregateOutputType | null
     _min: OrganizationMemberMinAggregateOutputType | null
@@ -39141,6 +39162,9 @@ export namespace Prisma {
     org_uuid?: boolean
     user_uuid?: boolean
     role?: boolean
+    job_title?: boolean
+    languages?: boolean
+    notes?: boolean
     created_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -39151,6 +39175,9 @@ export namespace Prisma {
     org_uuid?: boolean
     user_uuid?: boolean
     role?: boolean
+    job_title?: boolean
+    languages?: boolean
+    notes?: boolean
     created_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -39161,6 +39188,9 @@ export namespace Prisma {
     org_uuid?: boolean
     user_uuid?: boolean
     role?: boolean
+    job_title?: boolean
+    languages?: boolean
+    notes?: boolean
     created_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -39171,10 +39201,13 @@ export namespace Prisma {
     org_uuid?: boolean
     user_uuid?: boolean
     role?: boolean
+    job_title?: boolean
+    languages?: boolean
+    notes?: boolean
     created_at?: boolean
   }
 
-  export type OrganizationMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "user_uuid" | "role" | "created_at", ExtArgs["result"]["organizationMember"]>
+  export type OrganizationMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "user_uuid" | "role" | "job_title" | "languages" | "notes" | "created_at", ExtArgs["result"]["organizationMember"]>
   export type OrganizationMemberInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -39199,6 +39232,18 @@ export namespace Prisma {
       org_uuid: string
       user_uuid: string
       role: $Enums.OrgRole
+      /**
+       * What the agency calls them ("Senior guide", "Operations"); theirs or an owner's to edit.
+       */
+      job_title: string | null
+      /**
+       * Languages they guide in, free text ("Greek, English, German").
+       */
+      languages: string | null
+      /**
+       * Owners' private notes about the team member.
+       */
+      notes: string | null
       created_at: Date
     }, ExtArgs["result"]["organizationMember"]>
     composites: {}
@@ -39629,6 +39674,9 @@ export namespace Prisma {
     readonly org_uuid: FieldRef<"OrganizationMember", 'String'>
     readonly user_uuid: FieldRef<"OrganizationMember", 'String'>
     readonly role: FieldRef<"OrganizationMember", 'OrgRole'>
+    readonly job_title: FieldRef<"OrganizationMember", 'String'>
+    readonly languages: FieldRef<"OrganizationMember", 'String'>
+    readonly notes: FieldRef<"OrganizationMember", 'String'>
     readonly created_at: FieldRef<"OrganizationMember", 'DateTime'>
   }
     
@@ -42577,6 +42625,15 @@ export namespace Prisma {
     email: string | null
     phone: string | null
     notes: string | null
+    date_of_birth: Date | null
+    nationality: string | null
+    preferred_language: string | null
+    emergency_contact_name: string | null
+    emergency_contact_relation: string | null
+    emergency_contact_phone: string | null
+    allergies: string | null
+    dietary: string | null
+    medical_notes: string | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -42589,6 +42646,15 @@ export namespace Prisma {
     email: string | null
     phone: string | null
     notes: string | null
+    date_of_birth: Date | null
+    nationality: string | null
+    preferred_language: string | null
+    emergency_contact_name: string | null
+    emergency_contact_relation: string | null
+    emergency_contact_phone: string | null
+    allergies: string | null
+    dietary: string | null
+    medical_notes: string | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -42602,6 +42668,15 @@ export namespace Prisma {
     phone: number
     notes: number
     tags: number
+    date_of_birth: number
+    nationality: number
+    preferred_language: number
+    emergency_contact_name: number
+    emergency_contact_relation: number
+    emergency_contact_phone: number
+    allergies: number
+    dietary: number
+    medical_notes: number
     created_at: number
     updated_at: number
     _all: number
@@ -42616,6 +42691,15 @@ export namespace Prisma {
     email?: true
     phone?: true
     notes?: true
+    date_of_birth?: true
+    nationality?: true
+    preferred_language?: true
+    emergency_contact_name?: true
+    emergency_contact_relation?: true
+    emergency_contact_phone?: true
+    allergies?: true
+    dietary?: true
+    medical_notes?: true
     created_at?: true
     updated_at?: true
   }
@@ -42628,6 +42712,15 @@ export namespace Prisma {
     email?: true
     phone?: true
     notes?: true
+    date_of_birth?: true
+    nationality?: true
+    preferred_language?: true
+    emergency_contact_name?: true
+    emergency_contact_relation?: true
+    emergency_contact_phone?: true
+    allergies?: true
+    dietary?: true
+    medical_notes?: true
     created_at?: true
     updated_at?: true
   }
@@ -42641,6 +42734,15 @@ export namespace Prisma {
     phone?: true
     notes?: true
     tags?: true
+    date_of_birth?: true
+    nationality?: true
+    preferred_language?: true
+    emergency_contact_name?: true
+    emergency_contact_relation?: true
+    emergency_contact_phone?: true
+    allergies?: true
+    dietary?: true
+    medical_notes?: true
     created_at?: true
     updated_at?: true
     _all?: true
@@ -42727,6 +42829,15 @@ export namespace Prisma {
     phone: string | null
     notes: string | null
     tags: string[]
+    date_of_birth: Date | null
+    nationality: string | null
+    preferred_language: string | null
+    emergency_contact_name: string | null
+    emergency_contact_relation: string | null
+    emergency_contact_phone: string | null
+    allergies: string | null
+    dietary: string | null
+    medical_notes: string | null
     created_at: Date
     updated_at: Date
     _count: AgencyCustomerCountAggregateOutputType | null
@@ -42757,6 +42868,15 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
+    emergency_contact_phone?: boolean
+    allergies?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -42772,6 +42892,15 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
+    emergency_contact_phone?: boolean
+    allergies?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -42787,6 +42916,15 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
+    emergency_contact_phone?: boolean
+    allergies?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -42802,11 +42940,20 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
+    emergency_contact_phone?: boolean
+    allergies?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type AgencyCustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "user_uuid" | "name" | "email" | "phone" | "notes" | "tags" | "created_at" | "updated_at", ExtArgs["result"]["agencyCustomer"]>
+  export type AgencyCustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "user_uuid" | "name" | "email" | "phone" | "notes" | "tags" | "date_of_birth" | "nationality" | "preferred_language" | "emergency_contact_name" | "emergency_contact_relation" | "emergency_contact_phone" | "allergies" | "dietary" | "medical_notes" | "created_at" | "updated_at", ExtArgs["result"]["agencyCustomer"]>
   export type AgencyCustomerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | AgencyCustomer$userArgs<ExtArgs>
@@ -42835,6 +42982,18 @@ export namespace Prisma {
       phone: string | null
       notes: string | null
       tags: string[]
+      /**
+       * Entered by the agency (its own records, not the traveller's emergency card).
+       */
+      date_of_birth: Date | null
+      nationality: string | null
+      preferred_language: string | null
+      emergency_contact_name: string | null
+      emergency_contact_relation: string | null
+      emergency_contact_phone: string | null
+      allergies: string | null
+      dietary: string | null
+      medical_notes: string | null
       created_at: Date
       updated_at: Date
     }, ExtArgs["result"]["agencyCustomer"]>
@@ -43270,6 +43429,15 @@ export namespace Prisma {
     readonly phone: FieldRef<"AgencyCustomer", 'String'>
     readonly notes: FieldRef<"AgencyCustomer", 'String'>
     readonly tags: FieldRef<"AgencyCustomer", 'String[]'>
+    readonly date_of_birth: FieldRef<"AgencyCustomer", 'DateTime'>
+    readonly nationality: FieldRef<"AgencyCustomer", 'String'>
+    readonly preferred_language: FieldRef<"AgencyCustomer", 'String'>
+    readonly emergency_contact_name: FieldRef<"AgencyCustomer", 'String'>
+    readonly emergency_contact_relation: FieldRef<"AgencyCustomer", 'String'>
+    readonly emergency_contact_phone: FieldRef<"AgencyCustomer", 'String'>
+    readonly allergies: FieldRef<"AgencyCustomer", 'String'>
+    readonly dietary: FieldRef<"AgencyCustomer", 'String'>
+    readonly medical_notes: FieldRef<"AgencyCustomer", 'String'>
     readonly created_at: FieldRef<"AgencyCustomer", 'DateTime'>
     readonly updated_at: FieldRef<"AgencyCustomer", 'DateTime'>
   }
@@ -53759,6 +53927,9 @@ export namespace Prisma {
     org_uuid: 'org_uuid',
     user_uuid: 'user_uuid',
     role: 'role',
+    job_title: 'job_title',
+    languages: 'languages',
+    notes: 'notes',
     created_at: 'created_at'
   };
 
@@ -53804,6 +53975,15 @@ export namespace Prisma {
     phone: 'phone',
     notes: 'notes',
     tags: 'tags',
+    date_of_birth: 'date_of_birth',
+    nationality: 'nationality',
+    preferred_language: 'preferred_language',
+    emergency_contact_name: 'emergency_contact_name',
+    emergency_contact_relation: 'emergency_contact_relation',
+    emergency_contact_phone: 'emergency_contact_phone',
+    allergies: 'allergies',
+    dietary: 'dietary',
+    medical_notes: 'medical_notes',
     created_at: 'created_at',
     updated_at: 'updated_at'
   };
@@ -56920,6 +57100,9 @@ export namespace Prisma {
     org_uuid?: StringFilter<"OrganizationMember"> | string
     user_uuid?: StringFilter<"OrganizationMember"> | string
     role?: EnumOrgRoleFilter<"OrganizationMember"> | $Enums.OrgRole
+    job_title?: StringNullableFilter<"OrganizationMember"> | string | null
+    languages?: StringNullableFilter<"OrganizationMember"> | string | null
+    notes?: StringNullableFilter<"OrganizationMember"> | string | null
     created_at?: DateTimeFilter<"OrganizationMember"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -56930,6 +57113,9 @@ export namespace Prisma {
     org_uuid?: SortOrder
     user_uuid?: SortOrder
     role?: SortOrder
+    job_title?: SortOrderInput | SortOrder
+    languages?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
     created_at?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
     user?: UserOrderByWithRelationInput
@@ -56944,6 +57130,9 @@ export namespace Prisma {
     org_uuid?: StringFilter<"OrganizationMember"> | string
     user_uuid?: StringFilter<"OrganizationMember"> | string
     role?: EnumOrgRoleFilter<"OrganizationMember"> | $Enums.OrgRole
+    job_title?: StringNullableFilter<"OrganizationMember"> | string | null
+    languages?: StringNullableFilter<"OrganizationMember"> | string | null
+    notes?: StringNullableFilter<"OrganizationMember"> | string | null
     created_at?: DateTimeFilter<"OrganizationMember"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -56954,6 +57143,9 @@ export namespace Prisma {
     org_uuid?: SortOrder
     user_uuid?: SortOrder
     role?: SortOrder
+    job_title?: SortOrderInput | SortOrder
+    languages?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
     created_at?: SortOrder
     _count?: OrganizationMemberCountOrderByAggregateInput
     _max?: OrganizationMemberMaxOrderByAggregateInput
@@ -56968,6 +57160,9 @@ export namespace Prisma {
     org_uuid?: StringWithAggregatesFilter<"OrganizationMember"> | string
     user_uuid?: StringWithAggregatesFilter<"OrganizationMember"> | string
     role?: EnumOrgRoleWithAggregatesFilter<"OrganizationMember"> | $Enums.OrgRole
+    job_title?: StringNullableWithAggregatesFilter<"OrganizationMember"> | string | null
+    languages?: StringNullableWithAggregatesFilter<"OrganizationMember"> | string | null
+    notes?: StringNullableWithAggregatesFilter<"OrganizationMember"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"OrganizationMember"> | Date | string
   }
 
@@ -57163,6 +57358,15 @@ export namespace Prisma {
     phone?: StringNullableFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
+    date_of_birth?: DateTimeNullableFilter<"AgencyCustomer"> | Date | string | null
+    nationality?: StringNullableFilter<"AgencyCustomer"> | string | null
+    preferred_language?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_name?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_relation?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_phone?: StringNullableFilter<"AgencyCustomer"> | string | null
+    allergies?: StringNullableFilter<"AgencyCustomer"> | string | null
+    dietary?: StringNullableFilter<"AgencyCustomer"> | string | null
+    medical_notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -57178,6 +57382,15 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     tags?: SortOrder
+    date_of_birth?: SortOrderInput | SortOrder
+    nationality?: SortOrderInput | SortOrder
+    preferred_language?: SortOrderInput | SortOrder
+    emergency_contact_name?: SortOrderInput | SortOrder
+    emergency_contact_relation?: SortOrderInput | SortOrder
+    emergency_contact_phone?: SortOrderInput | SortOrder
+    allergies?: SortOrderInput | SortOrder
+    dietary?: SortOrderInput | SortOrder
+    medical_notes?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
@@ -57199,6 +57412,15 @@ export namespace Prisma {
     phone?: StringNullableFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
+    date_of_birth?: DateTimeNullableFilter<"AgencyCustomer"> | Date | string | null
+    nationality?: StringNullableFilter<"AgencyCustomer"> | string | null
+    preferred_language?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_name?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_relation?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_phone?: StringNullableFilter<"AgencyCustomer"> | string | null
+    allergies?: StringNullableFilter<"AgencyCustomer"> | string | null
+    dietary?: StringNullableFilter<"AgencyCustomer"> | string | null
+    medical_notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -57214,6 +57436,15 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     tags?: SortOrder
+    date_of_birth?: SortOrderInput | SortOrder
+    nationality?: SortOrderInput | SortOrder
+    preferred_language?: SortOrderInput | SortOrder
+    emergency_contact_name?: SortOrderInput | SortOrder
+    emergency_contact_relation?: SortOrderInput | SortOrder
+    emergency_contact_phone?: SortOrderInput | SortOrder
+    allergies?: SortOrderInput | SortOrder
+    dietary?: SortOrderInput | SortOrder
+    medical_notes?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     _count?: AgencyCustomerCountOrderByAggregateInput
@@ -57233,6 +57464,15 @@ export namespace Prisma {
     phone?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
+    date_of_birth?: DateTimeNullableWithAggregatesFilter<"AgencyCustomer"> | Date | string | null
+    nationality?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    preferred_language?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    emergency_contact_name?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    emergency_contact_relation?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    emergency_contact_phone?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    allergies?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    dietary?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    medical_notes?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"AgencyCustomer"> | Date | string
   }
@@ -60808,6 +61048,9 @@ export namespace Prisma {
   export type OrganizationMemberCreateInput = {
     id?: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutMembersInput
     user: UserCreateNestedOneWithoutOrg_membershipsInput
@@ -60818,12 +61061,18 @@ export namespace Prisma {
     org_uuid: string
     user_uuid: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
   }
 
   export type OrganizationMemberUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutMembersNestedInput
     user?: UserUpdateOneRequiredWithoutOrg_membershipsNestedInput
@@ -60834,6 +61083,9 @@ export namespace Prisma {
     org_uuid?: StringFieldUpdateOperationsInput | string
     user_uuid?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -60842,12 +61094,18 @@ export namespace Prisma {
     org_uuid: string
     user_uuid: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
   }
 
   export type OrganizationMemberUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -60856,6 +61114,9 @@ export namespace Prisma {
     org_uuid?: StringFieldUpdateOperationsInput | string
     user_uuid?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -61063,6 +61324,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutCustomersInput
@@ -61078,6 +61348,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -61089,6 +61368,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutCustomersNestedInput
@@ -61104,6 +61392,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61117,6 +61414,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -61128,6 +61434,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61141,6 +61456,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -64304,6 +64628,9 @@ export namespace Prisma {
     org_uuid?: SortOrder
     user_uuid?: SortOrder
     role?: SortOrder
+    job_title?: SortOrder
+    languages?: SortOrder
+    notes?: SortOrder
     created_at?: SortOrder
   }
 
@@ -64312,6 +64639,9 @@ export namespace Prisma {
     org_uuid?: SortOrder
     user_uuid?: SortOrder
     role?: SortOrder
+    job_title?: SortOrder
+    languages?: SortOrder
+    notes?: SortOrder
     created_at?: SortOrder
   }
 
@@ -64320,6 +64650,9 @@ export namespace Prisma {
     org_uuid?: SortOrder
     user_uuid?: SortOrder
     role?: SortOrder
+    job_title?: SortOrder
+    languages?: SortOrder
+    notes?: SortOrder
     created_at?: SortOrder
   }
 
@@ -64449,6 +64782,15 @@ export namespace Prisma {
     phone?: SortOrder
     notes?: SortOrder
     tags?: SortOrder
+    date_of_birth?: SortOrder
+    nationality?: SortOrder
+    preferred_language?: SortOrder
+    emergency_contact_name?: SortOrder
+    emergency_contact_relation?: SortOrder
+    emergency_contact_phone?: SortOrder
+    allergies?: SortOrder
+    dietary?: SortOrder
+    medical_notes?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -64461,6 +64803,15 @@ export namespace Prisma {
     email?: SortOrder
     phone?: SortOrder
     notes?: SortOrder
+    date_of_birth?: SortOrder
+    nationality?: SortOrder
+    preferred_language?: SortOrder
+    emergency_contact_name?: SortOrder
+    emergency_contact_relation?: SortOrder
+    emergency_contact_phone?: SortOrder
+    allergies?: SortOrder
+    dietary?: SortOrder
+    medical_notes?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -64473,6 +64824,15 @@ export namespace Prisma {
     email?: SortOrder
     phone?: SortOrder
     notes?: SortOrder
+    date_of_birth?: SortOrder
+    nationality?: SortOrder
+    preferred_language?: SortOrder
+    emergency_contact_name?: SortOrder
+    emergency_contact_relation?: SortOrder
+    emergency_contact_phone?: SortOrder
+    allergies?: SortOrder
+    dietary?: SortOrder
+    medical_notes?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -69394,6 +69754,9 @@ export namespace Prisma {
   export type OrganizationMemberCreateWithoutUserInput = {
     id?: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutMembersInput
   }
@@ -69402,6 +69765,9 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
   }
 
@@ -69476,6 +69842,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutCustomersInput
@@ -69489,6 +69864,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -70157,6 +70541,9 @@ export namespace Prisma {
     org_uuid?: StringFilter<"OrganizationMember"> | string
     user_uuid?: StringFilter<"OrganizationMember"> | string
     role?: EnumOrgRoleFilter<"OrganizationMember"> | $Enums.OrgRole
+    job_title?: StringNullableFilter<"OrganizationMember"> | string | null
+    languages?: StringNullableFilter<"OrganizationMember"> | string | null
+    notes?: StringNullableFilter<"OrganizationMember"> | string | null
     created_at?: DateTimeFilter<"OrganizationMember"> | Date | string
   }
 
@@ -70245,6 +70632,15 @@ export namespace Prisma {
     phone?: StringNullableFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
+    date_of_birth?: DateTimeNullableFilter<"AgencyCustomer"> | Date | string | null
+    nationality?: StringNullableFilter<"AgencyCustomer"> | string | null
+    preferred_language?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_name?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_relation?: StringNullableFilter<"AgencyCustomer"> | string | null
+    emergency_contact_phone?: StringNullableFilter<"AgencyCustomer"> | string | null
+    allergies?: StringNullableFilter<"AgencyCustomer"> | string | null
+    dietary?: StringNullableFilter<"AgencyCustomer"> | string | null
+    medical_notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
   }
@@ -75126,6 +75522,9 @@ export namespace Prisma {
   export type OrganizationMemberCreateWithoutOrganizationInput = {
     id?: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
     user: UserCreateNestedOneWithoutOrg_membershipsInput
   }
@@ -75134,6 +75533,9 @@ export namespace Prisma {
     id?: string
     user_uuid: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
   }
 
@@ -75240,6 +75642,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     user?: UserCreateNestedOneWithoutAgency_customersInput
@@ -75253,6 +75664,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -79209,6 +79629,9 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
   }
 
@@ -79237,6 +79660,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -79803,6 +80235,9 @@ export namespace Prisma {
   export type OrganizationMemberUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutMembersNestedInput
   }
@@ -79811,6 +80246,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -79818,6 +80256,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -79879,6 +80320,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutCustomersNestedInput
@@ -79892,6 +80342,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -79904,6 +80363,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80700,6 +81168,9 @@ export namespace Prisma {
     id?: string
     user_uuid: string
     role?: $Enums.OrgRole
+    job_title?: string | null
+    languages?: string | null
+    notes?: string | null
     created_at?: Date | string
   }
 
@@ -80736,6 +81207,15 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    allergies?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -80769,6 +81249,9 @@ export namespace Prisma {
   export type OrganizationMemberUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutOrg_membershipsNestedInput
   }
@@ -80777,6 +81260,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     user_uuid?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -80784,6 +81270,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     user_uuid?: StringFieldUpdateOperationsInput | string
     role?: EnumOrgRoleFieldUpdateOperationsInput | $Enums.OrgRole
+    job_title?: NullableStringFieldUpdateOperationsInput | string | null
+    languages?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -80885,6 +81374,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutAgency_customersNestedInput
@@ -80898,6 +81396,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80910,6 +81417,15 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }

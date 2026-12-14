@@ -15,6 +15,7 @@ import {
     getAgencies,
     getAgency,
     getAgencyInvitePreview,
+    getStaffMember,
     getTrip,
     getTrips,
     removeStaff,
@@ -24,7 +25,7 @@ import {
     updateTrip,
     updateTripGroup,
 } from "../services/agencies.services";
-import type { AgencyDetail, OrgRole, TripDetail, TripFilter, TripGroupInput, TripInput } from "../interfaces/agencies.interfaces";
+import type { AgencyDetail, OrgRole, StaffUpdateInput, TripDetail, TripFilter, TripGroupInput, TripInput } from "../interfaces/agencies.interfaces";
 
 export const AGENCIES_KEY = ["agencies"] as const;
 export const agencyKey = (id: string) => ["agencies", id] as const;
@@ -170,15 +171,23 @@ export const useAcceptAgencyInvite = () => {
 export const useAgencyInvitePreview = (token: string | null) =>
     useQuery({ queryKey: ["agency-invite", token], queryFn: () => getAgencyInvitePreview(token!), enabled: !!token, retry: false, staleTime: 60_000 });
 
+export const staffMemberKey = (agencyId: string, userId: string) => ["agencies", agencyId, "staff", userId] as const;
+
+/** A team member's profile and the groups they lead. */
+export const useStaffMember = (agencyId: string, userId: string) =>
+    useQuery({ queryKey: staffMemberKey(agencyId, userId), queryFn: () => getStaffMember(agencyId, userId), enabled: !!agencyId && !!userId });
+
 export const useUpdateStaff = () => {
+    const qc = useQueryClient();
     const store = useStoreAgency();
     return useMutation({
-        mutationFn: ({ id, userId, role }: { id: string; userId: string; role: OrgRole }) => updateStaff(id, userId, role),
-        onSuccess: (agency) => {
+        mutationFn: ({ id, userId, ...input }: { id: string; userId: string } & StaffUpdateInput) => updateStaff(id, userId, input),
+        onSuccess: (agency, { userId, role }) => {
             store(agency);
-            toast({ title: "Role changed", duration: 2000 });
+            void qc.invalidateQueries({ queryKey: staffMemberKey(agency.id, userId) });
+            toast({ title: role ? "Role changed" : "Saved", duration: 2000 });
         },
-        onError: errorToast("Could not change the role"),
+        onError: errorToast("Could not save the changes"),
     });
 };
 
@@ -241,8 +250,7 @@ export const useDeleteTrip = () => {
 export const useSaveTripGroup = () => {
     const store = useStoreTrip();
     return useMutation({
-        mutationFn: ({ tripId, groupId, input }: { tripId: string; groupId?: string; input: TripGroupInput }) =>
-            groupId ? updateTripGroup(tripId, groupId, input) : createTripGroup(tripId, input),
+        mutationFn: ({ tripId, groupId, input }: { tripId: string; groupId?: string; input: TripGroupInput }) => (groupId ? updateTripGroup(tripId, groupId, input) : createTripGroup(tripId, input)),
         onSuccess: (trip, { groupId }) => {
             store(trip);
             toast({ title: groupId ? "Group saved" : "Group added", duration: 2000 });

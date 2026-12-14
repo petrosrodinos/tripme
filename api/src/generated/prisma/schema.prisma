@@ -808,6 +808,12 @@ model OrganizationMember {
   org_uuid   String
   user_uuid  String
   role       OrgRole  @default(GUIDE)
+  /// What the agency calls them ("Senior guide", "Operations"); theirs or an owner's to edit.
+  job_title  String?
+  /// Languages they guide in, free text ("Greek, English, German").
+  languages  String?
+  /// Owners' private notes about the team member.
+  notes      String?  @db.Text
   created_at DateTime @default(now())
 
   organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
@@ -871,16 +877,26 @@ model GroupArrival {
 
 /// A traveller in the agency's CRM: everyone it invited or took on a trip, linked to their account when they have one.
 model AgencyCustomer {
-  id         String   @id @default(uuid())
-  org_uuid   String
-  user_uuid  String?
-  name       String?
-  email      String?
-  phone      String?
-  notes      String?  @db.Text
-  tags       String[] @default([])
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  id                         String    @id @default(uuid())
+  org_uuid                   String
+  user_uuid                  String?
+  name                       String?
+  email                      String?
+  phone                      String?
+  notes                      String?   @db.Text
+  tags                       String[]  @default([])
+  /// Entered by the agency (its own records, not the traveller's emergency card).
+  date_of_birth              DateTime? @db.Date
+  nationality                String?
+  preferred_language         String?
+  emergency_contact_name     String?
+  emergency_contact_relation String?
+  emergency_contact_phone    String?
+  allergies                  String?   @db.Text
+  dietary                    String?   @db.Text
+  medical_notes              String?   @db.Text
+  created_at                 DateTime  @default(now())
+  updated_at                 DateTime  @updatedAt
 
   organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
   user         User?        @relation(fields: [user_uuid], references: [id], onDelete: SetNull)

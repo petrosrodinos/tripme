@@ -7,6 +7,7 @@ import { Overline } from "@/components/ui/overline";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAgency } from "@/features/agencies/hooks/use-agencies";
 import { useOverview } from "@/features/agency-workspace/hooks/use-workspace";
+import { PARTNER_BOOKING_ENABLED } from "@/config/features";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { Routes } from "@/routes/routes";
 import { formatAgo } from "@/lib/format";
@@ -33,7 +34,8 @@ const OverviewPage: FC = () => {
                 ))}
             </div>
         );
-    if (overview.isError) return <EmptyState icon={MapIcon} title="Couldn't load the overview" description={overview.error.message} action={<Button onClick={() => void overview.refetch()}>Retry</Button>} />;
+    if (overview.isError)
+        return <EmptyState icon={MapIcon} title="Couldn't load the overview" description={overview.error.message} action={<Button onClick={() => void overview.refetch()}>Retry</Button>} />;
 
     const o = overview.data;
     const c = o.counts;
@@ -87,23 +89,25 @@ const OverviewPage: FC = () => {
                         <p className="rounded-lg border border-dashed border-hairline p-4 text-[15px] text-muted-text">No meeting points set for today.</p>
                     )}
 
-                    <div className="mt-8">
-                        <SectionHead icon={<Store />} title="Booking requests" to={Routes.console.partners} />
-                        {o.requests.length ? (
-                            <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
-                                {o.requests.map((r) => (
-                                    <li key={r.id} className="p-3">
-                                        <div className="truncate font-semibold">{r.partner.name}</div>
-                                        <div className="truncate text-[13px] text-muted-text">
-                                            {r.traveller.name} · {r.trip.name} · {formatAgo(r.created_at)}
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="rounded-lg border border-dashed border-hairline p-4 text-[15px] text-muted-text">No requests waiting.</p>
-                        )}
-                    </div>
+                    {PARTNER_BOOKING_ENABLED && (
+                        <div className="mt-8">
+                            <SectionHead icon={<Store />} title="Booking requests" to={Routes.console.partners} />
+                            {o.requests.length ? (
+                                <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
+                                    {o.requests.map((r) => (
+                                        <li key={r.id} className="p-3">
+                                            <div className="truncate font-semibold">{r.partner.name}</div>
+                                            <div className="truncate text-[13px] text-muted-text">
+                                                {r.traveller.name} · {r.trip.name} · {formatAgo(r.created_at)}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="rounded-lg border border-dashed border-hairline p-4 text-[15px] text-muted-text">No requests waiting.</p>
+                            )}
+                        </div>
+                    )}
                 </section>
             </div>
 

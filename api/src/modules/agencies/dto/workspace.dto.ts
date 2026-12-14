@@ -120,6 +120,67 @@ export class CreateCustomerDto {
     @IsString({ each: true })
     @MaxLength(L.customerTagMax, { each: true })
     tags?: string[];
+
+    @ApiPropertyOptional({ example: '1985-04-23' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @Matches(DATE, { message: 'Use the format YYYY-MM-DD' })
+    date_of_birth?: string | null;
+
+    @ApiPropertyOptional({ example: 'Greek' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(80)
+    nationality?: string | null;
+
+    @ApiPropertyOptional({ example: 'English' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(60)
+    preferred_language?: string | null;
+
+    @ApiPropertyOptional({ example: 'Nikos Papadopoulos' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(120)
+    emergency_contact_name?: string | null;
+
+    @ApiPropertyOptional({ example: 'Husband' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(60)
+    emergency_contact_relation?: string | null;
+
+    @ApiPropertyOptional({ example: '+306912345678' })
+    @IsOptional()
+    @Transform(phone)
+    @Matches(E164_REGEX, { message: 'Enter the phone in international format, e.g. +306912345678' })
+    emergency_contact_phone?: string | null;
+
+    @ApiPropertyOptional({ example: 'Peanuts, shellfish' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(1000)
+    allergies?: string | null;
+
+    @ApiPropertyOptional({ example: 'Vegetarian, no pork' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(1000)
+    dietary?: string | null;
+
+    @ApiPropertyOptional({ example: 'Uses a walking stick; carries an inhaler' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(2000)
+    medical_notes?: string | null;
 }
 
 export class UpdateCustomerDto extends PartialType(CreateCustomerDto) {}

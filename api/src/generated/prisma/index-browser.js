@@ -508,6 +508,9 @@ exports.Prisma.OrganizationMemberScalarFieldEnum = {
   org_uuid: 'org_uuid',
   user_uuid: 'user_uuid',
   role: 'role',
+  job_title: 'job_title',
+  languages: 'languages',
+  notes: 'notes',
   created_at: 'created_at'
 };
 
@@ -544,6 +547,15 @@ exports.Prisma.AgencyCustomerScalarFieldEnum = {
   phone: 'phone',
   notes: 'notes',
   tags: 'tags',
+  date_of_birth: 'date_of_birth',
+  nationality: 'nationality',
+  preferred_language: 'preferred_language',
+  emergency_contact_name: 'emergency_contact_name',
+  emergency_contact_relation: 'emergency_contact_relation',
+  emergency_contact_phone: 'emergency_contact_phone',
+  allergies: 'allergies',
+  dietary: 'dietary',
+  medical_notes: 'medical_notes',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };

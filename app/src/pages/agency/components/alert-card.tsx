@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { useState, type FC } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, CloudRain, MapPin, Phone, Repeat, Siren, UserX, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import type { TripAlert } from "@/features/agency-workspace/interfaces/workspace
 import { formatAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/routes/routes";
+import { MissedMeetingDialog } from "./missed-meeting-dialog";
 
 const KIND = {
     SOS: { icon: Siren, label: "SOS", tone: "bg-error text-white" },
@@ -22,6 +23,7 @@ export const AlertCard: FC<{ alert: TripAlert; showTrip?: boolean }> = ({ alert:
     const open = !a.resolved_at;
     const phone = a.traveller?.phone ?? (typeof a.data.phone === "string" ? a.data.phone : null);
     const busy = action.isPending;
+    const [details, setDetails] = useState(false);
 
     return (
         <article className={cn("flex flex-col gap-3 rounded-lg border p-4", open && a.kind === "SOS" ? "border-error bg-error/5" : "border-hairline", !open && "opacity-70")}>
@@ -41,9 +43,28 @@ export const AlertCard: FC<{ alert: TripAlert; showTrip?: boolean }> = ({ alert:
                         )}
                     </div>
                     <p className="mt-0.5 text-[15px]">{a.message}</p>
-                    {a.kind === "MISSED_MEETING" && !!a.data.missing?.length && <p className="mt-1 text-[13px] text-muted-text">Missing: {a.data.missing.map((m) => m.name).join(", ")}</p>}
+                    {a.kind === "MISSED_MEETING" && !!a.data.missing?.length && (
+                        <p className="mt-1 text-[13px] text-muted-text">
+                            Missing:{" "}
+                            {a.data.missing.map((m, i) => (
+                                <span key={m.id}>
+                                    {i > 0 && ", "}
+                                    <button type="button" onClick={() => setDetails(true)} className={cn("underline-offset-2 hover:underline focus-visible:underline", m.arrived_at && "line-through")}>
+                                        {m.name ?? "Traveller"}
+                                    </button>
+                                </span>
+                            ))}{" "}
+                            <button type="button" onClick={() => setDetails(true)} className="font-semibold text-primary hover:underline">
+                                Details
+                            </button>
+                        </p>
+                    )}
                     {a.kind === "WEATHER" && a.data.applied && <p className="mt-1 text-[13px] text-success">Swapped — travellers were notified.</p>}
-                    {!open && <p className="mt-1 text-[13px] text-muted-text">Handled{a.resolved_by ? ` by ${a.resolved_by}` : ""} · {formatAgo(a.resolved_at!)}</p>}
+                    {!open && (
+                        <p className="mt-1 text-[13px] text-muted-text">
+                            Handled{a.resolved_by ? ` by ${a.resolved_by}` : ""} · {formatAgo(a.resolved_at!)}
+                        </p>
+                    )}
                 </div>
             </div>
             {(open || a.lat != null) && (
@@ -81,6 +102,7 @@ export const AlertCard: FC<{ alert: TripAlert; showTrip?: boolean }> = ({ alert:
                     )}
                 </div>
             )}
+            {a.kind === "MISSED_MEETING" && <MissedMeetingDialog alert={a} open={details} onOpenChange={setDetails} />}
         </article>
     );
 };

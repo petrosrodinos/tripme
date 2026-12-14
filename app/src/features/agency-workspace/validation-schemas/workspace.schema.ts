@@ -52,12 +52,31 @@ export const customerSchema = z
         phone: optionalPhone,
         notes: z.string().max(4000, "At most 4000 characters"),
         tags: z.string().max(400),
+        date_of_birth: z.string().refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), "Use the format YYYY-MM-DD"),
+        nationality: z.string().trim().max(80),
+        preferred_language: z.string().trim().max(60),
+        emergency_contact_name: z.string().trim().max(120),
+        emergency_contact_relation: z.string().trim().max(60),
+        emergency_contact_phone: optionalPhone,
+        allergies: z.string().trim().max(1000, "At most 1000 characters"),
+        dietary: z.string().trim().max(1000, "At most 1000 characters"),
+        medical_notes: z.string().trim().max(2000, "At most 2000 characters"),
     })
     .refine((v) => !!(v.email || v.phone), { message: "Add an email or a phone", path: ["email"] });
 export type CustomerFormValues = z.infer<typeof customerSchema>;
 
 /** "vip, wine lovers" → ["vip", "wine lovers"] */
-export const parseTags = (s: string) => [...new Set(s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 12).map((t) => t.slice(0, 30));
+export const parseTags = (s: string) =>
+    [
+        ...new Set(
+            s
+                .split(",")
+                .map((t) => t.trim().toLowerCase())
+                .filter(Boolean)
+        ),
+    ]
+        .slice(0, 12)
+        .map((t) => t.slice(0, 30));
 
 export const knowledgeSchema = z.object({
     title: z.string().trim().min(1, "Give the note a title").max(120, "At most 120 characters"),
@@ -126,4 +145,5 @@ export const emergencyCardSchema = z.object({
 export type EmergencyCardFormValues = z.infer<typeof emergencyCardSchema>;
 
 /** Empty strings → null for the API (clears the field). */
-export const nullify = <T extends Record<string, unknown>>(v: T) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === "" ? null : x])) as { [K in keyof T]: T[K] extends string ? string | null : T[K] };
+export const nullify = <T extends Record<string, unknown>>(v: T) =>
+    Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === "" ? null : x])) as { [K in keyof T]: T[K] extends string ? string | null : T[K] };

@@ -11,7 +11,8 @@ import { ResendMailService } from '@/integrations/notifications/resend/services/
 import { EmailConfig } from '@/shared/constants/email';
 import { GroupsService, nameOf } from '@/modules/groups/services/groups.service';
 import type { AddStaffDto, CreateAgencyDto, UpdateAgencyDto, UpdateStaffDto } from '../dto/agency.dto';
-import type { AddStaffResult, AgencyDetail, AgencyInvitePreview, AgencySummary } from '../interfaces/agencies.interface';
+import { statusOf, toDay } from '../utils/trip-dates.utils';
+import type { AddStaffResult, AgencyDetail, AgencyInvitePreview, AgencySummary, StaffDetail, StaffGroupView } from '../interfaces/agencies.interface';
 
 /**
  * Agencies (spec §12.7): a travel agency or tour operator and its staff. Owners manage the agency,
@@ -216,11 +217,75 @@ export class AgenciesService {
         }
     }
 
+    /** A team member's profile and the groups they lead. Any team member can look. */
+    async getStaff(userId: string, orgId: string, staffId: string): Promise<StaffDetail> {
+        const me = await this.assertStaff(orgId, userId);
+        const target = await this.prisma.organizationMember.findUnique({
+            where: { org_uuid_user_uuid: { org_uuid: orgId, user_uuid: staffId } },
+            include: { user: { select: { display_name: true, email: true, phone: true } } },
+        });
+        if (!target) throw new NotFoundException('Staff member not found');
+        const led = await this.prisma.groupMember.findMany({
+            where: { user_uuid: staffId, role: GroupRole.GUIDE, group: { trip: { org_uuid: orgId } } },
+            select: {
+                group: {
+                    select: {
+                        id: true,
+                        name: true,
+                        trip: { select: { id: true, name: true, starts_on: true, ends_on: true } },
+                        _count: { select: { members: { where: { role: GroupRole.MEMBER } } } },
+                    },
+                },
+            },
+        });
+        const order = { ongoing: 0, upcoming: 1, past: 2 } as const;
+        const groups: StaffGroupView[] = led
+            .filter((l) => l.group.trip)
+            .map((l) => ({
+                group_id: l.group.id,
+                group_name: l.group.name,
+                traveller_count: l.group._count.members,
+                trip: { id: l.group.trip!.id, name: l.group.trip!.name, starts_on: toDay(l.group.trip!.starts_on), ends_on: toDay(l.group.trip!.ends_on), status: statusOf(l.group.trip!) },
+            }))
+            // Running first, then what's coming (soonest first), then what's done (latest first).
+            .sort(
+                (a, b) =>
+                    order[a.trip.status] - order[b.trip.status] || (a.trip.status === 'past' ? b.trip.starts_on.localeCompare(a.trip.starts_on) : a.trip.starts_on.localeCompare(b.trip.starts_on)),
+            );
+        const count = (status: StaffGroupView['trip']['status']) => groups.filter((g) => g.trip.status === status).length;
+        const isOwner = me.role === OrgRole.OWNER;
+        return {
+            user_id: target.user_uuid,
+            name: nameOf(target.user) ?? 'Staff',
+            email: target.user.email,
+            phone: target.user.phone,
+            role: target.role,
+            joined_at: target.created_at,
+            job_title: target.job_title,
+            languages: target.languages,
+            notes: isOwner ? target.notes : null,
+            can_edit: isOwner || staffId === userId,
+            stats: {
+                ongoing: count('ongoing'),
+                upcoming: count('upcoming'),
+                past: count('past'),
+                trips: new Set(groups.map((g) => g.trip.id)).size,
+                travellers: groups.reduce((n, g) => n + g.traveller_count, 0),
+            },
+            groups,
+        };
+    }
+
+    /** Owners edit anyone's role, title, languages and notes; a team member can edit their own title and languages. */
     async updateStaff(userId: string, orgId: string, staffId: string, dto: UpdateStaffDto) {
-        await this.assertOwner(orgId, userId);
+        const me = await this.assertStaff(orgId, userId);
+        const isOwner = me.role === OrgRole.OWNER;
+        if (!isOwner && (staffId !== userId || dto.role !== undefined || dto.notes !== undefined)) {
+            throw new ForbiddenException({ message: "Only the agency's owners can do this", code: ErrorCodes.Agencies.OWNER_ONLY });
+        }
         const target = await this.findStaff(orgId, staffId);
-        if (target.role === OrgRole.OWNER && dto.role !== OrgRole.OWNER) await this.assertNotLastOwner(orgId);
-        await this.prisma.organizationMember.update({ where: { id: target.id }, data: { role: dto.role } });
+        if (dto.role !== undefined && target.role === OrgRole.OWNER && dto.role !== OrgRole.OWNER) await this.assertNotLastOwner(orgId);
+        await this.prisma.organizationMember.update({ where: { id: target.id }, data: { role: dto.role, job_title: dto.job_title, languages: dto.languages, notes: dto.notes } });
         return this.get(userId, orgId);
     }
 

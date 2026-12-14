@@ -26,10 +26,10 @@ export const DetailsForm: FC<{ me: Me; disabled?: boolean }> = ({ me, disabled }
 
     const submit = (v: AccountDetailsFormValues) => {
         const dirty = form.formState.dirtyFields;
-        const changes: { display_name?: string; email?: string; phone?: string | null } = {};
+        const changes: { display_name?: string; email?: string; phone?: string } = {};
         if (dirty.display_name) changes.display_name = v.display_name.trim();
         if (dirty.email) changes.email = v.email.trim().toLowerCase();
-        if (dirty.phone) changes.phone = v.phone || null;
+        if (dirty.phone) changes.phone = v.phone;
         update.mutate(changes, {
             onError: (error) => {
                 const code = error instanceof ApiError ? error.code : null;
@@ -76,13 +76,11 @@ export const DetailsForm: FC<{ me: Me; disabled?: boolean }> = ({ me, disabled }
                     name="phone"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>
-                                Phone <span className="font-normal text-muted-text">(optional)</span>
-                            </FormLabel>
+                            <FormLabel>Phone</FormLabel>
                             <FormControl>
                                 <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="tel" placeholder="Phone number" {...field} />
                             </FormControl>
-                            <FormDescription>Travel companions invite you to their groups by it. Clear it to remove it.</FormDescription>
+                            <FormDescription>Travel companions invite you to their groups by it, and your guides can reach you on it.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}

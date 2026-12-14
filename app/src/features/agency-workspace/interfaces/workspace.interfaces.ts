@@ -38,7 +38,21 @@ export interface CustomerRow {
     updated_at: string;
 }
 
-export interface CustomerDetail extends CustomerRow {
+/** What the agency keeps on a customer besides contact details. */
+export interface CustomerProfile {
+    /** YYYY-MM-DD */
+    date_of_birth: string | null;
+    nationality: string | null;
+    preferred_language: string | null;
+    emergency_contact_name: string | null;
+    emergency_contact_relation: string | null;
+    emergency_contact_phone: string | null;
+    allergies: string | null;
+    dietary: string | null;
+    medical_notes: string | null;
+}
+
+export interface CustomerDetail extends CustomerRow, CustomerProfile {
     notes: string | null;
     trips: CustomerTrip[];
     created_at: string;
@@ -56,7 +70,7 @@ export interface CustomerFilter {
     page?: number;
 }
 
-export interface CustomerInput {
+export interface CustomerInput extends Partial<CustomerProfile> {
     name?: string | null;
     email?: string | null;
     phone?: string | null;
@@ -216,6 +230,21 @@ export interface AnnouncementInput {
 
 // ───────────── Alerts ─────────────
 
+/** A guest who wasn't at the meeting point when the alert fired, with what staff need to find them. */
+export interface MissingGuest {
+    id: string;
+    name: string | null;
+    email?: string | null;
+    phone?: string | null;
+    in_group?: boolean;
+    /** Set once they have turned up since the alert. */
+    arrived_at?: string | null;
+    /** They share their live location with the group. */
+    sharing?: boolean;
+    last_seen?: { lat: number; lng: number; at: string } | null;
+    distance_m?: number | null;
+}
+
 export interface TripAlert {
     id: string;
     kind: AlertKind;
@@ -234,7 +263,10 @@ export interface TripAlert {
         probability?: number;
         applied?: boolean;
         distance_m?: number;
-        missing?: { id: string; name: string }[];
+        missing?: MissingGuest[];
+        meeting?: { name: string; lat: number; lng: number; address: string | null } | null;
+        meeting_point?: string;
+        meet_at?: string;
         phone?: string | null;
         [key: string]: unknown;
     };

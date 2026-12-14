@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalPhone } from "@/pages/auth/validation-schemas/auth";
+import { requiredPhone } from "@/pages/auth/validation-schemas/auth";
 
 export const DELETE_CONFIRMATION_WORD = "DELETE";
 
@@ -15,7 +15,7 @@ export const changePasswordSchema = z
 export const accountDetailsSchema = z.object({
     display_name: z.string().trim().max(60, { message: "Use at most 60 characters" }),
     email: z.string().trim().min(1, { message: "Enter your email" }).email({ message: "Enter a valid email" }),
-    phone: optionalPhone,
+    phone: requiredPhone,
 });
 
 export const deleteAccountSchema = z.object({

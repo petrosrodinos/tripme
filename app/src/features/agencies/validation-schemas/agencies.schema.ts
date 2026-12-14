@@ -38,3 +38,11 @@ export const travellerInviteSchema = z
     })
     .refine((v) => !!v.phone || !!v.email, { path: ["phone"], message: "Enter a phone number or an email" });
 export type TravellerInviteFormValues = z.infer<typeof travellerInviteSchema>;
+
+export const staffProfileSchema = z.object({
+    role: z.enum(["OWNER", "GUIDE"]),
+    job_title: z.string().trim().max(80, "At most 80 characters"),
+    languages: z.string().trim().max(120, "At most 120 characters"),
+    notes: z.string().trim().max(2000, "At most 2000 characters"),
+});
+export type StaffProfileFormValues = z.infer<typeof staffProfileSchema>;

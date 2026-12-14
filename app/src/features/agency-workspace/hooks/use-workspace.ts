@@ -3,7 +3,18 @@ import { toast } from "@/hooks/use-toast";
 import { tripKey } from "@/features/agencies/hooks/use-agencies";
 import type { TripDetail } from "@/features/agencies/interfaces/agencies.interfaces";
 import * as api from "../services/workspace.services";
-import type { AlertStatus, AnnouncementInput, BrandingInput, CustomerFilter, CustomerInput, ItineraryInput, KnowledgeInput, PartnerInput, PartnerRequestStatus, TripSettings } from "../interfaces/workspace.interfaces";
+import type {
+    AlertStatus,
+    AnnouncementInput,
+    BrandingInput,
+    CustomerFilter,
+    CustomerInput,
+    ItineraryInput,
+    KnowledgeInput,
+    PartnerInput,
+    PartnerRequestStatus,
+    TripSettings,
+} from "../interfaces/workspace.interfaces";
 
 /** Staff data: excluded from the persisted offline cache (see App.tsx). */
 const WS = "agency-ws";
@@ -25,7 +36,8 @@ const errorToast = (title: string) => (error: Error) => toast({ title, descripti
 const saved = (title: string) => toast({ title, duration: 2000 });
 
 /** Refreshed every minute: alerts and meeting headcounts move. */
-export const useOverview = (agencyId: string) => useQuery({ queryKey: overviewKey(agencyId), queryFn: () => api.getOverview(agencyId), enabled: !!agencyId, refetchInterval: 60_000, staleTime: 15_000 });
+export const useOverview = (agencyId: string) =>
+    useQuery({ queryKey: overviewKey(agencyId), queryFn: () => api.getOverview(agencyId), enabled: !!agencyId, refetchInterval: 60_000, staleTime: 15_000 });
 
 // ───────────── CRM ─────────────
 
@@ -133,8 +145,7 @@ export const useLogo = (agencyId: string) => {
 
 // ───────────── Knowledge ─────────────
 
-export const useKnowledge = (agencyId: string, tripId?: string) =>
-    useQuery({ queryKey: knowledgeKey(agencyId, tripId), queryFn: () => api.getKnowledge(agencyId, tripId), enabled: !!agencyId });
+export const useKnowledge = (agencyId: string, tripId?: string) => useQuery({ queryKey: knowledgeKey(agencyId, tripId), queryFn: () => api.getKnowledge(agencyId, tripId), enabled: !!agencyId });
 
 export const useSaveKnowledge = (agencyId: string) => {
     const qc = useQueryClient();
@@ -187,8 +198,8 @@ export const useDeletePartner = (agencyId: string) => {
     });
 };
 
-export const usePartnerRequests = (agencyId: string) =>
-    useQuery({ queryKey: requestsKey(agencyId), queryFn: () => api.getPartnerRequests(agencyId), enabled: !!agencyId, refetchInterval: 60_000 });
+export const usePartnerRequests = (agencyId: string, enabled = true) =>
+    useQuery({ queryKey: requestsKey(agencyId), queryFn: () => api.getPartnerRequests(agencyId), enabled: !!agencyId && enabled, refetchInterval: 60_000 });
 
 export const useUpdatePartnerRequest = (agencyId: string) => {
     const qc = useQueryClient();

@@ -1,6 +1,20 @@
 import axiosInstance, { toApiError } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
-import type { AddStaffResult, AgencyDetail, AgencyInvitePreview, AgencySummary, OrgRole, Paginated, TripDetail, TripFilter, TripGroupInput, TripInput, TripSummary } from "../interfaces/agencies.interfaces";
+import type {
+    AddStaffResult,
+    AgencyDetail,
+    AgencyInvitePreview,
+    AgencySummary,
+    OrgRole,
+    Paginated,
+    StaffDetail,
+    StaffUpdateInput,
+    TripDetail,
+    TripFilter,
+    TripGroupInput,
+    TripInput,
+    TripSummary,
+} from "../interfaces/agencies.interfaces";
 
 const call = async <T>(request: () => Promise<{ data: T }>, fallback: string): Promise<T> => {
     try {
@@ -29,11 +43,12 @@ export const acceptAgencyInvite = (token: string) =>
 
 export const getAgencyInvitePreview = (token: string) => call<AgencyInvitePreview>(() => axiosInstance.get(ApiRoutes.agencies.invite_preview(token)), "Couldn't open this invite.");
 
-export const updateStaff = (id: string, userId: string, role: OrgRole) =>
-    call<AgencyDetail>(() => axiosInstance.patch(ApiRoutes.agencies.staff_member(id, userId), { role }), "Couldn't change their role.");
+export const getStaffMember = (id: string, userId: string) => call<StaffDetail>(() => axiosInstance.get(ApiRoutes.agencies.staff_member(id, userId)), "Couldn't load the team member.");
 
-export const removeStaff = (id: string, userId: string) =>
-    call<AgencyDetail | { left: true }>(() => axiosInstance.delete(ApiRoutes.agencies.staff_member(id, userId)), "Couldn't remove them.");
+export const updateStaff = (id: string, userId: string, input: StaffUpdateInput) =>
+    call<AgencyDetail>(() => axiosInstance.patch(ApiRoutes.agencies.staff_member(id, userId), input), "Couldn't save the changes.");
+
+export const removeStaff = (id: string, userId: string) => call<AgencyDetail | { left: true }>(() => axiosInstance.delete(ApiRoutes.agencies.staff_member(id, userId)), "Couldn't remove them.");
 
 export const getTrips = (agencyId: string, when: TripFilter, page = 1) =>
     call<Paginated<TripSummary>>(() => axiosInstance.get(ApiRoutes.agencies.trips(agencyId), { params: { when, page, limit: 50 } }), "Couldn't load the trips.");

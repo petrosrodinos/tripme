@@ -42,8 +42,11 @@ export const getOverview = (agencyId: string) => call<AgencyOverview>(() => axio
 // CRM
 export const getCustomers = (agencyId: string, f: CustomerFilter) =>
     call<CustomerPage>(
-        () => axiosInstance.get(R.customers(agencyId), { params: { q: f.q || undefined, tag: f.tag || undefined, trip_id: f.trip_id || undefined, repeat: f.repeat || undefined, page: f.page ?? 1, limit: 50 } }),
-        "Couldn't load the customers.",
+        () =>
+            axiosInstance.get(R.customers(agencyId), {
+                params: { q: f.q || undefined, tag: f.tag || undefined, trip_id: f.trip_id || undefined, repeat: f.repeat || undefined, page: f.page ?? 1, limit: 50 },
+            }),
+        "Couldn't load the customers."
     );
 export const getCustomer = (agencyId: string, id: string) => call<CustomerDetail>(() => axiosInstance.get(R.customer(agencyId, id)), "Couldn't load the customer.");
 export const createCustomer = (agencyId: string, input: CustomerInput) => call<CustomerDetail>(() => axiosInstance.post(R.customers(agencyId), input), "Couldn't add the customer.");
@@ -66,8 +69,7 @@ export const uploadLogo = (agencyId: string, file: File) => {
 export const removeLogo = (agencyId: string) => call<AgencyBranding>(() => axiosInstance.delete(R.branding_logo(agencyId)), "Couldn't remove the logo.");
 
 // Knowledge
-export const getKnowledge = (agencyId: string, tripId?: string) =>
-    call<KnowledgeEntry[]>(() => axiosInstance.get(R.knowledge(agencyId), { params: { trip_id: tripId } }), "Couldn't load the notes.");
+export const getKnowledge = (agencyId: string, tripId?: string) => call<KnowledgeEntry[]>(() => axiosInstance.get(R.knowledge(agencyId), { params: { trip_id: tripId } }), "Couldn't load the notes.");
 export const createKnowledge = (agencyId: string, input: KnowledgeInput) => call<KnowledgeEntry>(() => axiosInstance.post(R.knowledge(agencyId), input), "Couldn't save the note.");
 export const updateKnowledge = (agencyId: string, id: string, input: Partial<KnowledgeInput>) =>
     call<KnowledgeEntry>(() => axiosInstance.patch(R.knowledge_entry(agencyId, id), input), "Couldn't save the note.");

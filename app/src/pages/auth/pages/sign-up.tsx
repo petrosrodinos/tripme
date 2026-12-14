@@ -124,7 +124,7 @@ export default function SignUpPage() {
                             // The invited address, whatever the field holds.
                             email: lockedEmail ?? d.email,
                             display_name: d.display_name || undefined,
-                            phone: d.phone || undefined,
+                            phone: d.phone,
                             agency_invite: staffInvite ? inviteToken! : undefined,
                         }),
                     )}
@@ -163,13 +163,11 @@ export default function SignUpPage() {
                         name="phone"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>
-                                    Phone <span className="font-normal text-muted-text">(optional)</span>
-                                </FormLabel>
+                                <FormLabel>Phone</FormLabel>
                                 <FormControl>
                                     <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="tel" placeholder="Phone number" {...field} />
                                 </FormControl>
-                                <FormDescription>Lets travel companions invite you to their groups.</FormDescription>
+                                <FormDescription>Travel companions invite you to their groups by it, and your guides can reach you on it.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}

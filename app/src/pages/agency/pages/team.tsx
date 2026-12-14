@@ -1,5 +1,6 @@
 import { useState, type FC } from "react";
-import { Copy, UserMinus, UserPlus, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronRight, Copy, UserMinus, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -7,6 +8,7 @@ import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { useAgency, useRemoveStaff, useRevokeStaffInvite, useUpdateStaff } from "@/features/agencies/hooks/use-agencies";
 import { OrgRoles, type AgencyInvite, type AgencyStaff, type OrgRole } from "@/features/agencies/interfaces/agencies.interfaces";
 import { getOrgRoleLabel, OrgRoleFormOptions } from "@/config/constants/dropdowns/agencies/org-role-form.options";
+import { Routes } from "@/routes/routes";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { useAuthStore } from "@/stores/auth";
 import { formatAgo } from "@/lib/format";
@@ -63,7 +65,9 @@ const TeamPage: FC = () => {
                                 return (
                                     <TableRow key={s.user_id}>
                                         <TableCell className="font-medium">
-                                            {s.name}
+                                            <Link to={Routes.console.teamMember(s.user_id)} className="hover:underline">
+                                                {s.name}
+                                            </Link>
                                             {self && <span className="font-normal text-muted-text"> (you)</span>}
                                         </TableCell>
                                         <TableCell className="text-muted-text">{s.email}</TableCell>
@@ -86,6 +90,11 @@ const TeamPage: FC = () => {
                                             )}
                                         </TableCell>
                                         <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon-sm" aria-label={`Open ${s.name}`} title="View profile" asChild>
+                                                <Link to={Routes.console.teamMember(s.user_id)}>
+                                                    <ChevronRight />
+                                                </Link>
+                                            </Button>
                                             {isOwner && !self && (
                                                 <Button variant="ghost" size="icon-sm" aria-label={`Remove ${s.name}`} onClick={() => setConfirm({ kind: "remove", staff: s })}>
                                                     <UserMinus />
@@ -104,10 +113,22 @@ const TeamPage: FC = () => {
                                     <TableCell className="text-muted-text">{i.email}</TableCell>
                                     <TableCell className="text-muted-text">{getOrgRoleLabel(i.role)}</TableCell>
                                     <TableCell className="whitespace-nowrap text-right">
-                                        <Button variant="ghost" size="icon-sm" aria-label={`Copy the invite link for ${i.email}`} title="Copy the invite link" onClick={() => void copyInviteLink(i.invite_url)}>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            aria-label={`Copy the invite link for ${i.email}`}
+                                            title="Copy the invite link"
+                                            onClick={() => void copyInviteLink(i.invite_url)}
+                                        >
                                             <Copy />
                                         </Button>
-                                        <Button variant="ghost" size="icon-sm" aria-label={`Cancel the invite to ${i.email}`} title="Cancel the invite" onClick={() => setConfirm({ kind: "revoke", invite: i })}>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            aria-label={`Cancel the invite to ${i.email}`}
+                                            title="Cancel the invite"
+                                            onClick={() => setConfirm({ kind: "revoke", invite: i })}
+                                        >
                                             <X />
                                         </Button>
                                     </TableCell>
@@ -117,7 +138,6 @@ const TeamPage: FC = () => {
                     </Table>
                 </div>
             </section>
-
 
             <StaffDialog open={staffOpen} onOpenChange={setStaffOpen} agencyId={a.id} />
             <ConfirmationDialog

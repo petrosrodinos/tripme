@@ -20,7 +20,7 @@ export interface MyTrip extends MyTripSummary {
     itinerary: ItineraryItem[];
     announcements: Announcement[];
     partners: MyTripPartner[];
-    guides: { id: string; name: string; phone: string | null; group_name: string }[];
+    guides: { id: string; name: string; phone: string | null; group_name: string; job_title: string | null; languages: string | null }[];
     hotel: ItineraryItem | null;
     open_sos: { id: string; created_at: string } | null;
     has_emergency_card: boolean;

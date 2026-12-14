@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { useDeletePartner, usePartnerRequests, usePartners, useUpdatePartnerRequest } from "@/features/agency-workspace/hooks/use-workspace";
 import type { Partner } from "@/features/agency-workspace/interfaces/workspace.interfaces";
+import { PARTNER_BOOKING_ENABLED } from "@/config/features";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { formatAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ import { useConsoleAgencyId } from "../layout/console-context";
 const PartnersPage: FC = () => {
     const agencyId = useConsoleAgencyId();
     const partners = usePartners(agencyId);
-    const requests = usePartnerRequests(agencyId);
+    const requests = usePartnerRequests(agencyId, PARTNER_BOOKING_ENABLED);
     const updateRequest = useUpdatePartnerRequest(agencyId);
     const remove = useDeletePartner(agencyId);
     const [editing, setEditing] = useState<{ open: boolean; partner: Partner | null }>({ open: false, partner: null });
@@ -33,7 +34,11 @@ const PartnersPage: FC = () => {
         <>
             <PageTitle
                 title="Partners & extras"
-                subtitle="Restaurants, tastings and excursions you work with, pinned on your travellers' map. They tap “Book / Add to my trip”, you confirm."
+                subtitle={
+                    PARTNER_BOOKING_ENABLED
+                        ? "Restaurants, tastings and excursions you work with, pinned on your travellers' map. They tap “Book / Add to my trip”, you confirm."
+                        : "Restaurants, tastings and excursions you work with, pinned on your travellers' map."
+                }
                 actions={
                     <Button onClick={() => setEditing({ open: true, partner: null })}>
                         <Plus /> Add place
@@ -41,42 +46,53 @@ const PartnersPage: FC = () => {
                 }
             />
 
-            <section aria-label="Booking requests" className="mb-10">
-                <Overline className="mb-3">Booking requests{waiting.length ? ` · ${waiting.length} waiting` : ""}</Overline>
-                {requests.isPending ? (
-                    <Skeleton className="h-24 rounded-lg" />
-                ) : !requests.data?.length ? (
-                    <p className="rounded-lg border border-dashed border-hairline p-4 text-[15px] text-muted-text">No requests yet. Travellers' requests show up here and as a notification to owners.</p>
-                ) : (
-                    <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
-                        {[...waiting, ...done].map((r) => (
-                            <li key={r.id} className="flex flex-wrap items-center gap-3 p-3">
-                                <div className="min-w-0 flex-1">
-                                    <div className="font-semibold">
-                                        {r.partner.name} <span className="font-normal text-muted-text">· {r.trip.name}</span>
+            {PARTNER_BOOKING_ENABLED && (
+                <section aria-label="Booking requests" className="mb-10">
+                    <Overline className="mb-3">Booking requests{waiting.length ? ` · ${waiting.length} waiting` : ""}</Overline>
+                    {requests.isPending ? (
+                        <Skeleton className="h-24 rounded-lg" />
+                    ) : !requests.data?.length ? (
+                        <p className="rounded-lg border border-dashed border-hairline p-4 text-[15px] text-muted-text">
+                            No requests yet. Travellers' requests show up here and as a notification to owners.
+                        </p>
+                    ) : (
+                        <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
+                            {[...waiting, ...done].map((r) => (
+                                <li key={r.id} className="flex flex-wrap items-center gap-3 p-3">
+                                    <div className="min-w-0 flex-1">
+                                        <div className="font-semibold">
+                                            {r.partner.name} <span className="font-normal text-muted-text">· {r.trip.name}</span>
+                                        </div>
+                                        <div className="text-[13px] text-muted-text">
+                                            {r.traveller.name} · {r.traveller.phone ?? r.traveller.email} · {formatAgo(r.created_at)}
+                                        </div>
+                                        {r.note && <div className="mt-0.5 text-[14px]">“{r.note}”</div>}
                                     </div>
-                                    <div className="text-[13px] text-muted-text">
-                                        {r.traveller.name} · {r.traveller.phone ?? r.traveller.email} · {formatAgo(r.created_at)}
-                                    </div>
-                                    {r.note && <div className="mt-0.5 text-[14px]">“{r.note}”</div>}
-                                </div>
-                                {r.status === "REQUESTED" ? (
-                                    <span className="flex gap-2">
-                                        <Button size="sm" onClick={() => updateRequest.mutate({ id: r.id, status: "CONFIRMED" })} disabled={updateRequest.isPending}>
-                                            <Check /> Confirm
-                                        </Button>
-                                        <Button size="sm" variant="secondary" onClick={() => updateRequest.mutate({ id: r.id, status: "DECLINED" })} disabled={updateRequest.isPending}>
-                                            <X /> Decline
-                                        </Button>
-                                    </span>
-                                ) : (
-                                    <span className={cn("rounded-full px-2.5 py-0.5 text-[13px] font-semibold", r.status === "CONFIRMED" ? "bg-success/15 text-success" : "bg-surface-card text-muted-text")}>{requestStatusLabel(r.status)}</span>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
+                                    {r.status === "REQUESTED" ? (
+                                        <span className="flex gap-2">
+                                            <Button size="sm" onClick={() => updateRequest.mutate({ id: r.id, status: "CONFIRMED" })} disabled={updateRequest.isPending}>
+                                                <Check /> Confirm
+                                            </Button>
+                                            <Button size="sm" variant="secondary" onClick={() => updateRequest.mutate({ id: r.id, status: "DECLINED" })} disabled={updateRequest.isPending}>
+                                                <X /> Decline
+                                            </Button>
+                                        </span>
+                                    ) : (
+                                        <span
+                                            className={cn(
+                                                "rounded-full px-2.5 py-0.5 text-[13px] font-semibold",
+                                                r.status === "CONFIRMED" ? "bg-success/15 text-success" : "bg-surface-card text-muted-text"
+                                            )}
+                                        >
+                                            {requestStatusLabel(r.status)}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            )}
 
             <section aria-label="Partner places">
                 <Overline className="mb-3">Places</Overline>
@@ -117,9 +133,11 @@ const PartnersPage: FC = () => {
                                 </div>
                                 {p.description && <p className="line-clamp-3 text-[14px]">{p.description}</p>}
                                 <div className="mt-auto flex flex-wrap items-center gap-x-3 pt-1 text-[13px] text-muted-text">
-                                    <span>
-                                        {p.request_count} request{p.request_count === 1 ? "" : "s"}
-                                    </span>
+                                    {PARTNER_BOOKING_ENABLED && (
+                                        <span>
+                                            {p.request_count} request{p.request_count === 1 ? "" : "s"}
+                                        </span>
+                                    )}
                                     {p.booking_url && (
                                         <a href={p.booking_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-ink">
                                             Booking link <ExternalLink className="size-3" />

@@ -7,7 +7,7 @@ export interface SignUpUser {
     email: string;
     password: string;
     display_name?: string;
-    phone?: string;
+    phone: string;
     /** Staff invite token from an agency's invite link: the new account joins that agency. */
     agency_invite?: string;
 }

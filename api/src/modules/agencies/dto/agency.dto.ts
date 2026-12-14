@@ -30,8 +30,32 @@ export class AddStaffDto {
     role?: OrgRole;
 }
 
+const trimOrNull = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || null : value);
+
 export class UpdateStaffDto {
-    @ApiProperty({ enum: OrgRole })
+    @ApiProperty({ enum: OrgRole, required: false, description: 'Owners only' })
+    @IsOptional()
     @IsEnum(OrgRole)
-    role: OrgRole;
+    role?: OrgRole;
+
+    @ApiProperty({ required: false, example: 'Senior guide' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(80)
+    job_title?: string | null;
+
+    @ApiProperty({ required: false, example: 'Greek, English, German' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(120)
+    languages?: string | null;
+
+    @ApiProperty({ required: false, description: 'Owners only' })
+    @IsOptional()
+    @Transform(trimOrNull)
+    @IsString()
+    @MaxLength(2000)
+    notes?: string | null;
 }
