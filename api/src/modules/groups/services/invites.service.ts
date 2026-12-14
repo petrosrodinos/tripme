@@ -149,6 +149,13 @@ export class InvitesService {
             this.prisma.travelGroup.findUniqueOrThrow({ where: { id: groupId }, select: { id: true, name: true, trip: { select: { name: true, organization: { select: { name: true } } } } } }),
         ]);
         const trip = group.trip ? { name: group.trip.name, organization_name: group.trip.organization.name } : null;
+        // Whoever holds the link already has the invited email/number; this only tells sign-up to send them to sign-in instead.
+        const owner = invite
+            ? await this.prisma.user.findFirst({
+                  where: { OR: [...(invite.phone ? [{ phone: invite.phone }] : []), ...(invite.email ? [{ email: { equals: invite.email, mode: 'insensitive' as const } }] : [])] },
+                  select: { id: true },
+              })
+            : null;
         return {
             group: { id: group.id, name: group.name, member_count: memberCount },
             trip,
@@ -156,6 +163,8 @@ export class InvitesService {
             expires_at: invite?.expires_at ?? new Date(Date.now() + Limits.groups.inviteTtlMs),
             already_member: !!member,
             email: invite?.email ?? null,
+            phone: invite?.phone ?? null,
+            has_account: !!owner,
         };
     }
 
@@ -247,8 +256,7 @@ export class InvitesService {
         // A re-invite that moved to a new account takes it off the previous one's list.
         if (existing?.invitee_uuid && existing.invitee_uuid !== targetUser?.id) this.myInvitesChanged([existing.invitee_uuid]);
         if (targetUser) void this.tellInvitee(targetUser.id, groupId, userId, !existing);
-        const email_sent = !!email;
-        if (email) this.emailInvite(invite, email, target.name);
+        const email_sent = email ? await this.emailInvite(invite, email, target.name) : false;
         if (a.tripId && a.orgId) {
             const ev: TravellerInvitedEvent = { orgId: a.orgId, tripId: a.tripId, groupId, email, phone, name: target.name, userId: targetUser?.id };
             this.events.emit(TripGroupEvents.TRAVELLER_INVITED, ev);
@@ -357,32 +365,35 @@ export class InvitesService {
         }
     }
 
-    /** Sends the join link by email (agency trip groups); failures are logged, not surfaced. */
-    private emailInvite(invite: GroupInvite, email: string, travellerName?: string) {
-        setImmediate(async () => {
-            try {
-                const group = await this.prisma.travelGroup.findUnique({
-                    where: { id: invite.group_uuid },
-                    select: { name: true, trip: { select: { name: true, organization: { select: { name: true } } } } },
-                });
-                if (!group?.trip) return;
-                await this.mail.sendEmail({
-                    to: email,
-                    from: EmailConfig.email_addresses.alert,
-                    subject: `${group.trip.organization.name} invited you to ${group.trip.name}`,
-                    template_id: EmailConfig.templates.trip_invite.template_id,
-                    dynamic_template_data: {
-                        agencyName: group.trip.organization.name,
-                        tripName: group.trip.name,
-                        groupName: group.name,
-                        travellerName: travellerName ?? null,
-                        joinUrl: this.groups.joinUrl(invite.token),
-                    },
-                });
-            } catch (e) {
-                this.logger.warn(`Trip invite email failed: ${(e as Error).message}`);
-            }
-        });
+    /** Emails the join link (agency trip groups). False when it couldn't be sent, so the agency can share the link by hand. */
+    private async emailInvite(invite: GroupInvite, email: string, travellerName?: string): Promise<boolean> {
+        try {
+            const group = await this.prisma.travelGroup.findUnique({
+                where: { id: invite.group_uuid },
+                select: { name: true, trip: { select: { name: true, organization: { select: { name: true } } } } },
+            });
+            if (!group?.trip) return false;
+            const result = await this.mail.sendEmail({
+                to: email,
+                from: EmailConfig.email_addresses.alert,
+                subject: `${group.trip.organization.name} invited you to ${group.trip.name}`,
+                template_id: EmailConfig.templates.trip_invite.template_id,
+                dynamic_template_data: {
+                    agencyName: group.trip.organization.name,
+                    tripName: group.trip.name,
+                    groupName: group.name,
+                    travellerName: travellerName ?? null,
+                    joinUrl: this.groups.joinUrl(invite.token),
+                },
+            });
+            // Resend reports rejections (unverified domain, bad address) as `error` instead of throwing.
+            const error = (result as { error?: { message?: string } | null } | undefined)?.error;
+            if (error) throw new Error(error.message ?? 'Resend rejected the email');
+            return true;
+        } catch (e) {
+            this.logger.warn(`Trip invite email failed: ${(e as Error).message}`);
+            return false;
+        }
     }
 }
 

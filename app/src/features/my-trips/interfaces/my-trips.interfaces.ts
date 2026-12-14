@@ -4,6 +4,7 @@ import type { AgencyBranding, Announcement, ItineraryItem, Partner, PartnerReque
 export interface MyTripSummary {
     id: string;
     name: string;
+    description: string | null;
     starts_on: string;
     ends_on: string;
     status: TripStatus;

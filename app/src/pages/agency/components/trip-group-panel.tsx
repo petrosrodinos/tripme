@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FC } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Copy, FileUp, Flag, Link2, Link2Off, Mail, Map as MapIcon, MoreHorizontal, Pencil, Phone, RefreshCw, ShieldCheck, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, FileUp, Flag, Link2, Link2Off, Mail, Map as MapIcon, MoreHorizontal, Pencil, Phone, RefreshCw, Send, ShieldCheck, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useGroup, useMarkArrival, useRemoveMember, useRevokeInvite, useSetJoinLink } from "@/features/groups/hooks/use-groups";
+import { useCreateInvite, useGroup, useMarkArrival, useRemoveMember, useRevokeInvite, useSetJoinLink } from "@/features/groups/hooks/use-groups";
 import { useGroupStream } from "@/features/groups/hooks/use-group-stream";
 import { getInviteLink } from "@/features/groups/services/groups.services";
 import { GroupRoles, type GroupMember } from "@/features/groups/interfaces/groups.interfaces";
@@ -54,6 +54,7 @@ export const TripGroupPanel: FC<TripGroupPanelProps> = ({ tripId, group: summary
     const mark = useMarkArrival();
     const removeMember = useRemoveMember();
     const revoke = useRevokeInvite();
+    const resend = useCreateInvite();
     const joinLink = useSetJoinLink();
     const deleteGroup = useDeleteTripGroup();
     const [inviteOpen, setInviteOpen] = useState(false);
@@ -93,6 +94,21 @@ export const TripGroupPanel: FC<TripGroupPanelProps> = ({ tripId, group: summary
         setActiveGroup(g.id);
         navigate(Routes.groups.detail(g.id));
     };
+
+    /** Sends the invite again (same person: a fresh expiry, and the email goes out once more). */
+    const resendInvite = (i: { phone: string | null; email: string | null; name: string | null }) =>
+        resend.mutate(
+            { id: g.id, input: { phone: i.phone ?? undefined, email: i.email ?? undefined, name: i.name ?? undefined } },
+            {
+                onSuccess: (r) =>
+                    toast(
+                        r.email_sent
+                            ? { title: "Invite sent again", description: `We emailed ${r.invite.email} the join link.`, duration: 2500 }
+                            : { title: "Invite refreshed", description: r.invite.email ? "Couldn't send the email. Copy the link and share it yourself." : "No email on this invite. Copy the link and share it yourself." },
+                    ),
+                onError: (error) => toast({ title: "Couldn't resend the invite", description: error.message, variant: "error" }),
+            },
+        );
 
     const shareInvite = async (inviteId: string) => {
         try {
@@ -333,6 +349,16 @@ export const TripGroupPanel: FC<TripGroupPanelProps> = ({ tripId, group: summary
                                             {i.invitee_name ? "On TripMe" : "Not on TripMe yet"} · sent {formatAgo(i.created_at)}
                                         </TableCell>
                                         <TableCell className="whitespace-nowrap text-right">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                aria-label="Resend the invite"
+                                                title={i.email ? "Resend the invite email" : "Refresh the invite"}
+                                                onClick={() => resendInvite(i)}
+                                                disabled={resend.isPending}
+                                            >
+                                                <Send />
+                                            </Button>
                                             <Button variant="ghost" size="icon-sm" aria-label="Copy the invite link" title="Copy the invite link" onClick={() => void shareInvite(i.id)}>
                                                 <Copy />
                                             </Button>

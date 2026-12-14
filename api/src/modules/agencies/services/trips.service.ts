@@ -64,7 +64,7 @@ export class TripsService {
     async create(userId: string, orgId: string, dto: CreateTripDto) {
         await this.agencies.assertOwner(orgId, userId);
         const dates = this.dates(dto.starts_on, dto.ends_on);
-        const trip = await this.prisma.trip.create({ data: { org_uuid: orgId, name: dto.name, ...dates } });
+        const trip = await this.prisma.trip.create({ data: { org_uuid: orgId, name: dto.name, description: dto.description || null, ...dates } });
         return this.get(userId, trip.id);
     }
 
@@ -105,7 +105,7 @@ export class TripsService {
     async update(userId: string, tripId: string, dto: UpdateTripDto) {
         const trip = await this.findOwned(userId, tripId);
         const dates = dto.starts_on || dto.ends_on ? this.dates(dto.starts_on ?? toDay(trip.starts_on), dto.ends_on ?? toDay(trip.ends_on)) : {};
-        await this.prisma.trip.update({ where: { id: tripId }, data: { ...(dto.name ? { name: dto.name } : {}), ...dates } });
+        await this.prisma.trip.update({ where: { id: tripId }, data: { ...(dto.name ? { name: dto.name } : {}), ...(dto.description !== undefined ? { description: dto.description || null } : {}), ...dates } });
         return this.get(userId, tripId);
     }
 
@@ -212,10 +212,11 @@ export class TripsService {
         return { starts_on, ends_on };
     }
 
-    private toSummary(trip: { id: string; name: string; starts_on: Date; ends_on: Date }, groups: { members: { role: GroupRole }[] }[]): TripSummary {
+    private toSummary(trip: { id: string; name: string; description: string | null; starts_on: Date; ends_on: Date }, groups: { members: { role: GroupRole }[] }[]): TripSummary {
         return {
             id: trip.id,
             name: trip.name,
+            description: trip.description,
             starts_on: toDay(trip.starts_on),
             ends_on: toDay(trip.ends_on),
             status: statusOf(trip),

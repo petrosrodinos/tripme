@@ -34,6 +34,7 @@ export default function SignUpPage() {
     const staffInvite = invite.data ?? null;
     const groupInvite = groupPreview.data ?? null;
     const lockedEmail = staffInvite?.email ?? groupInvite?.email ?? null;
+    const lockedPhone = groupInvite?.phone ?? null;
     const target = staffInvite ? Routes.console.root : groupInvite && groupToken ? Routes.join(groupToken) : null;
     const loading = (!!inviteToken && invite.isPending) || (!!groupToken && groupPreview.isPending);
     const inviteError = (inviteToken && invite.isError ? invite.error : null) ?? (groupToken && groupPreview.isError ? groupPreview.error : null);
@@ -42,6 +43,10 @@ export default function SignUpPage() {
         if (lockedEmail) form.setValue("email", lockedEmail, { shouldValidate: form.formState.isSubmitted });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [lockedEmail]);
+    useEffect(() => {
+        if (lockedPhone) form.setValue("phone", lockedPhone, { shouldValidate: form.formState.isSubmitted });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [lockedPhone]);
     // Once the account exists the signed-out guard redirects to `state.from` straight away; point it where
     // this sign-up should end up so it doesn't race the redirect below.
     useEffect(() => {
@@ -56,7 +61,7 @@ export default function SignUpPage() {
                 return true;
             }
             if (error instanceof ApiError && error.code === "phone_taken") {
-                form.setError("phone", { message: error.message });
+                form.setError("phone", { message: lockedPhone ? "This number already has a TripMe account. Sign in with it to join." : error.message });
                 return true;
             }
         },
@@ -109,13 +114,23 @@ export default function SignUpPage() {
                     <span>{inviteError.message} You can still create an account.</span>
                 </div>
             )}
+            {groupInvite?.has_account && groupToken && (
+                <div className="mb-4 flex flex-col gap-3 rounded-lg bg-surface-card p-3 text-[14px]">
+                    <span>You already have a TripMe account with {groupInvite.email ? "this email" : "this number"}. Sign in to join the group.</span>
+                    <Button asChild>
+                        <Link to={Routes.auth.sign_in} state={{ from: Routes.join(groupToken) }}>
+                            Sign in to join
+                        </Link>
+                    </Button>
+                </div>
+            )}
             {loading ? (
                 <div className="flex flex-col gap-4">
                     {Array.from({ length: 4 }).map((_, i) => (
                         <Skeleton key={i} className="h-11 w-full" />
                     ))}
                 </div>
-            ) : (
+            ) : groupInvite?.has_account ? null : (
             <Form {...form}>
                 <form
                     onSubmit={form.handleSubmit((d) =>
@@ -124,7 +139,7 @@ export default function SignUpPage() {
                             // The invited address, whatever the field holds.
                             email: lockedEmail ?? d.email,
                             display_name: d.display_name || undefined,
-                            phone: d.phone,
+                            phone: lockedPhone ?? d.phone,
                             agency_invite: staffInvite ? inviteToken! : undefined,
                         }),
                     )}
@@ -165,9 +180,9 @@ export default function SignUpPage() {
                             <FormItem>
                                 <FormLabel>Phone</FormLabel>
                                 <FormControl>
-                                    <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="tel" placeholder="Phone number" {...field} />
+                                    <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="tel" placeholder="Phone number" {...field} disabled={!!lockedPhone} />
                                 </FormControl>
-                                <FormDescription>Travel companions invite you to their groups by it, and your guides can reach you on it.</FormDescription>
+                                <FormDescription>{lockedPhone ? "The number you were invited with." : "Travel companions invite you to their groups by it, and your guides can reach you on it."}</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}

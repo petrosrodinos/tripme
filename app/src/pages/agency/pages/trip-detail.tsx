@@ -128,6 +128,7 @@ const TripPage: FC = () => {
                     )
                 }
             />
+            {t.description && <p className="-mt-2 mb-5 max-w-3xl whitespace-pre-wrap text-[15px] text-muted-text">{t.description}</p>}
 
             <Tabs value={tab} onValueChange={setTab}>
                 <div ref={strip} className="-mx-4 mb-5 no-scrollbar overflow-x-auto px-4 md:mx-0 md:px-0">

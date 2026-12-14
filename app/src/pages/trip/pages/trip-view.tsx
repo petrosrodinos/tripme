@@ -111,6 +111,7 @@ export default function TripViewPage() {
                 {section === "plan" && (
                     <div className="flex flex-col gap-5">
                         {t.open_sos && <SosCard trip={t} />}
+                        {t.description && <p className="whitespace-pre-wrap text-[15px] text-muted-text">{t.description}</p>}
                         {latest && (
                             <section aria-label="Announcements" className="rounded-lg bg-primary-soft p-3.5">
                                 <div className="flex items-center gap-2 text-[13px] font-semibold text-primary">

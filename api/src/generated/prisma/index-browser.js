@@ -518,6 +518,7 @@ exports.Prisma.TripScalarFieldEnum = {
   id: 'id',
   org_uuid: 'org_uuid',
   name: 'name',
+  description: 'description',
   starts_on: 'starts_on',
   ends_on: 'ends_on',
   drift_alert_m: 'drift_alert_m',

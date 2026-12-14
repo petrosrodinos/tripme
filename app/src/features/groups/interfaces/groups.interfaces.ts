@@ -136,6 +136,10 @@ export interface InvitePreview {
     already_member: boolean;
     /** The address an agency emailed this invite to (sign-up fills it in and locks it). */
     email: string | null;
+    /** The number the invite was sent to (sign-up fills it in and locks it). */
+    phone: string | null;
+    /** An account already exists for the invited email or number: sign in instead of signing up. */
+    has_account: boolean;
 }
 
 export type InviteDelivery = "in_app" | "link_only";

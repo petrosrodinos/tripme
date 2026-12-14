@@ -14,6 +14,13 @@ export class CreateTripDto {
     @MaxLength(Limits.agency.tripNameMax)
     name: string;
 
+    @ApiProperty({ required: false, maxLength: Limits.agency.tripDescriptionMax, description: 'What the trip is about; empty clears it' })
+    @IsOptional()
+    @Transform(trim)
+    @IsString()
+    @MaxLength(Limits.agency.tripDescriptionMax)
+    description?: string;
+
     @ApiProperty({ example: '2026-05-12', description: 'First day (YYYY-MM-DD)' })
     @Matches(DATE, { message: 'Use the format YYYY-MM-DD' })
     starts_on: string;

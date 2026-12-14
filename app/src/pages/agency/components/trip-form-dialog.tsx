@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -21,7 +22,7 @@ interface TripFormDialogProps {
     onCreated?: (trip: TripDetail) => void;
 }
 
-const defaults = (trip?: TripSummary | null): TripFormValues => ({ name: trip?.name ?? "", starts_on: trip?.starts_on ?? "", ends_on: trip?.ends_on ?? "" });
+const defaults = (trip?: TripSummary | null): TripFormValues => ({ name: trip?.name ?? "", description: trip?.description ?? "", starts_on: trip?.starts_on ?? "", ends_on: trip?.ends_on ?? "" });
 
 export const TripFormDialog: FC<TripFormDialogProps> = ({ open, onOpenChange, agencyId, trip, onCreated }) => {
     const create = useCreateTrip();
@@ -71,6 +72,21 @@ export const TripFormDialog: FC<TripFormDialogProps> = ({ open, onOpenChange, ag
                                         <FormLabel>Name</FormLabel>
                                         <FormControl>
                                             <Input autoFocus maxLength={80} placeholder="e.g. Crete, 12–18 May" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="description"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>
+                                            Description <span className="font-normal text-muted-text">(optional)</span>
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Textarea rows={4} maxLength={2000} placeholder="What's the trip about? Highlights, what to bring, anything travellers should know." {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>

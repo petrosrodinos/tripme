@@ -83,6 +83,7 @@ export interface AgencyInvitePreview {
 export interface TripSummary {
     id: string;
     name: string;
+    description: string | null;
     /** YYYY-MM-DD */
     starts_on: string;
     ends_on: string;
@@ -124,6 +125,7 @@ export interface Paginated<T> {
 
 export interface TripInput {
     name: string;
+    description?: string;
     starts_on: string;
     ends_on: string;
 }

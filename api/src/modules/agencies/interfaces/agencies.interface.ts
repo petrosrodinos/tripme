@@ -81,6 +81,7 @@ export type TripStatus = 'upcoming' | 'ongoing' | 'past';
 export interface TripSummary {
     id: string;
     name: string;
+    description: string | null;
     /** YYYY-MM-DD */
     starts_on: string;
     ends_on: string;

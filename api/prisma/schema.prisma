@@ -829,6 +829,8 @@ model Trip {
   id              String    @id @default(uuid())
   org_uuid        String
   name            String
+  /// What the trip is about (shown to the agency's staff and travellers).
+  description     String?
   /// First and last day of the trip (calendar dates).
   starts_on       DateTime  @db.Date
   ends_on         DateTime  @db.Date

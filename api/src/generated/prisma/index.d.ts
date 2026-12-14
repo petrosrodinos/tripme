@@ -40121,6 +40121,7 @@ export namespace Prisma {
     id: string | null
     org_uuid: string | null
     name: string | null
+    description: string | null
     starts_on: Date | null
     ends_on: Date | null
     drift_alert_m: number | null
@@ -40137,6 +40138,7 @@ export namespace Prisma {
     id: string | null
     org_uuid: string | null
     name: string | null
+    description: string | null
     starts_on: Date | null
     ends_on: Date | null
     drift_alert_m: number | null
@@ -40153,6 +40155,7 @@ export namespace Prisma {
     id: number
     org_uuid: number
     name: number
+    description: number
     starts_on: number
     ends_on: number
     drift_alert_m: number
@@ -40179,6 +40182,7 @@ export namespace Prisma {
     id?: true
     org_uuid?: true
     name?: true
+    description?: true
     starts_on?: true
     ends_on?: true
     drift_alert_m?: true
@@ -40195,6 +40199,7 @@ export namespace Prisma {
     id?: true
     org_uuid?: true
     name?: true
+    description?: true
     starts_on?: true
     ends_on?: true
     drift_alert_m?: true
@@ -40211,6 +40216,7 @@ export namespace Prisma {
     id?: true
     org_uuid?: true
     name?: true
+    description?: true
     starts_on?: true
     ends_on?: true
     drift_alert_m?: true
@@ -40314,6 +40320,7 @@ export namespace Prisma {
     id: string
     org_uuid: string
     name: string
+    description: string | null
     starts_on: Date
     ends_on: Date
     drift_alert_m: number | null
@@ -40349,6 +40356,7 @@ export namespace Prisma {
     id?: boolean
     org_uuid?: boolean
     name?: boolean
+    description?: boolean
     starts_on?: boolean
     ends_on?: boolean
     drift_alert_m?: boolean
@@ -40375,6 +40383,7 @@ export namespace Prisma {
     id?: boolean
     org_uuid?: boolean
     name?: boolean
+    description?: boolean
     starts_on?: boolean
     ends_on?: boolean
     drift_alert_m?: boolean
@@ -40392,6 +40401,7 @@ export namespace Prisma {
     id?: boolean
     org_uuid?: boolean
     name?: boolean
+    description?: boolean
     starts_on?: boolean
     ends_on?: boolean
     drift_alert_m?: boolean
@@ -40409,6 +40419,7 @@ export namespace Prisma {
     id?: boolean
     org_uuid?: boolean
     name?: boolean
+    description?: boolean
     starts_on?: boolean
     ends_on?: boolean
     drift_alert_m?: boolean
@@ -40421,7 +40432,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type TripOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "name" | "starts_on" | "ends_on" | "drift_alert_m" | "review_url" | "next_trip_title" | "next_trip_text" | "next_trip_url" | "recap_sent_at" | "created_at" | "updated_at", ExtArgs["result"]["trip"]>
+  export type TripOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "name" | "description" | "starts_on" | "ends_on" | "drift_alert_m" | "review_url" | "next_trip_title" | "next_trip_text" | "next_trip_url" | "recap_sent_at" | "created_at" | "updated_at", ExtArgs["result"]["trip"]>
   export type TripInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     groups?: boolean | Trip$groupsArgs<ExtArgs>
@@ -40458,6 +40469,10 @@ export namespace Prisma {
       id: string
       org_uuid: string
       name: string
+      /**
+       * What the trip is about (shown to the agency's staff and travellers).
+       */
+      description: string | null
       /**
        * First and last day of the trip (calendar dates).
        */
@@ -40912,6 +40927,7 @@ export namespace Prisma {
     readonly id: FieldRef<"Trip", 'String'>
     readonly org_uuid: FieldRef<"Trip", 'String'>
     readonly name: FieldRef<"Trip", 'String'>
+    readonly description: FieldRef<"Trip", 'String'>
     readonly starts_on: FieldRef<"Trip", 'DateTime'>
     readonly ends_on: FieldRef<"Trip", 'DateTime'>
     readonly drift_alert_m: FieldRef<"Trip", 'Int'>
@@ -53940,6 +53956,7 @@ export namespace Prisma {
     id: 'id',
     org_uuid: 'org_uuid',
     name: 'name',
+    description: 'description',
     starts_on: 'starts_on',
     ends_on: 'ends_on',
     drift_alert_m: 'drift_alert_m',
@@ -57173,6 +57190,7 @@ export namespace Prisma {
     id?: StringFilter<"Trip"> | string
     org_uuid?: StringFilter<"Trip"> | string
     name?: StringFilter<"Trip"> | string
+    description?: StringNullableFilter<"Trip"> | string | null
     starts_on?: DateTimeFilter<"Trip"> | Date | string
     ends_on?: DateTimeFilter<"Trip"> | Date | string
     drift_alert_m?: IntNullableFilter<"Trip"> | number | null
@@ -57198,6 +57216,7 @@ export namespace Prisma {
     id?: SortOrder
     org_uuid?: SortOrder
     name?: SortOrder
+    description?: SortOrderInput | SortOrder
     starts_on?: SortOrder
     ends_on?: SortOrder
     drift_alert_m?: SortOrderInput | SortOrder
@@ -57226,6 +57245,7 @@ export namespace Prisma {
     NOT?: TripWhereInput | TripWhereInput[]
     org_uuid?: StringFilter<"Trip"> | string
     name?: StringFilter<"Trip"> | string
+    description?: StringNullableFilter<"Trip"> | string | null
     starts_on?: DateTimeFilter<"Trip"> | Date | string
     ends_on?: DateTimeFilter<"Trip"> | Date | string
     drift_alert_m?: IntNullableFilter<"Trip"> | number | null
@@ -57251,6 +57271,7 @@ export namespace Prisma {
     id?: SortOrder
     org_uuid?: SortOrder
     name?: SortOrder
+    description?: SortOrderInput | SortOrder
     starts_on?: SortOrder
     ends_on?: SortOrder
     drift_alert_m?: SortOrderInput | SortOrder
@@ -57275,6 +57296,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Trip"> | string
     org_uuid?: StringWithAggregatesFilter<"Trip"> | string
     name?: StringWithAggregatesFilter<"Trip"> | string
+    description?: StringNullableWithAggregatesFilter<"Trip"> | string | null
     starts_on?: DateTimeWithAggregatesFilter<"Trip"> | Date | string
     ends_on?: DateTimeWithAggregatesFilter<"Trip"> | Date | string
     drift_alert_m?: IntNullableWithAggregatesFilter<"Trip"> | number | null
@@ -61123,6 +61145,7 @@ export namespace Prisma {
   export type TripCreateInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -61148,6 +61171,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -61171,6 +61195,7 @@ export namespace Prisma {
   export type TripUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -61196,6 +61221,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -61220,6 +61246,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -61235,6 +61262,7 @@ export namespace Prisma {
   export type TripUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -61251,6 +61279,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -64660,6 +64689,7 @@ export namespace Prisma {
     id?: SortOrder
     org_uuid?: SortOrder
     name?: SortOrder
+    description?: SortOrder
     starts_on?: SortOrder
     ends_on?: SortOrder
     drift_alert_m?: SortOrder
@@ -64680,6 +64710,7 @@ export namespace Prisma {
     id?: SortOrder
     org_uuid?: SortOrder
     name?: SortOrder
+    description?: SortOrder
     starts_on?: SortOrder
     ends_on?: SortOrder
     drift_alert_m?: SortOrder
@@ -64696,6 +64727,7 @@ export namespace Prisma {
     id?: SortOrder
     org_uuid?: SortOrder
     name?: SortOrder
+    description?: SortOrder
     starts_on?: SortOrder
     ends_on?: SortOrder
     drift_alert_m?: SortOrder
@@ -73918,6 +73950,7 @@ export namespace Prisma {
   export type TripCreateWithoutGroupsInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -73942,6 +73975,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -74304,6 +74338,7 @@ export namespace Prisma {
   export type TripUpdateWithoutGroupsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -74328,6 +74363,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -75552,6 +75588,7 @@ export namespace Prisma {
   export type TripCreateWithoutOrganizationInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -75575,6 +75612,7 @@ export namespace Prisma {
   export type TripUncheckedCreateWithoutOrganizationInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -75800,6 +75838,7 @@ export namespace Prisma {
     id?: StringFilter<"Trip"> | string
     org_uuid?: StringFilter<"Trip"> | string
     name?: StringFilter<"Trip"> | string
+    description?: StringNullableFilter<"Trip"> | string | null
     starts_on?: DateTimeFilter<"Trip"> | Date | string
     ends_on?: DateTimeFilter<"Trip"> | Date | string
     drift_alert_m?: IntNullableFilter<"Trip"> | number | null
@@ -77548,6 +77587,7 @@ export namespace Prisma {
   export type TripCreateWithoutKnowledgeInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -77572,6 +77612,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -77671,6 +77712,7 @@ export namespace Prisma {
   export type TripUpdateWithoutKnowledgeInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -77695,6 +77737,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -77717,6 +77760,7 @@ export namespace Prisma {
   export type TripCreateWithoutItineraryInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -77741,6 +77785,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -77816,6 +77861,7 @@ export namespace Prisma {
   export type TripUpdateWithoutItineraryInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -77840,6 +77886,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -77905,6 +77952,7 @@ export namespace Prisma {
   export type TripCreateWithoutAnnouncementsInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -77929,6 +77977,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -78004,6 +78053,7 @@ export namespace Prisma {
   export type TripUpdateWithoutAnnouncementsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -78028,6 +78078,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -78093,6 +78144,7 @@ export namespace Prisma {
   export type TripCreateWithoutAlertsInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -78117,6 +78169,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -78265,6 +78318,7 @@ export namespace Prisma {
   export type TripUpdateWithoutAlertsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -78289,6 +78343,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -78640,6 +78695,7 @@ export namespace Prisma {
   export type TripCreateWithoutPartnersInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -78664,6 +78720,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -78793,6 +78850,7 @@ export namespace Prisma {
   export type TripUpdateWithoutPartnersInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -78817,6 +78875,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -78894,6 +78953,7 @@ export namespace Prisma {
   export type TripCreateWithoutRequestsInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -78918,6 +78978,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -79074,6 +79135,7 @@ export namespace Prisma {
   export type TripUpdateWithoutRequestsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -79098,6 +79160,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -79199,6 +79262,7 @@ export namespace Prisma {
   export type TripCreateWithoutQuestionsInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -79223,6 +79287,7 @@ export namespace Prisma {
     id?: string
     org_uuid: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -79334,6 +79399,7 @@ export namespace Prisma {
   export type TripUpdateWithoutQuestionsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -79358,6 +79424,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     org_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -81177,6 +81244,7 @@ export namespace Prisma {
   export type TripCreateManyOrganizationInput = {
     id?: string
     name: string
+    description?: string | null
     starts_on: Date | string
     ends_on: Date | string
     drift_alert_m?: number | null
@@ -81279,6 +81347,7 @@ export namespace Prisma {
   export type TripUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -81302,6 +81371,7 @@ export namespace Prisma {
   export type TripUncheckedUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null
@@ -81325,6 +81395,7 @@ export namespace Prisma {
   export type TripUncheckedUpdateManyWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     starts_on?: DateTimeFieldUpdateOperationsInput | Date | string
     ends_on?: DateTimeFieldUpdateOperationsInput | Date | string
     drift_alert_m?: NullableIntFieldUpdateOperationsInput | number | null

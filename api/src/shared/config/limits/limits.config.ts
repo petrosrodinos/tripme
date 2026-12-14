@@ -97,6 +97,7 @@ export const Limits = {
         },
         nameMax: 80,
         tripNameMax: 80,
+        tripDescriptionMax: 2000,
         /** Agencies a user can own or work for. */
         maxPerUser: 10,
         maxStaff: 50,

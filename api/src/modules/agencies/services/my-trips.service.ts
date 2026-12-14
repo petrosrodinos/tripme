@@ -61,6 +61,7 @@ export class MyTripsService {
             [...byTrip.values()].map(async ({ trip, groups }) => ({
                 id: trip.id,
                 name: trip.name,
+                description: trip.description,
                 starts_on: toDay(trip.starts_on),
                 ends_on: toDay(trip.ends_on),
                 status: statusOf(trip),
@@ -99,6 +100,7 @@ export class MyTripsService {
         return {
             id: trip.id,
             name: trip.name,
+            description: trip.description,
             starts_on: toDay(trip.starts_on),
             ends_on: toDay(trip.ends_on),
             status,

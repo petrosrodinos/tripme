@@ -15,6 +15,7 @@ export type StaffFormValues = z.infer<typeof staffSchema>;
 export const tripSchema = z
     .object({
         name: z.string().trim().min(1, "Enter a name for the trip").max(80, "Use at most 80 characters"),
+        description: z.string().trim().max(2000, "Use at most 2000 characters"),
         starts_on: z.string().min(1, "Pick the first day"),
         ends_on: z.string().min(1, "Pick the last day"),
     })

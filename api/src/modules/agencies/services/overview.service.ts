@@ -100,6 +100,7 @@ export class OverviewService {
             trips: soonTrips.map((t) => ({
                 id: t.id,
                 name: t.name,
+                description: t.description,
                 starts_on: toDay(t.starts_on),
                 ends_on: toDay(t.ends_on),
                 status: statusOf(t),
