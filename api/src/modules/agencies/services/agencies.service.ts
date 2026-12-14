@@ -13,6 +13,7 @@ import { GroupsService, nameOf } from '@/modules/groups/services/groups.service'
 import type { AddStaffDto, CreateAgencyDto, UpdateAgencyDto, UpdateStaffDto } from '../dto/agency.dto';
 import { statusOf, toDay } from '../utils/trip-dates.utils';
 import type { AddStaffResult, AgencyDetail, AgencyInvitePreview, AgencySummary, StaffDetail, StaffGroupView } from '../interfaces/agencies.interface';
+import { CustomDomainService } from './custom-domain.service';
 
 /**
  * Agencies (spec §12.7): a travel agency or tour operator and its staff. Owners manage the agency,
@@ -27,6 +28,7 @@ export class AgenciesService {
         private readonly groups: GroupsService,
         private readonly config: ConfigService,
         private readonly mail: ResendMailService,
+        private readonly domains: CustomDomainService,
     ) {}
 
     // ───────────── Access ─────────────
@@ -144,7 +146,7 @@ export class AgenciesService {
             create: { org_uuid: orgId, email: dto.email, ...data },
             update: { ...data, created_at: new Date() },
         });
-        const email_sent = this.emailStaffInvite(invite, userId);
+        const email_sent = await this.emailStaffInvite(invite, userId);
         return { ...(await this.get(userId, orgId)), invite: { email: invite.email, invite_url: this.inviteUrl(invite.token), email_sent } };
     }
 
@@ -323,33 +325,35 @@ export class AgenciesService {
         return `${base}/agency-invite/${encodeURIComponent(token)}`;
     }
 
-    /** Sends the invite email in the background; false when email isn't set up here (no Resend key or sender). */
-    private emailStaffInvite(invite: OrganizationInvite, inviterId: string): boolean {
+    /** Emails the invite; false when email isn't set up here (no Resend key or sender) or the send failed, so the owner can share the link by hand. */
+    private async emailStaffInvite(invite: OrganizationInvite, inviterId: string): Promise<boolean> {
         if (!this.config.get<string>('RESEND_API_KEY') || !EmailConfig.email_addresses.alert) return false;
-        setImmediate(async () => {
-            try {
-                const [org, inviter] = await Promise.all([
-                    this.prisma.organization.findUnique({ where: { id: invite.org_uuid }, select: { name: true } }),
-                    this.prisma.user.findUnique({ where: { id: inviterId }, select: { display_name: true, email: true } }),
-                ]);
-                if (!org) return;
-                await this.mail.sendEmail({
-                    to: invite.email,
-                    from: EmailConfig.email_addresses.alert,
-                    subject: `${org.name} invited you to their team on TripMe`,
-                    template_id: EmailConfig.templates.agency_invite.template_id,
-                    dynamic_template_data: {
-                        agencyName: org.name,
-                        inviterName: inviter?.display_name ?? null,
-                        roleLabel: invite.role === OrgRole.OWNER ? 'an owner' : 'a guide',
-                        inviteUrl: this.inviteUrl(invite.token),
-                    },
-                });
-            } catch (e) {
-                this.logger.warn(`Agency invite email failed: ${(e as Error).message}`);
-            }
-        });
-        return true;
+        try {
+            const [org, inviter] = await Promise.all([
+                this.prisma.organization.findUnique({ where: { id: invite.org_uuid }, select: { name: true } }),
+                this.prisma.user.findUnique({ where: { id: inviterId }, select: { display_name: true, email: true } }),
+            ]);
+            if (!org) return false;
+            const result = await this.mail.sendEmail({
+                to: invite.email,
+                from: EmailConfig.email_addresses.alert,
+                subject: `${org.name} invited you to their team on TripMe`,
+                template_id: EmailConfig.templates.agency_invite.template_id,
+                dynamic_template_data: {
+                    agencyName: org.name,
+                    inviterName: inviter?.display_name ?? null,
+                    roleLabel: invite.role === OrgRole.OWNER ? 'an owner' : 'a guide',
+                    inviteUrl: this.inviteUrl(invite.token),
+                },
+            });
+            // Resend reports rejections (unverified domain, bad address) as `error` instead of throwing.
+            const error = (result as { error?: { message?: string } | null } | undefined)?.error;
+            if (error) throw new Error(error.message ?? 'Resend rejected the email');
+            return true;
+        } catch (e) {
+            this.logger.warn(`Agency invite email failed: ${(e as Error).message}`);
+            return false;
+        }
     }
 
     private async assertNotLastOwner(orgId: string) {
@@ -378,9 +382,12 @@ export class AgenciesService {
     }
 
     private async deleteAgency(orgId: string) {
+        const { custom_domain } = await this.prisma.organization.findUniqueOrThrow({ where: { id: orgId }, select: { custom_domain: true } });
         const groups = await this.prisma.travelGroup.findMany({ where: { trip: { org_uuid: orgId } }, select: { id: true } });
         await this.groups.deleteGroups(groups.map((g) => g.id));
         await this.prisma.organization.delete({ where: { id: orgId } });
+        // Take its custom domain off the web host too (best effort, like changing the domain).
+        if (custom_domain) void this.domains.disconnect(custom_domain);
     }
 
     /** Before an account is deleted: an agency it alone owns passes to its longest-serving staff member, or is deleted. */

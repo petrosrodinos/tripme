@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FC } from "react";
-import { useNavigate } from "react-router-dom";
-import { Check, Copy, FileUp, Flag, Link2, Link2Off, Mail, Map as MapIcon, MoreHorizontal, Pencil, Phone, RefreshCw, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, Copy, FileUp, Flag, Link2, Link2Off, Mail, Map as MapIcon, MoreHorizontal, Pencil, Phone, RefreshCw, ShieldCheck, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -144,6 +144,37 @@ export const TripGroupPanel: FC<TripGroupPanelProps> = ({ tripId, group: summary
                 </div>
             </div>
 
+            <section aria-label="Guides" className="mb-3 rounded-lg border border-hairline p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-muted-text">
+                        <ShieldCheck className="size-3.5" /> Guides
+                    </div>
+                    {canEdit && (
+                        <Button size="sm" variant={guides.length ? "secondary" : "default"} onClick={onEdit}>
+                            <UserPlus /> {guides.length ? "Add or change guides" : "Add a guide"}
+                        </Button>
+                    )}
+                </div>
+                {guides.length ? (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                        {guides.map((m) => (
+                            <li key={m.user_id}>
+                                <Link to={Routes.console.teamMember(m.user_id)} className="flex items-center gap-2 rounded-full border border-hairline py-1 pl-1 pr-3 hover:bg-surface-soft">
+                                    <MemberAvatar userId={m.user_id} name={m.name} />
+                                    <span className="text-[14px] font-medium">{m.name}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="mt-2 text-[14px] text-muted-text">
+                        {canEdit
+                            ? "No guide yet. Travellers in this group see their guide's name and phone on their trip page once you add one."
+                            : "No guide yet. The agency owner assigns guides to this group."}
+                    </p>
+                )}
+            </section>
+
             <div className="grid gap-3 md:grid-cols-2">
                 <section aria-label="Headcount" className="rounded-lg bg-surface-card p-4">
                     <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-muted-text">
@@ -229,7 +260,13 @@ export const TripGroupPanel: FC<TripGroupPanelProps> = ({ tripId, group: summary
                                                 checked={!!m.arrival}
                                                 disabled={!meeting || mark.isPending}
                                                 aria-label={m.arrival ? `${m.name} is here (${getArrivalSourceLabel(m.arrival.source)})` : `Mark ${m.name} as here`}
-                                                title={m.arrival ? `${getArrivalSourceLabel(m.arrival.source)} · ${formatAgo(m.arrival.arrived_at)}` : meeting ? "Tick when they're here" : "Set a meeting point first"}
+                                                title={
+                                                    m.arrival
+                                                        ? `${getArrivalSourceLabel(m.arrival.source)} · ${formatAgo(m.arrival.arrived_at)}`
+                                                        : meeting
+                                                        ? "Tick when they're here"
+                                                        : "Set a meeting point first"
+                                                }
                                                 onCheckedChange={(v) => mark.mutate({ id: g.id, userId: m.user_id, here: !!v })}
                                             />
                                         </TableCell>
@@ -299,7 +336,14 @@ export const TripGroupPanel: FC<TripGroupPanelProps> = ({ tripId, group: summary
                                             <Button variant="ghost" size="icon-sm" aria-label="Copy the invite link" title="Copy the invite link" onClick={() => void shareInvite(i.id)}>
                                                 <Copy />
                                             </Button>
-                                            <Button variant="ghost" size="icon-sm" aria-label="Cancel the invite" title="Cancel the invite" onClick={() => revoke.mutate({ id: g.id, inviteId: i.id })} disabled={revoke.isPending}>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                aria-label="Cancel the invite"
+                                                title="Cancel the invite"
+                                                onClick={() => revoke.mutate({ id: g.id, inviteId: i.id })}
+                                                disabled={revoke.isPending}
+                                            >
                                                 <X />
                                             </Button>
                                         </TableCell>

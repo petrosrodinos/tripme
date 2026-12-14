@@ -1,4 +1,5 @@
 import { useEffect, type FC } from "react";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useSaveTripGroup } from "@/features/agencies/hooks/use-agencies";
 import type { AgencyStaff, TripGroup } from "@/features/agencies/interfaces/agencies.interfaces";
 import { tripGroupSchema, type TripGroupFormValues } from "@/features/agencies/validation-schemas/agencies.schema";
+import { Routes } from "@/routes/routes";
 import { getOrgRoleLabel } from "@/config/constants/dropdowns/agencies/org-role-form.options";
 
 interface TripGroupDialogProps {
@@ -68,7 +70,19 @@ export const TripGroupDialog: FC<TripGroupDialogProps> = ({ open, onOpenChange, 
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Guides</FormLabel>
-                                        <FormDescription>They join the group as guides and see it in their app.</FormDescription>
+                                        <FormDescription>
+                                            They join the group as guides and see it in their app; travellers see their name, title, languages and phone.
+                                            {staff.length <= 1 && (
+                                                <>
+                                                    {" "}
+                                                    Only you are on the team so far:{" "}
+                                                    <Link to={Routes.console.team} className="underline">
+                                                        add guides in Team
+                                                    </Link>
+                                                    .
+                                                </>
+                                            )}
+                                        </FormDescription>
                                         <div className="max-h-56 overflow-y-auto rounded-lg border border-hairline">
                                             {staff.map((s) => {
                                                 const checked = field.value.includes(s.user_id);

@@ -1,11 +1,11 @@
 import { useState, type FC } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Copy, UserMinus, UserPlus, X } from "lucide-react";
+import { ChevronRight, Copy, Send, UserMinus, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
-import { useAgency, useRemoveStaff, useRevokeStaffInvite, useUpdateStaff } from "@/features/agencies/hooks/use-agencies";
+import { useAddStaff, useAgency, useRemoveStaff, useRevokeStaffInvite, useUpdateStaff } from "@/features/agencies/hooks/use-agencies";
 import { OrgRoles, type AgencyInvite, type AgencyStaff, type OrgRole } from "@/features/agencies/interfaces/agencies.interfaces";
 import { getOrgRoleLabel, OrgRoleFormOptions } from "@/config/constants/dropdowns/agencies/org-role-form.options";
 import { Routes } from "@/routes/routes";
@@ -28,6 +28,7 @@ const TeamPage: FC = () => {
     const updateStaff = useUpdateStaff();
     const removeStaff = useRemoveStaff();
     const revokeInvite = useRevokeStaffInvite();
+    const resendInvite = useAddStaff();
     const [staffOpen, setStaffOpen] = useState(false);
     const [confirm, setConfirm] = useState<Confirm | null>(null);
     const a = agency.data!;
@@ -113,6 +114,18 @@ const TeamPage: FC = () => {
                                     <TableCell className="text-muted-text">{i.email}</TableCell>
                                     <TableCell className="text-muted-text">{getOrgRoleLabel(i.role)}</TableCell>
                                     <TableCell className="whitespace-nowrap text-right">
+                                        {isOwner && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                aria-label={`Resend the invite to ${i.email}`}
+                                                title="Resend the invite (the previous link stops working)"
+                                                disabled={resendInvite.isPending}
+                                                onClick={() => resendInvite.mutate({ id: a.id, email: i.email, role: i.role })}
+                                            >
+                                                <Send />
+                                            </Button>
+                                        )}
                                         <Button
                                             variant="ghost"
                                             size="icon-sm"

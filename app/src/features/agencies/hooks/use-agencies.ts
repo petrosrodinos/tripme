@@ -133,7 +133,12 @@ export const useAddStaff = () => {
         mutationFn: ({ id, email, role }: { id: string; email: string; role: OrgRole }) => addStaff(id, email, role),
         onSuccess: ({ invite, ...agency }) => {
             store(agency);
-            if (invite) toast({ title: "Invite sent", description: `${invite.email} joins the team when they create their account.` });
+            if (invite)
+                toast(
+                    invite.email_sent
+                        ? { title: "Invite sent", description: `${invite.email} joins the team when they create their account.` }
+                        : { title: "Couldn't email the invite", description: `Copy the link and send it to ${invite.email} yourself.` },
+                );
             else toast({ title: "Added to the team", duration: 2000 });
         },
     });

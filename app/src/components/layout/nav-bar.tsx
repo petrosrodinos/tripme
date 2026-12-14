@@ -1,7 +1,10 @@
-import type { FC } from "react";
+import { useState, type FC } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Building2, CloudDownload, Compass, Download, Heart, Route, Settings, User, Users } from "lucide-react";
+import { Building2, CloudDownload, Compass, Download, Heart, LogOut, Route, Settings, User } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import ConfirmationDialog from "@/components/ui/confirmation-dialog";
+import { useSignout } from "@/features/auth/hooks/use-auth";
+import { useOfflinePacks } from "@/features/offline-packs/hooks/use-offline-packs";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useMyInvites } from "@/features/groups/hooks/use-groups";
 import { Routes } from "@/routes/routes";
@@ -32,7 +35,7 @@ export const NavBar: FC = () => {
             className={cn(
                 "z-40 flex bg-canvas",
                 "absolute inset-x-0 bottom-0 h-[calc(64px+env(safe-area-inset-bottom))] border-t border-hairline pb-safe",
-                "md:static md:h-auto md:w-[72px] md:flex-none md:flex-col md:items-center md:gap-1.5 md:border-r md:border-t-0 md:py-3.5",
+                "md:static md:h-auto md:w-[72px] md:flex-none md:flex-col md:items-center md:gap-1.5 md:border-r md:border-t-0 md:py-3.5"
             )}
         >
             <div className="mb-3.5 hidden md:block">
@@ -48,7 +51,7 @@ export const NavBar: FC = () => {
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
                             "group flex flex-1 flex-col items-center justify-center gap-1 tab-label text-muted-text md:h-[60px] md:w-16 md:flex-none md:rounded-xl",
-                            isActive && "text-primary",
+                            isActive && "text-primary"
                         )}
                     >
                         <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-colors md:h-[30px] md:w-12", isActive ? "bg-primary-soft" : "md:group-hover:bg-ink/[.06]")}>
@@ -76,6 +79,12 @@ export const NavBar: FC = () => {
 const AccountMenu: FC<{ initial: string; name: string | null; email: string | null }> = ({ initial, name, email }) => {
     const navigate = useNavigate();
     const install = useInstallPrompt();
+    const signout = useSignout();
+    const packs = useOfflinePacks();
+    const [logoutOpen, setLogoutOpen] = useState(false);
+    const localPacks = packs.data?.entries.filter((e) => e.local).length ?? 0;
+    // Same as Profile: logging out removes offline packs from this device, so ask first when there are any.
+    const logout = () => (localPacks ? setLogoutOpen(true) : signout.mutate());
     return (
         <>
             <DropdownMenu>
@@ -94,9 +103,6 @@ const AccountMenu: FC<{ initial: string; name: string | null; email: string | nu
                     <DropdownMenuItem onSelect={() => navigate(Routes.profile.root)}>
                         <Settings /> Profile & settings
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate(Routes.groups.root)}>
-                        <Users /> Travel groups
-                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => navigate(Routes.console.root)}>
                         <Building2 /> Agency console
                     </DropdownMenuItem>
@@ -111,8 +117,21 @@ const AccountMenu: FC<{ initial: string; name: string | null; email: string | nu
                             </DropdownMenuItem>
                         </>
                     )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={logout} disabled={signout.isPending}>
+                        <LogOut /> Log out
+                    </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
+            <ConfirmationDialog
+                isOpen={logoutOpen}
+                onClose={() => setLogoutOpen(false)}
+                title="Log out?"
+                description={`Offline packs on this device (${localPacks}) will be removed. You can download them again after signing in.`}
+                confirmText="Log out"
+                isLoading={signout.isPending}
+                onConfirm={() => signout.mutate()}
+            />
         </>
     );
 };

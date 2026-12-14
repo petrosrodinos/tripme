@@ -37,7 +37,8 @@ function setup() {
     const env: Record<string, string> = { APP_URL: 'https://app.example.com', RESEND_API_KEY: 'key' };
     const config = { get: (k: string) => env[k] };
     const mail = { sendEmail: jest.fn().mockResolvedValue({}) };
-    return { service: new AgenciesService(prisma as never, groups as never, config as never, mail as never), prisma, groups, mail };
+    const domains = { disconnect: jest.fn() };
+    return { service: new AgenciesService(prisma as never, groups as never, config as never, mail as never, domains as never), prisma, groups, mail, domains };
 }
 
 const staff = (user: string, role: 'OWNER' | 'GUIDE') => ({ id: `m-${user}`, org_uuid: ORG, user_uuid: user, role, created_at: new Date() });
@@ -68,7 +69,6 @@ describe('AgenciesService', () => {
     });
 
     it('invites an email without an account to sign up, with a link that adds them', async () => {
-        process.env.RESEND_FROM = 'TripMe <hello@example.com>';
         const { service, prisma } = setup();
         prisma.organizationMember.findUnique.mockResolvedValue(staff('me', 'OWNER'));
         const result = await service.addStaff('me', ORG, { email: 'new@example.com', role: 'OWNER' });
@@ -161,5 +161,16 @@ describe('AgenciesService', () => {
         await service.onUserDeleting({ userId: 'me' });
         expect(prisma.organizationMember.update).toHaveBeenCalledWith({ where: { id: 'm-guide' }, data: { role: 'OWNER' } });
         expect(prisma.organization.delete).not.toHaveBeenCalled();
+    });
+
+    it('deleting an agency takes its custom domain off the web host', async () => {
+        const { service, prisma, domains } = setup();
+        prisma.organizationMember.findMany.mockResolvedValue([staff('me', 'OWNER')]);
+        prisma.organizationMember.count.mockResolvedValue(0);
+        prisma.organizationMember.findFirst.mockResolvedValue(null);
+        prisma.organization.findUniqueOrThrow.mockResolvedValue({ custom_domain: 'trips.acme.com' });
+        await service.onUserDeleting({ userId: 'me' });
+        expect(prisma.organization.delete).toHaveBeenCalledWith({ where: { id: ORG } });
+        expect(domains.disconnect).toHaveBeenCalledWith('trips.acme.com');
     });
 });

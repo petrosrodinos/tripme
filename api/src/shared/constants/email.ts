@@ -1,14 +1,10 @@
 import { EmailTemplates } from '@/integrations/notifications/resend/interfaces/mail.interfaces';
 
 export const EmailConfig = {
-    // Sender comes from RESEND_FROM (a domain verified in Resend); read lazily so the env is loaded first.
+    // Sender must be on a domain verified in Resend.
     email_addresses: {
-        get verification() {
-            return process.env.RESEND_FROM ?? '';
-        },
-        get alert() {
-            return process.env.RESEND_FROM ?? '';
-        },
+        verification: 'TripMe <info@logiqdev.com>',
+        alert: 'TripMe <info@logiqdev.com>',
     },
     templates: {
         waitlist: {
