@@ -116,8 +116,8 @@ export interface InvitePreview {
     email: string | null;
     /** The number the invite was sent to: sign-up fills it in. */
     phone: string | null;
-    /** An account already exists for the invited email or number: they should sign in, not sign up. */
-    has_account: boolean;
+    /** An account already exists for the invited email or number: they should sign in, not sign up. `hint` is that account's email, masked. */
+    existing_account: { matched_on: 'email' | 'phone'; hint: string } | null;
 }
 
 export type InviteDelivery = 'in_app' | 'link_only';

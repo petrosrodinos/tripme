@@ -114,9 +114,13 @@ export default function SignUpPage() {
                     <span>{inviteError.message} You can still create an account.</span>
                 </div>
             )}
-            {groupInvite?.has_account && groupToken && (
+            {groupInvite?.existing_account && groupToken && (
                 <div className="mb-4 flex flex-col gap-3 rounded-lg bg-surface-card p-3 text-[14px]">
-                    <span>You already have a TripMe account with {groupInvite.email ? "this email" : "this number"}. Sign in to join the group.</span>
+                    <span>
+                        {groupInvite.existing_account.matched_on === "email"
+                            ? `There's already a TripMe account with ${groupInvite.email ?? "this email"}. Sign in to join the group.`
+                            : `The number ${groupInvite.phone} is already used by a TripMe account (${groupInvite.existing_account.hint}). Sign in to that account to join the group.`}
+                    </span>
                     <Button asChild>
                         <Link to={Routes.auth.sign_in} state={{ from: Routes.join(groupToken) }}>
                             Sign in to join
@@ -130,7 +134,7 @@ export default function SignUpPage() {
                         <Skeleton key={i} className="h-11 w-full" />
                     ))}
                 </div>
-            ) : groupInvite?.has_account ? null : (
+            ) : groupInvite?.existing_account ? null : (
             <Form {...form}>
                 <form
                     onSubmit={form.handleSubmit((d) =>

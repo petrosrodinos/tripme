@@ -149,13 +149,7 @@ export class InvitesService {
             this.prisma.travelGroup.findUniqueOrThrow({ where: { id: groupId }, select: { id: true, name: true, trip: { select: { name: true, organization: { select: { name: true } } } } } }),
         ]);
         const trip = group.trip ? { name: group.trip.name, organization_name: group.trip.organization.name } : null;
-        // Whoever holds the link already has the invited email/number; this only tells sign-up to send them to sign-in instead.
-        const owner = invite
-            ? await this.prisma.user.findFirst({
-                  where: { OR: [...(invite.phone ? [{ phone: invite.phone }] : []), ...(invite.email ? [{ email: { equals: invite.email, mode: 'insensitive' as const } }] : [])] },
-                  select: { id: true },
-              })
-            : null;
+        const existing_account = invite ? await this.existingAccount(invite) : null;
         return {
             group: { id: group.id, name: group.name, member_count: memberCount },
             trip,
@@ -164,7 +158,7 @@ export class InvitesService {
             already_member: !!member,
             email: invite?.email ?? null,
             phone: invite?.phone ?? null,
-            has_account: !!owner,
+            existing_account,
         };
     }
 
@@ -205,6 +199,17 @@ export class InvitesService {
     }
 
     // ───────────── Internals ─────────────
+
+    /**
+     * The account an invite's email or phone already belongs to, so sign-up can send its holder to sign-in
+     * and say which of the two matched (an email match wins). `hint` is the account's email, masked.
+     */
+    private async existingAccount(invite: GroupInvite): Promise<InvitePreview['existing_account']> {
+        const byEmail = invite.email ? await this.prisma.user.findFirst({ where: { email: { equals: invite.email, mode: 'insensitive' } }, select: { email: true } }) : null;
+        if (byEmail) return { matched_on: 'email', hint: maskEmail(byEmail.email) };
+        const byPhone = invite.phone ? await this.prisma.user.findUnique({ where: { phone: invite.phone }, select: { email: true } }) : null;
+        return byPhone ? { matched_on: 'phone', hint: maskEmail(byPhone.email) } : null;
+    }
 
     /** Own groups: any member invites (by phone). Trip groups: agency staff only. */
     private async assertCanInvite(groupId: string, userId: string): Promise<GroupAccess> {
@@ -396,6 +401,12 @@ export class InvitesService {
         }
     }
 }
+
+/** `petros@yahoo.com` → `pe***@yahoo.com` */
+const maskEmail = (email: string): string => {
+    const [name, domain = ''] = email.split('@');
+    return `${name.slice(0, 2)}***@${domain}`;
+};
 
 const newToken = () => randomBytes(24).toString('base64url');
 
