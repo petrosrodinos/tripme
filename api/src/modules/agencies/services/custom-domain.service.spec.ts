@@ -37,7 +37,7 @@ const make = (dns: Record<string, unknown>, org: Record<string, unknown> = {}, e
     r.resolveTxt = (h: string) => answer(`TXT ${h}`);
     r.resolveCname = (h: string) => answer(`CNAME ${h}`);
     r.resolve4 = (h: string) => answer(`A ${h}`);
-    const probe = jest.spyOn(svc as unknown as { probe: () => Promise<boolean> }, 'probe').mockResolvedValue(true);
+    const probe = jest.spyOn(svc as unknown as { probe: () => Promise<string> }, 'probe').mockResolvedValue('live');
     return { svc, row, prisma, probe };
 };
 
@@ -73,12 +73,36 @@ describe('CustomDomainService', () => {
     it('verifies ownership + routing, then goes live when HTTPS answers', async () => {
         const dns = { 'TXT _tripme.trips.acme.com': [['tripme-verify=', 'tok123']], 'CNAME trips.acme.com': ['CNAME.Vercel-DNS.com.'] };
         const { svc, row, probe } = make(dns);
-        probe.mockResolvedValueOnce(false);
+        probe.mockResolvedValueOnce('down');
         await svc.check('org-1');
         expect(row.custom_domain_status).toBe(DomainStatuses.CONNECTING);
         expect(row.custom_domain_verified_at).toBeInstanceOf(Date);
         await svc.check('org-1');
         expect(row.custom_domain_status).toBe(DomainStatuses.ACTIVE);
+    });
+
+    it("says it's on our side when the web host has no project for the domain (Vercel DEPLOYMENT_NOT_FOUND)", async () => {
+        const dns = { 'TXT _tripme.trips.acme.com': [['tripme-verify=tok123']], 'CNAME trips.acme.com': ['cname.vercel-dns.com'] };
+        const { svc, row, probe } = make(dns);
+        probe.mockResolvedValueOnce('unattached');
+        await svc.check('org-1');
+        expect(row.custom_domain_status).toBe(DomainStatuses.CONNECTING);
+        expect((row.custom_domain_check as { problems: string[] }).problems.join(' ')).toMatch(/Your DNS is right\. We're connecting trips\.acme\.com/);
+    });
+
+    it('probe: tells an unattached domain from a pending certificate', async () => {
+        const { svc } = make({});
+        (svc as unknown as { probe: jest.SpyInstance }).probe.mockRestore?.();
+        const real = (CustomDomainService.prototype as unknown as { probe: (d: string) => Promise<string> }).probe.bind(svc);
+        const res = (status: number, headers: Record<string, string> = {}) => new Response(null, { status, headers });
+        const fetchMock = jest.spyOn(global, 'fetch');
+        fetchMock.mockRejectedValueOnce(new Error('TLS')).mockResolvedValueOnce(res(404, { 'x-vercel-error': 'DEPLOYMENT_NOT_FOUND' }));
+        await expect(real('trips.acme.com')).resolves.toBe('unattached');
+        fetchMock.mockRejectedValueOnce(new Error('TLS')).mockResolvedValueOnce(res(308));
+        await expect(real('trips.acme.com')).resolves.toBe('down');
+        fetchMock.mockResolvedValueOnce(res(200));
+        await expect(real('trips.acme.com')).resolves.toBe('live');
+        fetchMock.mockRestore();
     });
 
     it("accepts Vercel's project-specific CNAME; never verifies a bare domain, even with an A record", async () => {

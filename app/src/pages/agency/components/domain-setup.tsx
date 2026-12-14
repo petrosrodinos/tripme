@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { CheckCircle2, CircleDashed, Copy, ExternalLink, Globe, Hourglass, RotateCw, ShieldCheck } from "lucide-react";
+import { CheckCircle2, CircleDashed, Copy, ExternalLink, Hourglass, RotateCw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -9,16 +9,16 @@ import { toast } from "@/hooks/use-toast";
 import { formatAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const STATUS: Record<Exclude<DomainStatus, "none">, { label: string; className: string; icon: typeof Globe }> = {
+const STATUS: Record<Exclude<DomainStatus, "none">, { label: string; className: string; icon: typeof Hourglass }> = {
     pending: { label: "Waiting for DNS", className: "bg-warning/15 text-warning", icon: Hourglass },
     connecting: { label: "Connecting", className: "bg-primary-soft text-primary-pressed", icon: CircleDashed },
     active: { label: "Live", className: "bg-success/12 text-success", icon: CheckCircle2 },
 };
 
 const PURPOSE: Record<DnsRecord["purpose"], string> = {
-    routing: "Sends your domain to the app",
-    ownership: "Proves the domain is yours",
-    host: "Asked for by our web host",
+    routing: "Routing",
+    ownership: "Ownership",
+    host: "Web host",
 };
 
 const copy = (text: string) =>
@@ -57,7 +57,6 @@ export const DomainSetup: FC<{ agencyId: string; canCheck: boolean }> = ({ agenc
         <section aria-label="Domain setup" className="flex flex-col gap-4 rounded-lg border border-hairline p-4 md:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
-                    <Globe className="size-5 flex-none text-muted-text" />
                     <span className="truncate font-semibold">{d.domain}</span>
                 </div>
                 <span className={cn("inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold", s.className)}>
@@ -75,8 +74,8 @@ export const DomainSetup: FC<{ agencyId: string; canCheck: boolean }> = ({ agenc
                 </p>
             ) : (
                 <p className="text-[14px] text-muted-text">
-                    Add {d.records.length === 1 ? "this record" : "these records"} at the company where you manage your domain's DNS (where you bought it, or Cloudflare). We check by
-                    ourselves and this page updates when it's live.
+                    Add these records at the company where you manage your domain's DNS (where you bought it, or Cloudflare). The CNAME sends your subdomain to the app and the TXT
+                    proves the domain is yours. We check by ourselves and this page updates when it's live.
                 </p>
             )}
 
@@ -85,36 +84,37 @@ export const DomainSetup: FC<{ agencyId: string; canCheck: boolean }> = ({ agenc
                 {d.records.map((r) => (
                     <li key={`${r.type}-${r.host}-${r.value}`} className="rounded-md border border-hairline p-3 text-[14px]">
                         <div className="mb-2 flex items-center justify-between gap-2">
-                            <span className="font-semibold">{r.type}</span>
+                            <span className="font-semibold">
+                                {r.type} <span className="text-[12px] font-normal text-muted-text">· {PURPOSE[r.purpose]}</span>
+                            </span>
                             <RecordState ok={found(r, d)} />
                         </div>
                         <Field label="Name" value={r.name} hint={r.name !== r.host ? r.host : undefined} />
                         <Field label="Value" value={r.value} />
-                        <p className="mt-1 text-[12px] text-muted-text">{PURPOSE[r.purpose]}</p>
                     </li>
                 ))}
             </ul>
             {/* Larger screens: a table, like the DNS provider's. */}
             <div className="hidden md:block">
-                <Table>
+                <Table className="table-fixed">
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-20">Type</TableHead>
-                            <TableHead>Name</TableHead>
+                            <TableHead className="w-24">Type</TableHead>
+                            <TableHead className="w-[32%]">Name</TableHead>
                             <TableHead>Value</TableHead>
-                            <TableHead className="w-28 text-right">Status</TableHead>
+                            <TableHead className="w-24 text-right">Status</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {d.records.map((r) => (
                             <TableRow key={`${r.type}-${r.host}-${r.value}`}>
-                                <TableCell className="align-top font-semibold">
+                                <TableCell className="whitespace-nowrap align-top font-semibold">
                                     {r.type}
                                     <span className="block text-[12px] font-normal text-muted-text">{PURPOSE[r.purpose]}</span>
                                 </TableCell>
                                 <TableCell className="align-top">
                                     <CopyValue value={r.name} />
-                                    {r.name !== r.host && <span className="block text-[12px] text-muted-text">{r.host}</span>}
+                                    {r.name !== r.host && <span className="block break-all text-[12px] text-muted-text">{r.host}</span>}
                                 </TableCell>
                                 <TableCell className="align-top">
                                     <CopyValue value={r.value} />

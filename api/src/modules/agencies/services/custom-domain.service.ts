@@ -225,8 +225,13 @@ export class CustomDomainService {
 
         let https = false;
         if (ownership && routing) {
-            https = await this.probe(domain);
-            if (!https) problems.push(`DNS is verified. ${domain} doesn't answer over HTTPS yet: the certificate is usually ready within minutes.`);
+            const live = await this.probe(domain);
+            https = live === 'live';
+            if (live === 'unattached') {
+                // DNS reaches the web host, but the domain isn't added to the app's project there: our side, not the agency's.
+                this.logger.warn(`Custom domain ${domain} reaches the web host but isn't added to the project${this.vercel ? '' : ' (VERCEL_TOKEN not set: add it in Vercel → Project → Domains)'}`);
+                problems.push(`Your DNS is right. We're connecting ${domain} to the app on our side; this usually takes a few minutes. If it stays like this, contact us.`);
+            } else if (!https) problems.push(`DNS is verified. ${domain} doesn't answer over HTTPS yet: the certificate is usually ready within minutes.`);
         }
         return { ownership, routing, https, found: { cname, a, txt: txt.slice(0, 10) }, problems, host_records: hostRecords };
     }
@@ -241,13 +246,24 @@ export class CustomDomainService {
         }
     }
 
-    /** Does the domain serve over HTTPS with a valid certificate? */
-    private async probe(domain: string) {
+    /**
+     * live: the app answers over HTTPS with a valid certificate. unattached: the web host answers but has no project for
+     * the domain (Vercel: X-Vercel-Error DEPLOYMENT_NOT_FOUND, and no certificate). down: anything else (certificate pending).
+     */
+    private async probe(domain: string): Promise<'live' | 'unattached' | 'down'> {
+        const hostError = (res: Response) => /DEPLOYMENT_NOT_FOUND|DOMAIN_NOT_FOUND/i.test(res.headers.get('x-vercel-error') ?? '');
         try {
             const res = await fetch(`https://${domain}/`, { redirect: 'manual', signal: AbortSignal.timeout(8000) });
-            return res.status < 500;
+            if (hostError(res)) return 'unattached';
+            return res.status < 500 ? 'live' : 'down';
         } catch {
-            return false;
+            // No certificate yet: plain HTTP tells whether the host knows the domain at all.
+            try {
+                const res = await fetch(`http://${domain}/`, { redirect: 'manual', signal: AbortSignal.timeout(8000) });
+                return hostError(res) ? 'unattached' : 'down';
+            } catch {
+                return 'down';
+            }
         }
     }
 

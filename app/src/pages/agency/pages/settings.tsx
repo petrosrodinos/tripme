@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FC } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, ImageUp, LogOut, Palette, Pencil, Trash2, X } from "lucide-react";
+import { Building2, Globe, ImageUp, LogOut, Palette, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
@@ -215,11 +215,6 @@ const SettingsPage: FC = () => {
                             </form>
                         </Form>
                     )}
-                    {branding.data?.custom_domain && (
-                        <div className="mt-4">
-                            <DomainSetup agencyId={agencyId} canCheck={isOwner} />
-                        </div>
-                    )}
                 </div>
 
                 <div>
@@ -244,6 +239,15 @@ const SettingsPage: FC = () => {
                     </div>
                 </div>
             </section>
+
+            {branding.data?.custom_domain && (
+                <section aria-label="Custom domain" className="mt-10">
+                    <Overline className="mb-3">
+                        <Globe /> Custom domain
+                    </Overline>
+                    <DomainSetup agencyId={agencyId} canCheck={isOwner} />
+                </section>
+            )}
 
             <section aria-label="Agency" className="mt-10">
                 <Overline className="mb-3">
