@@ -1754,7 +1754,8 @@ Setup, push keys (`FIREBASE_SERVICE_ACCOUNT`), signing and store notes: docs/Nat
 
   - Custom domain setup is self-serve. After saving the domain, Settings shows the DNS records to add:
     - a TXT record `_tripme.<domain>` = `tripme-verify=<token>` that proves ownership;
-    - a CNAME to the app's host (`CUSTOM_DOMAIN_CNAME_TARGET`, default `cname.vercel-dns.com`), or an A record (`CUSTOM_DOMAIN_A_RECORDS`) for a bare domain.
+    - a CNAME to the app's host (`CUSTOM_DOMAIN_CNAME_TARGET`, default `cname.vercel-dns.com`; Vercel shows the project's own `<hash>.vercel-dns-017.com`).
+  - Only subdomains (trips.acme.com) are accepted: a bare domain (acme.com) can't take a CNAME, so it is refused when saved (`AGENCY_DOMAIN_NOT_SUBDOMAIN`).
   - The API checks DNS through public resolvers. It checks every minute for the first hour, every 10 minutes for 3 days, then every 6 hours; live domains are rechecked every 6 hours. Owners can also press "Check now".
   - Status goes `pending` → `connecting` (records found, HTTPS not ready yet) → `active`. A failed lookup changes nothing; removed records take the domain offline.
   - With `VERCEL_TOKEN` and `VERCEL_PROJECT_ID` (plus `VERCEL_TEAM_ID` for a team), a verified domain is added to the Vercel project automatically, and removed when it changes.

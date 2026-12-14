@@ -1,5 +1,6 @@
 import { isValidPhoneNumber } from "react-phone-number-input";
 import { z } from "zod";
+import { isBareDomain } from "@/lib/domain";
 
 const optionalUrl = z
     .string()
@@ -32,7 +33,8 @@ export const brandingSchema = z.object({
         .string()
         .trim()
         .toLowerCase()
-        .refine((v) => !v || /^(?=.{3,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(v), "Enter a domain like trips.acme.com (no https://)"),
+        .refine((v) => !v || /^(?=.{3,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(v), "Enter a domain like trips.acme.com (no https://)")
+        .refine((v) => !v || !isBareDomain(v), "Use a subdomain such as trips.youragency.com, not the bare domain"),
     website: optionalUrl,
     support_phone: optionalPhone,
     review_url: optionalUrl,

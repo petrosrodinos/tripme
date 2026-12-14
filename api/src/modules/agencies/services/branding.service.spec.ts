@@ -97,7 +97,7 @@ describe('BrandingService custom domain changes', () => {
             },
         };
         const prisma = { organization: { findUniqueOrThrow: jest.fn().mockResolvedValue(me) }, $transaction: (fn: (t: typeof tx) => unknown) => fn(tx) };
-        const domains = { newToken: () => 'newtoken', check: jest.fn().mockResolvedValue(undefined), disconnect: jest.fn() };
+        const domains = { newToken: () => 'newtoken', check: jest.fn().mockResolvedValue(undefined), disconnect: jest.fn(), isApex: (d: string) => d.split('.').length === 2 };
         const agencies = { assertOwner: jest.fn() };
         const svc = new BrandingService(prisma as never, agencies as never, {} as never, {} as never, domains as never);
         return { svc, updates, domains };
@@ -108,6 +108,12 @@ describe('BrandingService custom domain changes', () => {
         await svc.update('u1', 'org-1', { custom_domain: 'Trips.Acme.com' });
         expect(updates[0].data).toMatchObject({ custom_domain: 'trips.acme.com', custom_domain_status: 'pending', custom_domain_token: 'newtoken', custom_domain_verified_at: null });
         expect(domains.check).toHaveBeenCalledWith('org-1');
+    });
+
+    it('refuses a bare domain: only subdomains get a CNAME', async () => {
+        const { svc, updates } = setup(null);
+        await expect(svc.update('u1', 'org-1', { custom_domain: 'acme.com' })).rejects.toMatchObject({ status: 400 });
+        expect(updates).toHaveLength(0);
     });
 
     it('refuses a domain another agency proved it owns, but takes it from an unproven claim', async () => {

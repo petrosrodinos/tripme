@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readableOn, shade, tint } from "./brand";
+import { isBareDomain } from "./domain";
 import { parseTags, brandingSchema, itinerarySchema, partnerSchema } from "@/features/agency-workspace/validation-schemas/workspace.schema";
 import { formatTripDay, tripDays } from "@/pages/agency/utils/trip-dates";
 
@@ -45,5 +46,15 @@ describe("trip days", () => {
     it("lists every day of the trip", () => {
         expect(tripDays("2026-05-30", "2026-06-02")).toEqual(["2026-05-30", "2026-05-31", "2026-06-01", "2026-06-02"]);
         expect(formatTripDay("2026-06-01", "2026-05-30")).toMatch(/^Day 3 · /);
+    });
+});
+
+describe("custom domains", () => {
+    it("tells bare domains from subdomains", () => {
+        expect(isBareDomain("acme.com")).toBe(true);
+        expect(isBareDomain("acme.co.uk")).toBe(true);
+        expect(isBareDomain("acme.com.gr")).toBe(true);
+        expect(isBareDomain("trips.acme.com")).toBe(false);
+        expect(isBareDomain("trips.acme.co.uk")).toBe(false);
     });
 });

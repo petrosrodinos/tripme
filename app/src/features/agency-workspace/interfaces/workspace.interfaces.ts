@@ -112,8 +112,8 @@ export interface AgencyBranding {
 export type DomainStatus = "none" | "pending" | "connecting" | "active";
 
 export interface DnsRecord {
-    type: "CNAME" | "A" | "TXT";
-    /** As most DNS providers ask for it ("trips", "_tripme.trips", "@"). */
+    type: "CNAME" | "TXT";
+    /** As most DNS providers ask for it ("trips", "_tripme.trips"). */
     name: string;
     host: string;
     value: string;
@@ -123,7 +123,6 @@ export interface DnsRecord {
 export interface CustomDomainSetup {
     domain: string | null;
     status: DomainStatus;
-    apex: boolean;
     records: DnsRecord[];
     ownership: boolean;
     routing: boolean;

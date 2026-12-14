@@ -49,7 +49,7 @@ describe('CustomDomainService', () => {
         expect(registeredDomain('a.b.acme.com.gr')).toBe('acme.com.gr');
     });
 
-    it('asks a subdomain for a CNAME and the ownership TXT, a bare domain for an A record', () => {
+    it('asks for a CNAME and the ownership TXT, and nothing for a bare domain', () => {
         const { svc, row } = make({});
         const recs = svc.records(row as never);
         expect(recs).toEqual([
@@ -57,8 +57,7 @@ describe('CustomDomainService', () => {
             { type: 'TXT', name: '_tripme.trips', host: '_tripme.trips.acme.com', value: 'tripme-verify=tok123', purpose: 'ownership' },
         ]);
         const apex = svc.records({ ...row, custom_domain: 'acme.com' } as never);
-        expect(apex[0]).toMatchObject({ type: 'A', name: '@', value: '76.76.21.21' });
-        expect(apex[1]).toMatchObject({ type: 'TXT', name: '_tripme', host: '_tripme.acme.com' });
+        expect(apex).toEqual([]);
     });
 
     it('stays pending and says what is missing until both records are right', async () => {
@@ -82,13 +81,15 @@ describe('CustomDomainService', () => {
         expect(row.custom_domain_status).toBe(DomainStatuses.ACTIVE);
     });
 
-    it("accepts Vercel's project-specific CNAME and an apex A record", async () => {
+    it("accepts Vercel's project-specific CNAME; never verifies a bare domain, even with an A record", async () => {
         const sub = make({ 'TXT _tripme.trips.acme.com': [['tripme-verify=tok123']], 'CNAME trips.acme.com': ['d1d4fc829fe7bc7c.vercel-dns-017.com'] });
         await sub.svc.check('org-1');
         expect(sub.row.custom_domain_status).toBe(DomainStatuses.ACTIVE);
         const apex = make({ 'TXT _tripme.acme.com': [['tripme-verify=tok123']], 'A acme.com': ['76.76.21.21'] }, { custom_domain: 'acme.com' });
         await apex.svc.check('org-1');
-        expect(apex.row.custom_domain_status).toBe(DomainStatuses.ACTIVE);
+        expect(apex.row.custom_domain_status).toBe(DomainStatuses.PENDING);
+        expect(apex.row.custom_domain_verified_at).toBeNull();
+        expect((apex.row.custom_domain_check as { problems: string[] }).problems[0]).toMatch(/subdomain such as trips\.acme\.com/);
     });
 
     it('explains Cloudflare proxying (A records where the CNAME should be)', async () => {

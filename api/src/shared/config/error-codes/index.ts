@@ -55,6 +55,8 @@ export const ErrorCodes = {
         INVITE_NOT_FOUND: 'AGENCY_INVITE_NOT_FOUND',
         /** Another agency already uses this custom domain. */
         DOMAIN_TAKEN: 'AGENCY_DOMAIN_TAKEN',
+        /** Custom domains must be subdomains (trips.acme.com), not bare domains (acme.com). */
+        DOMAIN_NOT_SUBDOMAIN: 'AGENCY_DOMAIN_NOT_SUBDOMAIN',
         /** The customer's email or phone already belongs to another customer of the agency. */
         CUSTOMER_EXISTS: 'AGENCY_CUSTOMER_EXISTS',
         /** A customer needs an email or a phone number. */

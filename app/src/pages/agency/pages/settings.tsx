@@ -152,7 +152,7 @@ const SettingsPage: FC = () => {
                                                     <FormControl>
                                                         <Input placeholder="trips.youragency.com" inputMode="url" autoCapitalize="none" {...field} />
                                                     </FormControl>
-                                                    <FormDescription>Travellers opening it see your brand, even before signing in. After you save, we show the DNS records to add below and check them for you.</FormDescription>
+                                                    <FormDescription>A subdomain of your website, such as trips.youragency.com. Travellers opening it see your brand, even before signing in. After you save, we show the DNS records to add below and check them for you.</FormDescription>
                                                     <FormMessage />
                                                 </FormItem>
                                             )}

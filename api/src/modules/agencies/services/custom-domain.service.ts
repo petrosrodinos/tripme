@@ -18,7 +18,7 @@ export const DomainStatuses = { NONE: 'none', PENDING: 'pending', CONNECTING: 'c
 export type DomainStatus = (typeof DomainStatuses)[keyof typeof DomainStatuses];
 
 export interface DnsRecord {
-    type: 'CNAME' | 'A' | 'TXT';
+    type: 'CNAME' | 'TXT';
     /** As most DNS providers ask for it: relative to the registered domain ("trips", "_tripme.trips", "@"). */
     name: string;
     /** Full host name. */
@@ -40,8 +40,6 @@ interface DomainCheck {
 export interface CustomDomainView {
     domain: string | null;
     status: DomainStatus;
-    /** A bare domain (acme.com) cannot use a CNAME: it gets an A record instead. */
-    apex: boolean;
     records: DnsRecord[];
     ownership: boolean;
     routing: boolean;
@@ -93,14 +91,6 @@ export class CustomDomainService {
         return clean(this.config.get<string>('CUSTOM_DOMAIN_CNAME_TARGET') || 'cname.vercel-dns.com');
     }
 
-    /** A record(s) for a bare domain (Vercel: 76.76.21.21). */
-    get aRecords() {
-        return (this.config.get<string>('CUSTOM_DOMAIN_A_RECORDS') || '76.76.21.21')
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean);
-    }
-
     private get vercel() {
         const token = this.config.get<string>('VERCEL_TOKEN');
         const project = this.config.get<string>('VERCEL_PROJECT_ID');
@@ -113,6 +103,7 @@ export class CustomDomainService {
         return randomBytes(12).toString('hex');
     }
 
+    /** A bare domain (acme.com): not supported, agencies use a subdomain (trips.acme.com). */
     isApex(domain: string) {
         return registeredDomain(domain) === domain;
     }
@@ -120,13 +111,11 @@ export class CustomDomainService {
     /** The records the agency adds at its DNS provider, with whatever the web host asked for. */
     records(org: Pick<Organization, 'custom_domain' | 'custom_domain_token' | 'custom_domain_check'>): DnsRecord[] {
         const domain = org.custom_domain;
-        if (!domain || !org.custom_domain_token) return [];
+        if (!domain || !org.custom_domain_token || this.isApex(domain)) return [];
         const txtHost = `${TXT_PREFIX}.${domain}`;
-        const routing: DnsRecord[] = this.isApex(domain)
-            ? this.aRecords.map((value) => ({ type: 'A' as const, name: '@', host: domain, value, purpose: 'routing' as const }))
-            : [{ type: 'CNAME', name: relativeName(domain, domain), host: domain, value: this.cnameTarget, purpose: 'routing' }];
+        const routing: DnsRecord = { type: 'CNAME', name: relativeName(domain, domain), host: domain, value: this.cnameTarget, purpose: 'routing' };
         const host = ((org.custom_domain_check as unknown as DomainCheck | null)?.host_records ?? []).filter((r) => r.host && r.value);
-        return [...routing, { type: 'TXT', name: relativeName(txtHost, domain), host: txtHost, value: TXT_VALUE(org.custom_domain_token), purpose: 'ownership' }, ...host];
+        return [routing, { type: 'TXT', name: relativeName(txtHost, domain), host: txtHost, value: TXT_VALUE(org.custom_domain_token), purpose: 'ownership' }, ...host];
     }
 
     view(org: Organization): CustomDomainView {
@@ -134,7 +123,6 @@ export class CustomDomainService {
         return {
             domain: org.custom_domain,
             status: (org.custom_domain ? org.custom_domain_status : DomainStatuses.NONE) as DomainStatus,
-            apex: org.custom_domain ? this.isApex(org.custom_domain) : false,
             records: this.records(org),
             ownership: !!check?.ownership,
             routing: !!check?.routing,
@@ -186,6 +174,16 @@ export class CustomDomainService {
 
     private async inspect(domain: string, token: string, previous: DomainCheck | null): Promise<DomainCheck> {
         const problems: string[] = [];
+        // Saved before bare domains were refused: it can't get a CNAME, so it never connects.
+        if (this.isApex(domain))
+            return {
+                ownership: false,
+                routing: false,
+                https: false,
+                found: { cname: [], a: [], txt: [] },
+                problems: [`Bare domains aren't supported. Change it to a subdomain such as trips.${domain}.`],
+                host_records: [],
+            };
         const txtHost = `${TXT_PREFIX}.${domain}`;
         const [txt, cname] = await Promise.all([
             this.lookup(() => this.resolver.resolveTxt(txtHost)).then((r) => r.map((chunks) => chunks.join(''))),
@@ -205,11 +203,9 @@ export class CustomDomainService {
         const target = this.cnameTarget;
         const vercelish = /(^|\.)vercel-dns(-\d+)?\.com$/;
         const ours = (h: string) => h === target || (vercelish.test(target) && vercelish.test(h));
-        let routing = cname.some(ours) || a.some((ip) => this.aRecords.includes(ip));
+        let routing = cname.some(ours);
         if (!routing) {
-            if (this.isApex(domain))
-                problems.push(a.length ? `${domain} points to ${a.join(', ')}. Change the A record to ${this.aRecords.join(' / ')}.` : `Add the A record for ${domain}: ${this.aRecords.join(' / ')}.`);
-            else if (cname.length) problems.push(`${domain} points to ${cname.join(', ')}. Change the CNAME to ${target}.`);
+            if (cname.length) problems.push(`${domain} points to ${cname.join(', ')}. Change the CNAME to ${target}.`);
             else if (a.length) problems.push(`${domain} has A records (${a.join(', ')}) instead of the CNAME to ${target}. On Cloudflare, set the record to "DNS only" (grey cloud).`);
             else problems.push(`We can't see the CNAME record for ${domain} yet. Point it to ${target}.`);
         }
@@ -281,7 +277,7 @@ export class CustomDomainService {
         const cfg = await this.vercelFetch(`/v6/domains/${name}/config`);
         const configured = cfg.ok ? !((await cfg.json()) as { misconfigured?: boolean }).misconfigured : false;
         const records: DnsRecord[] = (d.verification ?? [])
-            .filter((r) => ['TXT', 'CNAME', 'A'].includes(r.type?.toUpperCase()))
+            .filter((r) => ['TXT', 'CNAME'].includes(r.type?.toUpperCase()))
             .map((r) => ({ type: r.type.toUpperCase() as DnsRecord['type'], name: relativeName(clean(r.domain), domain), host: clean(r.domain), value: r.value, purpose: 'host' as const }));
         return { verified: d.verified !== false, configured, records };
     }

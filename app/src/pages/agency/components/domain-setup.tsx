@@ -75,7 +75,7 @@ export const DomainSetup: FC<{ agencyId: string; canCheck: boolean }> = ({ agenc
                 </p>
             ) : (
                 <p className="text-[14px] text-muted-text">
-                    Add {d.records.length === 1 ? "this record" : "these records"} at the company where you manage {d.apex ? d.domain : "your domain"}'s DNS (where you bought it, or Cloudflare). We check by
+                    Add {d.records.length === 1 ? "this record" : "these records"} at the company where you manage your domain's DNS (where you bought it, or Cloudflare). We check by
                     ourselves and this page updates when it's live.
                 </p>
             )}
@@ -140,7 +140,6 @@ export const DomainSetup: FC<{ agencyId: string; canCheck: boolean }> = ({ agenc
                 <ul className="flex flex-col gap-1 text-[13px] text-muted-text">
                     <li>· Some providers want the full name ({d.records[0]?.host}); most want only the part before your domain, as shown.</li>
                     <li>· On Cloudflare, set the records to "DNS only" (grey cloud).</li>
-                    {d.apex && <li>· A bare domain needs an A record. A subdomain such as trips.{d.domain} is simpler and works with every provider.</li>}
                     <li>· New records usually show within an hour (rarely up to 48 hours). Then HTTPS is set up for you in a few minutes.</li>
                 </ul>
             )}

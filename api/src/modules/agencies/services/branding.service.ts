@@ -62,6 +62,8 @@ export class BrandingService {
         const before = await this.prisma.organization.findUniqueOrThrow({ where: { id: orgId } });
         const domain = dto.custom_domain === undefined ? undefined : dto.custom_domain ? cleanHost(dto.custom_domain) : null;
         const domainChanged = domain !== undefined && domain !== before.custom_domain;
+        if (domainChanged && domain && this.domains.isApex(domain))
+            throw new BadRequestException({ message: `Use a subdomain such as trips.${domain}, not the bare domain`, code: ErrorCodes.Agencies.DOMAIN_NOT_SUBDOMAIN });
         try {
             const org = await this.prisma.$transaction(async (tx) => {
                 if (domainChanged && domain) {
