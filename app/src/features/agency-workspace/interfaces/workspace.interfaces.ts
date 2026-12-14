@@ -108,6 +108,32 @@ export interface AgencyBranding {
     review_url: string | null;
 }
 
+/** pending: DNS not right yet · connecting: DNS verified, HTTPS on its way · active: live. */
+export type DomainStatus = "none" | "pending" | "connecting" | "active";
+
+export interface DnsRecord {
+    type: "CNAME" | "A" | "TXT";
+    /** As most DNS providers ask for it ("trips", "_tripme.trips", "@"). */
+    name: string;
+    host: string;
+    value: string;
+    purpose: "routing" | "ownership" | "host";
+}
+
+export interface CustomDomainSetup {
+    domain: string | null;
+    status: DomainStatus;
+    apex: boolean;
+    records: DnsRecord[];
+    ownership: boolean;
+    routing: boolean;
+    https: boolean;
+    problems: string[];
+    checked_at: string | null;
+    verified_at: string | null;
+    next_check_at: string | null;
+}
+
 export type BrandingInput = Partial<Omit<AgencyBranding, "organization_id" | "name" | "logo_url">>;
 
 // ───────────── Knowledge ─────────────

@@ -52,7 +52,7 @@ export const TravelGroupsSection: FC = () => {
                     onClick={toList}
                 />
             )}
-            <SettingButton icon={Building2} label="Agency console" hint="For travel agencies: run group trips, guides and headcounts" onClick={() => navigate(Routes.agency.root)} />
+            <SettingButton icon={Building2} label="Agency console" hint="For travel agencies: run group trips, guides and headcounts" onClick={() => navigate(Routes.console.root)} />
         </SettingGroup>
     );
 };

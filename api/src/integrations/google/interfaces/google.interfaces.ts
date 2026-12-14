@@ -19,6 +19,8 @@ export interface GooglePlace {
     rating_count?: number;
     short_address?: string;
     address?: string;
+    /** ISO 3166-1 alpha-2, from the address components (address field mask only). */
+    country_code?: string;
     photos: GooglePhotoRef[];
     hours?: NormalizedHours | null;
     utc_offset_minutes?: number | null;

@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PartnerRequestStatus } from 'generated/prisma';
@@ -115,6 +115,20 @@ export class AgencyWorkspaceController {
     @ApiOperation({ summary: 'App name, colour, custom domain, contact and review links (owners)' })
     updateBranding(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBrandingDto) {
         return this.branding.update(userId, id, dto);
+    }
+
+    @Get(':id/branding/domain')
+    @ApiOperation({ summary: 'Custom domain setup: the DNS records to add and the verification status (polled by the API)' })
+    getDomain(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.branding.domain(userId, id);
+    }
+
+    @Post(':id/branding/domain/check')
+    @HttpCode(200)
+    @PerMinute(6)
+    @ApiOperation({ summary: 'Check the custom domain DNS now (owners)' })
+    checkDomain(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.branding.checkDomain(userId, id);
     }
 
     @Post(':id/branding/logo')

@@ -747,22 +747,32 @@ model UserLocation {
 
 /// A travel agency or tour operator using TripMe to run group trips.
 model Organization {
-  id            String   @id @default(uuid())
-  name          String
+  id                        String    @id @default(uuid())
+  name                      String
   /// White-label (§12.9): what travellers on the agency's trips see instead of TripMe.
-  app_name      String?
+  app_name                  String?
   /// Brand colour as #rrggbb.
-  brand_color   String?
+  brand_color               String?
   /// Storage path of the logo (signed for reading).
-  logo_path     String?
+  logo_path                 String?
   /// Host the agency serves the app on (e.g. trips.acme.com); resolves the branding before sign-in.
-  custom_domain String?  @unique
-  website       String?
-  support_phone String?
+  custom_domain             String?   @unique
+  /// Custom domain setup (§12.9): pending (DNS not right yet) → connecting (DNS verified, waiting for HTTPS) → active.
+  custom_domain_status      String    @default("none")
+  /// Proves the agency owns the domain: TXT _tripme.<domain> = "tripme-verify=<token>".
+  custom_domain_token       String?
+  custom_domain_set_at      DateTime?
+  custom_domain_checked_at  DateTime?
+  /// DNS verified (ownership + routing): the branding, manifest and CORS serve this host only from then.
+  custom_domain_verified_at DateTime?
+  /// Last check: what was found, problems, records the host asks for (e.g. Vercel's own TXT).
+  custom_domain_check       Json?
+  website                   String?
+  support_phone             String?
   /// Where the post-trip recap asks travellers to leave a review (a trip can override it).
-  review_url    String?
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  review_url                String?
+  created_at                DateTime  @default(now())
+  updated_at                DateTime  @updatedAt
 
   members   OrganizationMember[]
   trips     Trip[]

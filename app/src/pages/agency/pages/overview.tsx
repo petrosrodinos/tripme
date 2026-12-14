@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Bell, CalendarClock, ChevronRight, Map as MapIcon, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,10 +16,11 @@ import { StatTile } from "../components/stat-tile";
 import { TripCard } from "../components/trip-card";
 import { TripGroupCheck } from "../components/trip-group-panel";
 import { formatMeetTime } from "../utils/meet-time";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 /** What needs attention today, and the season in numbers. */
 const OverviewPage: FC = () => {
-    const { agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
     const agency = useAgency(agencyId);
     const overview = useOverview(agencyId);
     usePageMetadata({ title: agency.data?.name ?? "Overview" });
@@ -41,19 +42,19 @@ const OverviewPage: FC = () => {
             <PageTitle title={agency.data?.name ?? "Overview"} subtitle={`Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"} — here's today.`} />
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <StatTile label="On a trip now" value={c.trips_ongoing} hint={`${c.trips_upcoming} upcoming`} to={Routes.agency.trips(agencyId)} />
-                <StatTile label="Open alerts" value={c.open_alerts} tone="alert" to={Routes.agency.alerts(agencyId)} />
-                <StatTile label="Customers" value={c.customers} hint={`${c.repeat_customers} came back`} to={Routes.agency.customers(agencyId)} />
+                <StatTile label="On a trip now" value={c.trips_ongoing} hint={`${c.trips_upcoming} upcoming`} to={Routes.console.trips} />
+                <StatTile label="Open alerts" value={c.open_alerts} tone="alert" to={Routes.console.alerts} />
+                <StatTile label="Customers" value={c.customers} hint={`${c.repeat_customers} came back`} to={Routes.console.customers} />
                 <StatTile label="Travellers this year" value={c.travellers_season} hint={`${c.pending_invites} invites open`} />
             </div>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-2">
                 <section aria-label="Alerts">
-                    <SectionHead icon={<Bell />} title="Needs attention" to={Routes.agency.alerts(agencyId)} />
+                    <SectionHead icon={<Bell />} title="Needs attention" to={Routes.console.alerts} />
                     {o.alerts.length ? (
                         <div className="flex flex-col gap-3">
                             {o.alerts.map((a) => (
-                                <AlertCard key={a.id} alert={a} agencyId={agencyId} />
+                                <AlertCard key={a.id} alert={a} />
                             ))}
                         </div>
                     ) : (
@@ -67,7 +68,7 @@ const OverviewPage: FC = () => {
                         <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
                             {o.meetings.map((m) => (
                                 <li key={m.group_id}>
-                                    <Link to={Routes.agency.agency_trip(agencyId, m.trip_id)} className="flex items-center gap-3 p-3 hover:bg-surface-soft">
+                                    <Link to={Routes.console.trip(m.trip_id)} className="flex items-center gap-3 p-3 hover:bg-surface-soft">
                                         <div className="min-w-0 flex-1">
                                             <div className="truncate font-semibold">
                                                 {m.meet_at ? `${formatMeetTime(m.meet_at)} · ` : ""}
@@ -87,7 +88,7 @@ const OverviewPage: FC = () => {
                     )}
 
                     <div className="mt-8">
-                        <SectionHead icon={<Store />} title="Booking requests" to={Routes.agency.partners(agencyId)} />
+                        <SectionHead icon={<Store />} title="Booking requests" to={Routes.console.partners} />
                         {o.requests.length ? (
                             <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
                                 {o.requests.map((r) => (
@@ -107,12 +108,12 @@ const OverviewPage: FC = () => {
             </div>
 
             <section aria-label="Trips this week" className="mt-8">
-                <SectionHead icon={<MapIcon />} title="Running and starting this week" to={Routes.agency.trips(agencyId)} />
+                <SectionHead icon={<MapIcon />} title="Running and starting this week" to={Routes.console.trips} />
                 {o.trips.length ? (
                     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {o.trips.map((t) => (
                             <li key={t.id}>
-                                <TripCard agencyId={agencyId} trip={t} />
+                                <TripCard trip={t} />
                             </li>
                         ))}
                     </ul>

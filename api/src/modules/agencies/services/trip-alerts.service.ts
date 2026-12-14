@@ -120,7 +120,7 @@ export class TripAlertsService {
         await this.alertResponders(trip, groupIds[0], {
             title: `🆘 SOS · ${trip.name}`,
             body: `${row.message}${user.phone ? ` · ${user.phone}` : ''}`,
-            url: `/agency/${trip.org_uuid}/alerts`,
+            url: `/console/alerts?agency=${trip.org_uuid}`,
             tag: `sos-${row.id}`,
         });
         return this.toView(row);
@@ -136,7 +136,7 @@ export class TripAlertsService {
         await this.alertResponders(trip, open[0].group_uuid, {
             title: `SOS cancelled · ${trip.name}`,
             body: `${nameOf(user)} says they're OK.`,
-            url: `/agency/${trip.org_uuid}/alerts`,
+            url: `/console/alerts?agency=${trip.org_uuid}`,
             tag: `sos-${open[0].id}`,
         });
         return { cancelled: open.length };
@@ -318,7 +318,12 @@ export class TripAlertsService {
                 })
                 .catch((e) => (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002' ? null : Promise.reject(e)));
             if (created)
-                await this.alertResponders(trip, item.group_uuid, { title: `Rain on the plan · ${trip.name}`, body: message, url: `/agency/${trip.org_uuid}/alerts`, tag: `weather-${item.id}` });
+                await this.alertResponders(trip, item.group_uuid, {
+                    title: `Rain on the plan · ${trip.name}`,
+                    body: message,
+                    url: `/console/alerts?agency=${trip.org_uuid}`,
+                    tag: `weather-${item.id}`,
+                });
         }
     }
 

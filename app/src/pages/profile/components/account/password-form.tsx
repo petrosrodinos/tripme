@@ -9,9 +9,9 @@ import { useChangePassword } from "@/features/users/hooks/use-users";
 import { changePasswordSchema, type ChangePasswordFormValues } from "../../validation-schemas/profile.schema";
 
 const FIELDS = [
-    { name: "current_password", label: "Current password", autoComplete: "current-password" },
-    { name: "new_password", label: "New password", autoComplete: "new-password" },
-    { name: "confirm_password", label: "Confirm new password", autoComplete: "new-password" },
+    { name: "current_password", label: "Current password", autoComplete: "current-password", placeholder: "Your current password" },
+    { name: "new_password", label: "New password", autoComplete: "new-password", placeholder: "At least 8 characters" },
+    { name: "confirm_password", label: "Confirm new password", autoComplete: "new-password", placeholder: "The new password again" },
 ] as const;
 
 /** New password; other devices are signed out, this one stays signed in. */
@@ -45,7 +45,7 @@ export const PasswordForm: FC<{ disabled?: boolean }> = ({ disabled }) => {
                             <FormItem>
                                 <FormLabel>{f.label}</FormLabel>
                                 <FormControl>
-                                    <PasswordInput autoComplete={f.autoComplete} {...field} />
+                                    <PasswordInput autoComplete={f.autoComplete} placeholder={f.placeholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

@@ -209,7 +209,7 @@ export const PackComposer: FC<PackComposerProps> = ({ onDone, initialListId = nu
                             <FormItem>
                                 <FormLabel>Name</FormLabel>
                                 <FormControl>
-                                    <Input maxLength={80} {...field} />
+                                    <Input maxLength={80} placeholder="e.g. Heraklion old town" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

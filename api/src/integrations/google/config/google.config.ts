@@ -55,6 +55,8 @@ export const PlacesFieldMasks = {
         'businessStatus',
     ].join(','),
     hours: ['id', 'regularOpeningHours', 'currentOpeningHours', 'utcOffsetMinutes'].join(','),
+    /** A place picked in a form (itinerary, partner): where it is and its postal address only. */
+    address: ['id', 'displayName', 'location', 'formattedAddress', 'shortFormattedAddress', 'addressComponents'].join(','),
 };
 
 @Injectable()

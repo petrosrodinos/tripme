@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { DEFAULT_PHONE_COUNTRY, toE164 } from "@/lib/phone";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -13,19 +15,19 @@ import type { EmergencyCard } from "@/features/agency-workspace/interfaces/works
 import { emergencyCardSchema, nullify, type EmergencyCardFormValues } from "@/features/agency-workspace/validation-schemas/workspace.schema";
 
 const FIELDS: { name: keyof EmergencyCardFormValues; label: string; area?: boolean; placeholder?: string; tel?: boolean }[] = [
-    { name: "full_name", label: "Full name (as on your passport)" },
+    { name: "full_name", label: "Full name (as on your passport)", placeholder: "e.g. Maria Papadopoulou" },
     { name: "blood_type", label: "Blood type", placeholder: "e.g. A+" },
     { name: "allergies", label: "Allergies", area: true, placeholder: "e.g. penicillin, peanuts" },
-    { name: "medications", label: "Medication", area: true },
+    { name: "medications", label: "Medication", area: true, placeholder: "e.g. insulin, twice a day" },
     { name: "medical_notes", label: "Other medical notes", area: true, placeholder: "e.g. asthma, diabetic" },
-    { name: "insurance_provider", label: "Travel insurance" },
-    { name: "insurance_policy", label: "Policy number" },
-    { name: "insurance_phone", label: "Insurance emergency phone", tel: true },
-    { name: "emergency_contact_name", label: "Emergency contact" },
-    { name: "emergency_contact_phone", label: "Their phone", tel: true },
+    { name: "insurance_provider", label: "Travel insurance", placeholder: "e.g. Allianz Travel" },
+    { name: "insurance_policy", label: "Policy number", placeholder: "e.g. TRV-1234567" },
+    { name: "insurance_phone", label: "Insurance emergency phone", tel: true, placeholder: "Phone number" },
+    { name: "emergency_contact_name", label: "Emergency contact", placeholder: "e.g. Nikos (my brother)" },
+    { name: "emergency_contact_phone", label: "Their phone", tel: true, placeholder: "Phone number" },
 ];
 
-const defaults = (c?: EmergencyCard): EmergencyCardFormValues => Object.fromEntries(FIELDS.map((f) => [f.name, c?.[f.name] ?? ""])) as EmergencyCardFormValues;
+const defaults = (c?: EmergencyCard): EmergencyCardFormValues => Object.fromEntries(FIELDS.map((f) => [f.name, f.tel ? toE164(c?.[f.name]) : (c?.[f.name] ?? "")])) as EmergencyCardFormValues;
 
 /** The traveller's emergency card (spec §12.10): theirs, kept on this phone; their trip's team sees it only while a trip runs. */
 export const EmergencyCardDialog: FC<{ open: boolean; onOpenChange: (o: boolean) => void }> = ({ open, onOpenChange }) => {
@@ -60,7 +62,15 @@ export const EmergencyCardDialog: FC<{ open: boolean; onOpenChange: (o: boolean)
                                     render={({ field }) => (
                                         <FormItem className={f.area || f.name === "full_name" ? "sm:col-span-2" : undefined}>
                                             <FormLabel>{f.label}</FormLabel>
-                                            <FormControl>{f.area ? <Textarea rows={2} placeholder={f.placeholder} {...field} /> : <Input inputMode={f.tel ? "tel" : undefined} placeholder={f.placeholder} {...field} />}</FormControl>
+                                            <FormControl>
+                                                {f.area ? (
+                                                    <Textarea rows={2} placeholder={f.placeholder} {...field} />
+                                                ) : f.tel ? (
+                                                    <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="off" placeholder={f.placeholder} {...field} />
+                                                ) : (
+                                                    <Input placeholder={f.placeholder} {...field} />
+                                                )}
+                                            </FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )}

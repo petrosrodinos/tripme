@@ -22,7 +22,7 @@ import {
     SummaryQuerySchema,
     type SummaryQueryType,
 } from './dto/places-query.schema';
-import { ResolvePlaceDto } from './dto/resolve-place.dto';
+import { LookupAddressDto, ResolvePlaceDto } from './dto/resolve-place.dto';
 import { IdentifyPlaceDto } from './dto/identify-place.dto';
 import { NearbyService } from './services/nearby.service';
 import { PlaceDetailsService } from './services/place-details.service';
@@ -87,6 +87,16 @@ export class PlacesController {
     @ApiOperation({ summary: 'Resolve an autocomplete suggestion to an internal place' })
     resolve(@Body() dto: ResolvePlaceDto) {
         return this.searchService.resolveGooglePlace(dto.google_place_id, dto.lang ?? 'en');
+    }
+
+    @Post('address')
+    @HttpCode(200)
+    @ApiBearerAuth()
+    @UseGuards(JwtGuard)
+    @PerMinute(30)
+    @ApiOperation({ summary: 'Name, address and coordinates of an autocomplete suggestion (forms: itinerary, partner places)' })
+    address(@Body() dto: LookupAddressDto) {
+        return this.searchService.lookupAddress(dto.google_place_id, dto.lang ?? 'en', !!dto.local);
     }
 
     @Post('identify')

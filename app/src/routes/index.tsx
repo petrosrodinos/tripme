@@ -21,8 +21,9 @@ const GroupsSection = lazy(() => import("@/pages/groups"));
 const TripSection = lazy(() => import("@/pages/trip"));
 const JoinPage = lazy(() => import("@/pages/join"));
 const AdminSection = lazy(() => import("@/pages/admin"));
-const AgencySection = lazy(() => import("@/pages/agency"));
+const ConsoleSection = lazy(() => import("@/pages/agency"));
 const AgencyInvitePage = lazy(() => import("@/pages/agency-invite"));
+const LegacyAgencyRedirect = lazy(() => import("@/pages/agency/legacy-redirect"));
 const PrivacyPage = lazy(() => import("@/pages/privacy"));
 const LandingPage = lazy(() => import("@/pages/landing"));
 
@@ -76,13 +77,14 @@ export default function AppRoutes() {
                 <Route path={Routes.privacy} element={<PrivacyPage />} />
 
                 <Route
-                    path={`${Routes.agency.root}/*`}
+                    path={`${Routes.console.root}/*`}
                     element={
                         <ProtectedRoute loggedIn>
-                            <AgencySection />
+                            <ConsoleSection />
                         </ProtectedRoute>
                     }
                 />
+                <Route path={`${Routes.agency.legacy_root}/*`} element={<LegacyAgencyRedirect />} />
 
                 <Route
                     path={`${Routes.admin.root}/*`}

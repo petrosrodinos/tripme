@@ -64,7 +64,7 @@ export const DetailsForm: FC<{ me: Me; disabled?: boolean }> = ({ me, disabled }
                         <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                                <Input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} {...field} />
+                                <Input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" {...field} />
                             </FormControl>
                             <FormDescription>You sign in with it, and password resets are sent there.</FormDescription>
                             <FormMessage />

@@ -101,7 +101,7 @@ export const effectiveDeparture = (iso: string | null | undefined): string | und
 export const sameStops = (a: { place_id?: string; visit_minutes?: number }[], b: { place_id?: string; visit_minutes?: number }[]) =>
     a.length === b.length && a.every((s, i) => s.place_id === b[i].place_id && (s.visit_minutes ?? 0) === (b[i].visit_minutes ?? 0));
 
-export const newSessionToken = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+export { newSessionToken } from "@/lib/places";
 
 /** "km 12" / "mi 7.5" position along the route. */
 export const formatAlong = (meters: number, units: "METRIC" | "IMPERIAL") => {

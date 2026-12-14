@@ -16,17 +16,18 @@ const org = (over: Record<string, unknown> = {}) => ({
 });
 
 const make = (row: ReturnType<typeof org> | null) => {
-    const prisma = { organization: { findUnique: jest.fn().mockResolvedValue(row) } };
+    const prisma = { organization: { findFirst: jest.fn().mockResolvedValue(row) } };
     const cache = { wrap: jest.fn((_k: string, _ttl: number, fn: () => unknown) => fn()) };
     const gcs = { getSignedUrlForPath: jest.fn() };
-    return { svc: new BrandingService(prisma as never, {} as never, gcs as never, cache as never), prisma };
+    return { svc: new BrandingService(prisma as never, {} as never, gcs as never, cache as never, {} as never), prisma };
 };
 
 describe('BrandingService custom-domain app', () => {
     it('builds the manifest from the branding, matching the host case- and port-insensitively', async () => {
         const { svc, prisma } = make(org({ app_name: 'Acme Greece Trips' }));
         const m = await svc.manifest('Trips.Acme.com:443');
-        expect(prisma.organization.findUnique).toHaveBeenCalledWith({ where: { custom_domain: 'trips.acme.com' } });
+        // Only a verified domain (ownership TXT + routing) serves the agency's app.
+        expect(prisma.organization.findFirst).toHaveBeenCalledWith({ where: { custom_domain: 'trips.acme.com', custom_domain_verified_at: { not: null } } });
         expect(m).toMatchObject({
             name: 'Acme Greece Trips',
             short_name: 'Acme Greece',
@@ -64,11 +65,11 @@ describe('BrandingService custom-domain app', () => {
         expect(b).not.toContain('branding');
     });
 
-    it('lets registered custom domains through CORS (https; http only outside production), cached', async () => {
+    it('lets verified custom domains through CORS (https; http only outside production), cached', async () => {
         const { svc, prisma } = make(org());
         expect(await svc.isCustomDomainOrigin('https://trips.acme.com')).toBe(true);
         expect(await svc.isCustomDomainOrigin('https://trips.acme.com')).toBe(true);
-        expect(prisma.organization.findUnique).toHaveBeenCalledTimes(1);
+        expect(prisma.organization.findFirst).toHaveBeenCalledTimes(1);
         expect(await svc.isCustomDomainOrigin('not a url')).toBe(false);
         expect(await svc.isCustomDomainOrigin('ftp://trips.acme.com')).toBe(false);
         const env = process.env.NODE_ENV;
@@ -79,5 +80,41 @@ describe('BrandingService custom-domain app', () => {
             process.env.NODE_ENV = env;
         }
         expect(await make(null).svc.isCustomDomainOrigin('https://evil.example')).toBe(false);
+    });
+});
+
+describe('BrandingService custom domain changes', () => {
+    const setup = (holder: Record<string, unknown> | null) => {
+        const me = { ...org({ custom_domain: null }), custom_domain_status: 'none' };
+        const updates: { where: { id: string }; data: Record<string, unknown> }[] = [];
+        const tx = {
+            organization: {
+                findUnique: jest.fn().mockResolvedValue(holder),
+                update: jest.fn(async (a: { where: { id: string }; data: Record<string, unknown> }) => {
+                    updates.push(a);
+                    return { ...me, ...a.data };
+                }),
+            },
+        };
+        const prisma = { organization: { findUniqueOrThrow: jest.fn().mockResolvedValue(me) }, $transaction: (fn: (t: typeof tx) => unknown) => fn(tx) };
+        const domains = { newToken: () => 'newtoken', check: jest.fn().mockResolvedValue(undefined), disconnect: jest.fn() };
+        const agencies = { assertOwner: jest.fn() };
+        const svc = new BrandingService(prisma as never, agencies as never, {} as never, {} as never, domains as never);
+        return { svc, updates, domains };
+    };
+
+    it('starts verification over with a new token and checks at once', async () => {
+        const { svc, updates, domains } = setup(null);
+        await svc.update('u1', 'org-1', { custom_domain: 'Trips.Acme.com' });
+        expect(updates[0].data).toMatchObject({ custom_domain: 'trips.acme.com', custom_domain_status: 'pending', custom_domain_token: 'newtoken', custom_domain_verified_at: null });
+        expect(domains.check).toHaveBeenCalledWith('org-1');
+    });
+
+    it('refuses a domain another agency proved it owns, but takes it from an unproven claim', async () => {
+        await expect(setup({ id: 'org-2', custom_domain_verified_at: new Date() }).svc.update('u1', 'org-1', { custom_domain: 'trips.acme.com' })).rejects.toMatchObject({ status: 409 });
+        const { svc, updates } = setup({ id: 'org-2', custom_domain_verified_at: null });
+        await svc.update('u1', 'org-1', { custom_domain: 'trips.acme.com' });
+        expect(updates[0]).toMatchObject({ where: { id: 'org-2' }, data: { custom_domain: null, custom_domain_status: 'none' } });
+        expect(updates[1]).toMatchObject({ where: { id: 'org-1' }, data: { custom_domain: 'trips.acme.com' } });
     });
 });

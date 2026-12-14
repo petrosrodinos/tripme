@@ -60,7 +60,7 @@ export class GooglePlacesService {
     }
 
     async details(googlePlaceId: string, language: string, fieldMask = PlacesFieldMasks.details): Promise<GooglePlace | null> {
-        const sku = fieldMask === PlacesFieldMasks.hours ? 'place_details_hours' : 'place_details';
+        const sku = fieldMask === PlacesFieldMasks.hours ? 'place_details_hours' : fieldMask === PlacesFieldMasks.address ? 'place_details_address' : 'place_details';
         try {
             const data = await this.calls.track(Integrations.GOOGLE_PLACES, sku, (signal) =>
                 fetchJson(`${GOOGLE_PLACES_BASE}/places/${encodeURIComponent(googlePlaceId)}?languageCode=${encodeURIComponent(language)}`, {
@@ -120,6 +120,7 @@ export class GooglePlacesService {
             rating_count: p.userRatingCount,
             short_address: p.shortFormattedAddress,
             address: p.formattedAddress ?? p.shortFormattedAddress,
+            country_code: (p.addressComponents ?? []).find((c: any) => c.types?.includes('country'))?.shortText?.toUpperCase(),
             photos: (p.photos ?? []).slice(0, 10).map((ph: any) => ({
                 name: ph.name,
                 width: ph.widthPx,

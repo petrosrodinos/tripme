@@ -30,20 +30,22 @@ export const Routes = {
         detail: (id: string) => `/trip/${id}`,
         recap: (id: string) => `/trip/${id}/recap`,
     },
+    /** Agency console (spec §12.7): works in the active agency (switcher; saved in a cookie), so no agency id in the address. */
+    console: {
+        root: "/console",
+        trips: "/console/trips",
+        trip: (id: string) => `/console/trips/${id}`,
+        customers: "/console/customers",
+        customer: (id: string) => `/console/customers/${id}`,
+        alerts: "/console/alerts",
+        partners: "/console/partners",
+        knowledge: "/console/guide",
+        team: "/console/team",
+        settings: "/console/settings",
+    },
     agency: {
-        root: "/agency",
-        detail: (id: string) => `/agency/${id}`,
-        /** Old trip address (no agency in it): redirects to the trip inside its agency's dashboard. */
-        trip: (id: string) => `/agency/trips/${id}`,
-        trips: (agencyId: string) => `/agency/${agencyId}/trips`,
-        agency_trip: (agencyId: string, tripId: string) => `/agency/${agencyId}/trips/${tripId}`,
-        customers: (agencyId: string) => `/agency/${agencyId}/customers`,
-        customer: (agencyId: string, customerId: string) => `/agency/${agencyId}/customers/${customerId}`,
-        alerts: (agencyId: string) => `/agency/${agencyId}/alerts`,
-        partners: (agencyId: string) => `/agency/${agencyId}/partners`,
-        knowledge: (agencyId: string) => `/agency/${agencyId}/guide`,
-        team: (agencyId: string) => `/agency/${agencyId}/team`,
-        settings: (agencyId: string) => `/agency/${agencyId}/settings`,
+        /** Old console address (/agency/:agencyId/…, /agency/trips/:id): still opened by older links, redirected to the console. */
+        legacy_root: "/agency",
         /** Staff invite link (works signed in or out). */
         invite: (token: string) => `/agency-invite/${token}`,
     },

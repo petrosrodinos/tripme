@@ -16,6 +16,9 @@ const KIND_ICON: Record<ItineraryKind, typeof Landmark> = { STOP: Landmark, MEET
 /** Day-by-day itinerary (spec §12.8): every trip day, its entries in time order, add/edit/delete. */
 export const ItineraryTab: FC<{ trip: TripDetail }> = ({ trip }) => {
     const items = useItinerary(trip.id);
+    // Place search leans towards where this trip already goes.
+    const located = (items.data ?? []).find((i) => i.lat != null && i.lng != null);
+    const near = located ? { lat: located.lat!, lng: located.lng! } : null;
     const remove = useDeleteItineraryItem(trip.id);
     const [dialog, setDialog] = useState<{ open: boolean; item: ItineraryItem | null; day?: string }>({ open: false, item: null });
     const [confirm, setConfirm] = useState<{ item: ItineraryItem; notify: boolean } | null>(null);
@@ -118,7 +121,7 @@ export const ItineraryTab: FC<{ trip: TripDetail }> = ({ trip }) => {
             {items.data.some((i) => i.day < trip.starts_on || i.day > trip.ends_on) && (
                 <p className="mt-4 text-[13px] text-warning">Some entries fall outside the trip's dates (the dates changed). Edit them to move them into the trip.</p>
             )}
-            <ItineraryDialog trip={trip} open={dialog.open} item={dialog.item} day={dialog.day} onOpenChange={(open) => setDialog((s) => ({ ...s, open }))} />
+            <ItineraryDialog trip={trip} near={near} open={dialog.open} item={dialog.item} day={dialog.day} onOpenChange={(open) => setDialog((s) => ({ ...s, open }))} />
             <ConfirmationDialog
                 isOpen={!!confirm}
                 onClose={() => setConfirm(null)}

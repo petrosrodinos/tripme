@@ -34,7 +34,7 @@ export default function SignUpPage() {
     const staffInvite = invite.data ?? null;
     const groupInvite = groupPreview.data ?? null;
     const lockedEmail = staffInvite?.email ?? groupInvite?.email ?? null;
-    const target = staffInvite ? Routes.agency.root : groupInvite && groupToken ? Routes.join(groupToken) : null;
+    const target = staffInvite ? Routes.console.root : groupInvite && groupToken ? Routes.join(groupToken) : null;
     const loading = (!!inviteToken && invite.isPending) || (!!groupToken && groupPreview.isPending);
     const inviteError = (inviteToken && invite.isError ? invite.error : null) ?? (groupToken && groupPreview.isError ? groupPreview.error : null);
     const form = useForm<SignUpFormValues>({ resolver: zodResolver(SignUpSchema), defaultValues: { display_name: "", email: "", phone: "", password: "" } });
@@ -181,7 +181,7 @@ export default function SignUpPage() {
                             <FormItem>
                                 <FormLabel>Password</FormLabel>
                                 <FormControl>
-                                    <PasswordInput autoComplete="new-password" {...field} />
+                                    <PasswordInput autoComplete="new-password" placeholder="At least 8 characters" {...field} />
                                 </FormControl>
                                 <FormDescription>At least 8 characters.</FormDescription>
                                 <FormMessage />

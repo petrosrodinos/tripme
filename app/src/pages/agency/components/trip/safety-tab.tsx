@@ -43,7 +43,7 @@ export const SafetyTab: FC<{ trip: TripDetail }> = ({ trip }) => {
                 ) : (
                     <div className="flex flex-col gap-3">
                         {alerts.data.data.map((a) => (
-                            <AlertCard key={a.id} alert={a} agencyId={trip.organization.id} showTrip={false} />
+                            <AlertCard key={a.id} alert={a} showTrip={false} />
                         ))}
                     </div>
                 )}

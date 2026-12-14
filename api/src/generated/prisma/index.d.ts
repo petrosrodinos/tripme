@@ -36472,6 +36472,11 @@ export namespace Prisma {
     brand_color: string | null
     logo_path: string | null
     custom_domain: string | null
+    custom_domain_status: string | null
+    custom_domain_token: string | null
+    custom_domain_set_at: Date | null
+    custom_domain_checked_at: Date | null
+    custom_domain_verified_at: Date | null
     website: string | null
     support_phone: string | null
     review_url: string | null
@@ -36486,6 +36491,11 @@ export namespace Prisma {
     brand_color: string | null
     logo_path: string | null
     custom_domain: string | null
+    custom_domain_status: string | null
+    custom_domain_token: string | null
+    custom_domain_set_at: Date | null
+    custom_domain_checked_at: Date | null
+    custom_domain_verified_at: Date | null
     website: string | null
     support_phone: string | null
     review_url: string | null
@@ -36500,6 +36510,12 @@ export namespace Prisma {
     brand_color: number
     logo_path: number
     custom_domain: number
+    custom_domain_status: number
+    custom_domain_token: number
+    custom_domain_set_at: number
+    custom_domain_checked_at: number
+    custom_domain_verified_at: number
+    custom_domain_check: number
     website: number
     support_phone: number
     review_url: number
@@ -36516,6 +36532,11 @@ export namespace Prisma {
     brand_color?: true
     logo_path?: true
     custom_domain?: true
+    custom_domain_status?: true
+    custom_domain_token?: true
+    custom_domain_set_at?: true
+    custom_domain_checked_at?: true
+    custom_domain_verified_at?: true
     website?: true
     support_phone?: true
     review_url?: true
@@ -36530,6 +36551,11 @@ export namespace Prisma {
     brand_color?: true
     logo_path?: true
     custom_domain?: true
+    custom_domain_status?: true
+    custom_domain_token?: true
+    custom_domain_set_at?: true
+    custom_domain_checked_at?: true
+    custom_domain_verified_at?: true
     website?: true
     support_phone?: true
     review_url?: true
@@ -36544,6 +36570,12 @@ export namespace Prisma {
     brand_color?: true
     logo_path?: true
     custom_domain?: true
+    custom_domain_status?: true
+    custom_domain_token?: true
+    custom_domain_set_at?: true
+    custom_domain_checked_at?: true
+    custom_domain_verified_at?: true
+    custom_domain_check?: true
     website?: true
     support_phone?: true
     review_url?: true
@@ -36631,6 +36663,12 @@ export namespace Prisma {
     brand_color: string | null
     logo_path: string | null
     custom_domain: string | null
+    custom_domain_status: string
+    custom_domain_token: string | null
+    custom_domain_set_at: Date | null
+    custom_domain_checked_at: Date | null
+    custom_domain_verified_at: Date | null
+    custom_domain_check: JsonValue | null
     website: string | null
     support_phone: string | null
     review_url: string | null
@@ -36662,6 +36700,12 @@ export namespace Prisma {
     brand_color?: boolean
     logo_path?: boolean
     custom_domain?: boolean
+    custom_domain_status?: boolean
+    custom_domain_token?: boolean
+    custom_domain_set_at?: boolean
+    custom_domain_checked_at?: boolean
+    custom_domain_verified_at?: boolean
+    custom_domain_check?: boolean
     website?: boolean
     support_phone?: boolean
     review_url?: boolean
@@ -36683,6 +36727,12 @@ export namespace Prisma {
     brand_color?: boolean
     logo_path?: boolean
     custom_domain?: boolean
+    custom_domain_status?: boolean
+    custom_domain_token?: boolean
+    custom_domain_set_at?: boolean
+    custom_domain_checked_at?: boolean
+    custom_domain_verified_at?: boolean
+    custom_domain_check?: boolean
     website?: boolean
     support_phone?: boolean
     review_url?: boolean
@@ -36697,6 +36747,12 @@ export namespace Prisma {
     brand_color?: boolean
     logo_path?: boolean
     custom_domain?: boolean
+    custom_domain_status?: boolean
+    custom_domain_token?: boolean
+    custom_domain_set_at?: boolean
+    custom_domain_checked_at?: boolean
+    custom_domain_verified_at?: boolean
+    custom_domain_check?: boolean
     website?: boolean
     support_phone?: boolean
     review_url?: boolean
@@ -36711,6 +36767,12 @@ export namespace Prisma {
     brand_color?: boolean
     logo_path?: boolean
     custom_domain?: boolean
+    custom_domain_status?: boolean
+    custom_domain_token?: boolean
+    custom_domain_set_at?: boolean
+    custom_domain_checked_at?: boolean
+    custom_domain_verified_at?: boolean
+    custom_domain_check?: boolean
     website?: boolean
     support_phone?: boolean
     review_url?: boolean
@@ -36718,7 +36780,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "app_name" | "brand_color" | "logo_path" | "custom_domain" | "website" | "support_phone" | "review_url" | "created_at" | "updated_at", ExtArgs["result"]["organization"]>
+  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "app_name" | "brand_color" | "logo_path" | "custom_domain" | "custom_domain_status" | "custom_domain_token" | "custom_domain_set_at" | "custom_domain_checked_at" | "custom_domain_verified_at" | "custom_domain_check" | "website" | "support_phone" | "review_url" | "created_at" | "updated_at", ExtArgs["result"]["organization"]>
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     members?: boolean | Organization$membersArgs<ExtArgs>
     trips?: boolean | Organization$tripsArgs<ExtArgs>
@@ -36760,6 +36822,24 @@ export namespace Prisma {
        * Host the agency serves the app on (e.g. trips.acme.com); resolves the branding before sign-in.
        */
       custom_domain: string | null
+      /**
+       * Custom domain setup (§12.9): pending (DNS not right yet) → connecting (DNS verified, waiting for HTTPS) → active.
+       */
+      custom_domain_status: string
+      /**
+       * Proves the agency owns the domain: TXT _tripme.<domain> = "tripme-verify=<token>".
+       */
+      custom_domain_token: string | null
+      custom_domain_set_at: Date | null
+      custom_domain_checked_at: Date | null
+      /**
+       * DNS verified (ownership + routing): the branding, manifest and CORS serve this host only from then.
+       */
+      custom_domain_verified_at: Date | null
+      /**
+       * Last check: what was found, problems, records the host asks for (e.g. Vercel's own TXT).
+       */
+      custom_domain_check: Prisma.JsonValue | null
       website: string | null
       support_phone: string | null
       /**
@@ -37203,6 +37283,12 @@ export namespace Prisma {
     readonly brand_color: FieldRef<"Organization", 'String'>
     readonly logo_path: FieldRef<"Organization", 'String'>
     readonly custom_domain: FieldRef<"Organization", 'String'>
+    readonly custom_domain_status: FieldRef<"Organization", 'String'>
+    readonly custom_domain_token: FieldRef<"Organization", 'String'>
+    readonly custom_domain_set_at: FieldRef<"Organization", 'DateTime'>
+    readonly custom_domain_checked_at: FieldRef<"Organization", 'DateTime'>
+    readonly custom_domain_verified_at: FieldRef<"Organization", 'DateTime'>
+    readonly custom_domain_check: FieldRef<"Organization", 'Json'>
     readonly website: FieldRef<"Organization", 'String'>
     readonly support_phone: FieldRef<"Organization", 'String'>
     readonly review_url: FieldRef<"Organization", 'String'>
@@ -53638,6 +53724,12 @@ export namespace Prisma {
     brand_color: 'brand_color',
     logo_path: 'logo_path',
     custom_domain: 'custom_domain',
+    custom_domain_status: 'custom_domain_status',
+    custom_domain_token: 'custom_domain_token',
+    custom_domain_set_at: 'custom_domain_set_at',
+    custom_domain_checked_at: 'custom_domain_checked_at',
+    custom_domain_verified_at: 'custom_domain_verified_at',
+    custom_domain_check: 'custom_domain_check',
     website: 'website',
     support_phone: 'support_phone',
     review_url: 'review_url',
@@ -56626,6 +56718,12 @@ export namespace Prisma {
     brand_color?: StringNullableFilter<"Organization"> | string | null
     logo_path?: StringNullableFilter<"Organization"> | string | null
     custom_domain?: StringNullableFilter<"Organization"> | string | null
+    custom_domain_status?: StringFilter<"Organization"> | string
+    custom_domain_token?: StringNullableFilter<"Organization"> | string | null
+    custom_domain_set_at?: DateTimeNullableFilter<"Organization"> | Date | string | null
+    custom_domain_checked_at?: DateTimeNullableFilter<"Organization"> | Date | string | null
+    custom_domain_verified_at?: DateTimeNullableFilter<"Organization"> | Date | string | null
+    custom_domain_check?: JsonNullableFilter<"Organization">
     website?: StringNullableFilter<"Organization"> | string | null
     support_phone?: StringNullableFilter<"Organization"> | string | null
     review_url?: StringNullableFilter<"Organization"> | string | null
@@ -56646,6 +56744,12 @@ export namespace Prisma {
     brand_color?: SortOrderInput | SortOrder
     logo_path?: SortOrderInput | SortOrder
     custom_domain?: SortOrderInput | SortOrder
+    custom_domain_status?: SortOrder
+    custom_domain_token?: SortOrderInput | SortOrder
+    custom_domain_set_at?: SortOrderInput | SortOrder
+    custom_domain_checked_at?: SortOrderInput | SortOrder
+    custom_domain_verified_at?: SortOrderInput | SortOrder
+    custom_domain_check?: SortOrderInput | SortOrder
     website?: SortOrderInput | SortOrder
     support_phone?: SortOrderInput | SortOrder
     review_url?: SortOrderInput | SortOrder
@@ -56669,6 +56773,12 @@ export namespace Prisma {
     app_name?: StringNullableFilter<"Organization"> | string | null
     brand_color?: StringNullableFilter<"Organization"> | string | null
     logo_path?: StringNullableFilter<"Organization"> | string | null
+    custom_domain_status?: StringFilter<"Organization"> | string
+    custom_domain_token?: StringNullableFilter<"Organization"> | string | null
+    custom_domain_set_at?: DateTimeNullableFilter<"Organization"> | Date | string | null
+    custom_domain_checked_at?: DateTimeNullableFilter<"Organization"> | Date | string | null
+    custom_domain_verified_at?: DateTimeNullableFilter<"Organization"> | Date | string | null
+    custom_domain_check?: JsonNullableFilter<"Organization">
     website?: StringNullableFilter<"Organization"> | string | null
     support_phone?: StringNullableFilter<"Organization"> | string | null
     review_url?: StringNullableFilter<"Organization"> | string | null
@@ -56689,6 +56799,12 @@ export namespace Prisma {
     brand_color?: SortOrderInput | SortOrder
     logo_path?: SortOrderInput | SortOrder
     custom_domain?: SortOrderInput | SortOrder
+    custom_domain_status?: SortOrder
+    custom_domain_token?: SortOrderInput | SortOrder
+    custom_domain_set_at?: SortOrderInput | SortOrder
+    custom_domain_checked_at?: SortOrderInput | SortOrder
+    custom_domain_verified_at?: SortOrderInput | SortOrder
+    custom_domain_check?: SortOrderInput | SortOrder
     website?: SortOrderInput | SortOrder
     support_phone?: SortOrderInput | SortOrder
     review_url?: SortOrderInput | SortOrder
@@ -56709,6 +56825,12 @@ export namespace Prisma {
     brand_color?: StringNullableWithAggregatesFilter<"Organization"> | string | null
     logo_path?: StringNullableWithAggregatesFilter<"Organization"> | string | null
     custom_domain?: StringNullableWithAggregatesFilter<"Organization"> | string | null
+    custom_domain_status?: StringWithAggregatesFilter<"Organization"> | string
+    custom_domain_token?: StringNullableWithAggregatesFilter<"Organization"> | string | null
+    custom_domain_set_at?: DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+    custom_domain_checked_at?: DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+    custom_domain_verified_at?: DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+    custom_domain_check?: JsonNullableWithAggregatesFilter<"Organization">
     website?: StringNullableWithAggregatesFilter<"Organization"> | string | null
     support_phone?: StringNullableWithAggregatesFilter<"Organization"> | string | null
     review_url?: StringNullableWithAggregatesFilter<"Organization"> | string | null
@@ -60451,6 +60573,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -60471,6 +60599,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -60491,6 +60625,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60511,6 +60651,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60531,6 +60677,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -60545,6 +60697,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60559,6 +60717,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64019,6 +64183,12 @@ export namespace Prisma {
     brand_color?: SortOrder
     logo_path?: SortOrder
     custom_domain?: SortOrder
+    custom_domain_status?: SortOrder
+    custom_domain_token?: SortOrder
+    custom_domain_set_at?: SortOrder
+    custom_domain_checked_at?: SortOrder
+    custom_domain_verified_at?: SortOrder
+    custom_domain_check?: SortOrder
     website?: SortOrder
     support_phone?: SortOrder
     review_url?: SortOrder
@@ -64033,6 +64203,11 @@ export namespace Prisma {
     brand_color?: SortOrder
     logo_path?: SortOrder
     custom_domain?: SortOrder
+    custom_domain_status?: SortOrder
+    custom_domain_token?: SortOrder
+    custom_domain_set_at?: SortOrder
+    custom_domain_checked_at?: SortOrder
+    custom_domain_verified_at?: SortOrder
     website?: SortOrder
     support_phone?: SortOrder
     review_url?: SortOrder
@@ -64047,6 +64222,11 @@ export namespace Prisma {
     brand_color?: SortOrder
     logo_path?: SortOrder
     custom_domain?: SortOrder
+    custom_domain_status?: SortOrder
+    custom_domain_token?: SortOrder
+    custom_domain_set_at?: SortOrder
+    custom_domain_checked_at?: SortOrder
+    custom_domain_verified_at?: SortOrder
     website?: SortOrder
     support_phone?: SortOrder
     review_url?: SortOrder
@@ -75317,6 +75497,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -75336,6 +75522,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -75444,6 +75636,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -75463,6 +75661,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -75561,6 +75765,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -75580,6 +75790,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -75688,6 +75904,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -75707,6 +75929,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -75805,6 +76033,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -75824,6 +76058,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -76159,6 +76399,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -76178,6 +76424,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -76557,6 +76809,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -76576,6 +76834,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -76684,6 +76948,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -76703,6 +76973,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -76801,6 +77077,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -76820,6 +77102,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -76906,6 +77194,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -76925,6 +77219,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -77869,6 +78169,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -77888,6 +78194,12 @@ export namespace Prisma {
     brand_color?: string | null
     logo_path?: string | null
     custom_domain?: string | null
+    custom_domain_status?: string
+    custom_domain_token?: string | null
+    custom_domain_set_at?: Date | string | null
+    custom_domain_checked_at?: Date | string | null
+    custom_domain_verified_at?: Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: string | null
     support_phone?: string | null
     review_url?: string | null
@@ -78004,6 +78316,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78023,6 +78341,12 @@ export namespace Prisma {
     brand_color?: NullableStringFieldUpdateOperationsInput | string | null
     logo_path?: NullableStringFieldUpdateOperationsInput | string | null
     custom_domain?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_status?: StringFieldUpdateOperationsInput | string
+    custom_domain_token?: NullableStringFieldUpdateOperationsInput | string | null
+    custom_domain_set_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_checked_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    custom_domain_check?: NullableJsonNullValueInput | InputJsonValue
     website?: NullableStringFieldUpdateOperationsInput | string | null
     support_phone?: NullableStringFieldUpdateOperationsInput | string | null
     review_url?: NullableStringFieldUpdateOperationsInput | string | null

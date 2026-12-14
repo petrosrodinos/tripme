@@ -50,6 +50,7 @@ export const DeparturePicker: FC<DeparturePickerProps> = ({ value, onChange }) =
                     <input
                         type="time"
                         aria-label="Departure time"
+                        placeholder="09:00"
                         value={value && future ? toLocalInputValue(new Date(value)).slice(11) : ""}
                         onChange={(e) => e.target.value && setDeparture(value && future ? toLocalInputValue(new Date(value)).slice(0, 10) : min.slice(0, 10), e.target.value)}
                         className="h-11 rounded-[10px] border border-hairline bg-canvas px-3 text-base text-ink tabular-nums focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/20"

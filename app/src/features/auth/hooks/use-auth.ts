@@ -9,6 +9,7 @@ import { toast } from "@/hooks/use-toast";
 import { clearPersistedCache } from "@/lib/query-client";
 import { clearOfflineData } from "@/lib/offline-store";
 import { unregisterNativePush } from "@/features/native/native-push";
+import { getAgencyStoreState } from "@/stores/agency";
 
 /** Where to go after signing in / up (see returnPathFrom). */
 export const useReturnTo = (): string => returnPathFrom(useLocation().state);
@@ -55,6 +56,7 @@ export function useSignup({ onError, redirectTo }: { onError?: (error: Error) =>
 export const performLocalSignOut = async () => {
     getAuthStoreState().clear();
     getGroupsStoreState().reset();
+    getAgencyStoreState().setActiveAgencyId(null);
     await Promise.all([clearPersistedCache(), clearOfflineData()]);
 };
 

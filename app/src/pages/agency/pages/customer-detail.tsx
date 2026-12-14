@@ -19,10 +19,12 @@ import { PageTitle } from "../components/page-title";
 import { TripStatusPill } from "../components/trip-status-pill";
 import { formatTripDates } from "../utils/trip-dates";
 import { Tags } from "./customers";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 /** One customer: contact, notes and tags, every trip with the agency, and "invite to a trip". */
 const CustomerPage: FC = () => {
-    const { agencyId = "", customerId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
+    const { customerId = "" } = useParams();
     const navigate = useNavigate();
     const agency = useAgency(agencyId);
     const customer = useCustomer(agencyId, customerId);
@@ -34,7 +36,7 @@ const CustomerPage: FC = () => {
 
     if (customer.isPending) return <PageSkeleton />;
     if (!customer.data) {
-        if (customer.error instanceof ApiError && customer.error.status === 404) return <Navigate to={Routes.agency.customers(agencyId)} replace />;
+        if (customer.error instanceof ApiError && customer.error.status === 404) return <Navigate to={Routes.console.customers} replace />;
         return <EmptyState icon={Contact} title="Couldn't open this customer" description={customer.error?.message} action={<Button onClick={() => void customer.refetch()}>Retry</Button>} />;
     }
     const c = customer.data;
@@ -44,7 +46,7 @@ const CustomerPage: FC = () => {
         <>
             <PageTitle
                 title={c.name ?? c.email ?? c.phone ?? "Customer"}
-                back={{ to: Routes.agency.customers(agencyId), label: "Customers" }}
+                back={{ to: Routes.console.customers, label: "Customers" }}
                 subtitle={`${c.has_account ? "Has a TripMe account" : "No TripMe account yet"} · customer since ${formatDate(new Date(c.created_at), { month: "short", year: "numeric" })}`}
                 actions={
                     <>
@@ -91,7 +93,7 @@ const CustomerPage: FC = () => {
                         <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
                             {c.trips.map((t) => (
                                 <li key={`${t.trip_id}-${t.group_id}`}>
-                                    <Link to={Routes.agency.agency_trip(agencyId, t.trip_id)} className="flex items-center gap-3 p-3 hover:bg-surface-soft">
+                                    <Link to={Routes.console.trip(t.trip_id)} className="flex items-center gap-3 p-3 hover:bg-surface-soft">
                                         <div className="min-w-0 flex-1">
                                             <div className="truncate font-semibold">{t.name}</div>
                                             <div className="truncate text-[13px] text-muted-text">
@@ -119,7 +121,7 @@ const CustomerPage: FC = () => {
                 confirmText="Delete"
                 variant="destructive"
                 isLoading={remove.isPending}
-                onConfirm={() => remove.mutate(c.id, { onSuccess: () => navigate(Routes.agency.customers(agencyId), { replace: true }) })}
+                onConfirm={() => remove.mutate(c.id, { onSuccess: () => navigate(Routes.console.customers, { replace: true }) })}
             />
         </>
     );

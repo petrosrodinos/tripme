@@ -16,7 +16,7 @@ const KIND = {
 } as const;
 
 /** One alert with what to do about it: call, open the map, swap the plan, mark handled. */
-export const AlertCard: FC<{ alert: TripAlert; agencyId: string; showTrip?: boolean }> = ({ alert: a, agencyId, showTrip = true }) => {
+export const AlertCard: FC<{ alert: TripAlert; showTrip?: boolean }> = ({ alert: a, showTrip = true }) => {
     const action = useAlertAction();
     const k = KIND[a.kind];
     const open = !a.resolved_at;
@@ -34,7 +34,7 @@ export const AlertCard: FC<{ alert: TripAlert; agencyId: string; showTrip?: bool
                         <span className="font-semibold text-ink">{k.label}</span>
                         <span>· {formatAgo(a.created_at)}</span>
                         {showTrip && (
-                            <Link to={Routes.agency.agency_trip(agencyId, a.trip.id)} className="truncate hover:underline">
+                            <Link to={Routes.console.trip(a.trip.id)} className="truncate hover:underline">
                                 · {a.trip.name}
                                 {a.group ? ` / ${a.group.name}` : ""}
                             </Link>

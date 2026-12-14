@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FC } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate, useParams } from "react-router-dom";
 import { Building2, ImageUp, LogOut, Palette, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { DEFAULT_PHONE_COUNTRY, toE164 } from "@/lib/phone";
 import { Overline } from "@/components/ui/overline";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
@@ -16,24 +17,24 @@ import type { AgencyBranding } from "@/features/agency-workspace/interfaces/work
 import { brandingSchema, nullify, type BrandingFormValues } from "@/features/agency-workspace/validation-schemas/workspace.schema";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { useAuthStore } from "@/stores/auth";
-import { Routes } from "@/routes/routes";
 import { readableOn } from "@/lib/brand";
 import { AgencyFormDialog } from "../components/agency-form-dialog";
+import { DomainSetup } from "../components/domain-setup";
 import { PageTitle } from "../components/page-title";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 const defaults = (b?: AgencyBranding): BrandingFormValues => ({
     app_name: b?.app_name ?? "",
     brand_color: b?.brand_color ?? "",
     custom_domain: b?.custom_domain ?? "",
     website: b?.website ?? "",
-    support_phone: b?.support_phone ?? "",
+    support_phone: toE164(b?.support_phone),
     review_url: b?.review_url ?? "",
 });
 
 /** White-label (spec §12.9): the name, logo and colour travellers see, a custom domain, contact and review links. */
 const SettingsPage: FC = () => {
-    const { agencyId = "" } = useParams();
-    const navigate = useNavigate();
+    const agencyId = useConsoleAgencyId();
     const me = useAuthStore((s) => s.user?.id);
     const agency = useAgency(agencyId);
     const branding = useBranding(agencyId);
@@ -111,11 +112,11 @@ const SettingsPage: FC = () => {
                                             name="app_name"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>App name</FormLabel>
+                                                    <FormLabel>Agency name</FormLabel>
                                                     <FormControl>
                                                         <Input maxLength={40} placeholder={a.name} {...field} />
                                                     </FormControl>
-                                                    <FormDescription>Shown to your travellers instead of TripMe.</FormDescription>
+                                                    <FormDescription>The name your travellers see instead of TripMe. Empty: "{a.name}".</FormDescription>
                                                     <FormMessage />
                                                 </FormItem>
                                             )}
@@ -151,7 +152,7 @@ const SettingsPage: FC = () => {
                                                     <FormControl>
                                                         <Input placeholder="trips.youragency.com" inputMode="url" autoCapitalize="none" {...field} />
                                                     </FormControl>
-                                                    <FormDescription>Point a CNAME record at the TripMe app, then ask us to enable it. Travellers opening it see your brand, even before signing in.</FormDescription>
+                                                    <FormDescription>Travellers opening it see your brand, even before signing in. After you save, we show the DNS records to add below and check them for you.</FormDescription>
                                                     <FormMessage />
                                                 </FormItem>
                                             )}
@@ -176,7 +177,7 @@ const SettingsPage: FC = () => {
                                                 <FormItem>
                                                     <FormLabel>Support phone</FormLabel>
                                                     <FormControl>
-                                                        <Input placeholder="+30 210 123 4567" inputMode="tel" {...field} />
+                                                        <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} placeholder="Phone number" {...field} />
                                                     </FormControl>
                                                     <FormMessage />
                                                 </FormItem>
@@ -213,6 +214,11 @@ const SettingsPage: FC = () => {
                                 </fieldset>
                             </form>
                         </Form>
+                    )}
+                    {branding.data?.custom_domain && (
+                        <div className="mt-4">
+                            <DomainSetup agencyId={agencyId} canCheck={isOwner} />
+                        </div>
                     )}
                 </div>
 
@@ -269,7 +275,7 @@ const SettingsPage: FC = () => {
                 confirmText="Leave"
                 variant="destructive"
                 isLoading={removeStaff.isPending}
-                onConfirm={() => me && removeStaff.mutate({ id: a.id, userId: me }, { onSuccess: () => navigate(Routes.agency.root, { replace: true }) })}
+                onConfirm={() => me && removeStaff.mutate({ id: a.id, userId: me })}
             />
             <ConfirmationDialog
                 isOpen={confirm === "delete"}
@@ -279,7 +285,7 @@ const SettingsPage: FC = () => {
                 confirmText="Delete agency"
                 variant="destructive"
                 isLoading={deleteAgency.isPending}
-                onConfirm={() => deleteAgency.mutate(a.id, { onSuccess: () => navigate(Routes.agency.root, { replace: true }) })}
+                onConfirm={() => deleteAgency.mutate(a.id)}
             />
         </>
     );

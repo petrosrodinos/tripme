@@ -56,7 +56,7 @@ export default function SignInPage() {
                                     </Link>
                                 </div>
                                 <FormControl>
-                                    <PasswordInput autoComplete="current-password" {...field} />
+                                    <PasswordInput autoComplete="current-password" placeholder="Your password" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

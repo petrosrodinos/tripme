@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Contact, Download, Repeat, Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,12 +18,13 @@ import { cn } from "@/lib/utils";
 import { CustomerDialog } from "../components/customer-dialog";
 import { PageTitle } from "../components/page-title";
 import { TripStatusPill } from "../components/trip-status-pill";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 const ALL = "__all";
 
 /** The agency's customers (CRM): everyone it invited to a trip, plus those added by hand. */
 const CustomersPage: FC = () => {
-    const { agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
     const navigate = useNavigate();
     const [q, setQ] = useState("");
     const [tag, setTag] = useState(ALL);
@@ -133,7 +134,7 @@ const CustomersPage: FC = () => {
                     <ul className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline md:hidden">
                         {data!.data.map((c) => (
                             <li key={c.id}>
-                                <Link to={Routes.agency.customer(agencyId, c.id)} className="flex flex-col gap-0.5 p-3 hover:bg-surface-soft">
+                                <Link to={Routes.console.customer(c.id)} className="flex flex-col gap-0.5 p-3 hover:bg-surface-soft">
                                     <span className="font-semibold">{c.name ?? c.email ?? c.phone}</span>
                                     <span className="truncate text-[13px] text-muted-text">{[c.email, c.phone].filter(Boolean).join(" · ")}</span>
                                     <span className="text-[13px] text-muted-text">
@@ -159,9 +160,9 @@ const CustomersPage: FC = () => {
                             </TableHeader>
                             <TableBody>
                                 {data!.data.map((c) => (
-                                    <TableRow key={c.id} className="cursor-pointer" onClick={() => navigate(Routes.agency.customer(agencyId, c.id))}>
+                                    <TableRow key={c.id} className="cursor-pointer" onClick={() => navigate(Routes.console.customer(c.id))}>
                                         <TableCell className="font-medium">
-                                            <Link to={Routes.agency.customer(agencyId, c.id)} className="hover:underline" onClick={(e) => e.stopPropagation()}>
+                                            <Link to={Routes.console.customer(c.id)} className="hover:underline" onClick={(e) => e.stopPropagation()}>
                                                 {c.name ?? "—"}
                                             </Link>
                                             {!c.has_account && <span className="block text-[12px] text-muted-text">No TripMe account yet</span>}
@@ -207,7 +208,7 @@ const CustomersPage: FC = () => {
                 </>
             )}
 
-            <CustomerDialog open={addOpen} onOpenChange={setAddOpen} agencyId={agencyId} onSaved={(c) => navigate(Routes.agency.customer(agencyId, c.id))} />
+            <CustomerDialog open={addOpen} onOpenChange={setAddOpen} agencyId={agencyId} onSaved={(c) => navigate(Routes.console.customer(c.id))} />
         </>
     );
 };

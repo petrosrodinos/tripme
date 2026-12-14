@@ -80,6 +80,21 @@ export const Limits = {
     weather: { cacheTtlMs: 30 * 60 * 1000, gridCellMeters: 10000 },
     /** Agency edition (spec §12.7). */
     agency: {
+        /** Custom domain polling (CustomDomainService): DNS changes show within minutes to hours. */
+        customDomain: {
+            /** Right after the domain is entered: every minute for an hour… */
+            freshForMs: 60 * 60 * 1000,
+            freshIntervalMs: 60 * 1000,
+            /** …then every 10 minutes for 3 days… */
+            patientForMs: 3 * 24 * 60 * 60 * 1000,
+            patientIntervalMs: 10 * 60 * 1000,
+            /** …then every 6 hours (the "Check now" button checks at once). */
+            slowIntervalMs: 6 * 60 * 60 * 1000,
+            /** A live domain is re-checked this often (records removed, certificate lost). */
+            activeRecheckMs: 6 * 60 * 60 * 1000,
+            /** Domains checked per cron run (each check is a few DNS lookups and an HTTPS probe). */
+            perRun: 20,
+        },
         nameMax: 80,
         tripNameMax: 80,
         /** Agencies a user can own or work for. */

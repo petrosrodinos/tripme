@@ -1,5 +1,4 @@
 import { useState, type FC } from "react";
-import { useParams } from "react-router-dom";
 import { Copy, UserMinus, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,12 +13,13 @@ import { formatAgo } from "@/lib/format";
 import { copyInviteLink } from "@/pages/groups/utils/share";
 import { PageTitle } from "../components/page-title";
 import { StaffDialog } from "../components/staff-dialog";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 type Confirm = { kind: "remove"; staff: AgencyStaff } | { kind: "revoke"; invite: AgencyInvite };
 
 /** The agency's owners and guides, and invites to people without an account yet. Owners manage it. */
 const TeamPage: FC = () => {
-    const { agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
     const me = useAuthStore((s) => s.user?.id);
     const agency = useAgency(agencyId);
     usePageMetadata({ title: "Team" });

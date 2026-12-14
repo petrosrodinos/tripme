@@ -34,7 +34,7 @@ export default function ResetPasswordPage() {
                             <FormItem>
                                 <FormLabel>New password</FormLabel>
                                 <FormControl>
-                                    <PasswordInput autoComplete="new-password" {...field} />
+                                    <PasswordInput autoComplete="new-password" placeholder="At least 8 characters" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
                             <FormItem>
                                 <FormLabel>Confirm password</FormLabel>
                                 <FormControl>
-                                    <PasswordInput autoComplete="new-password" {...field} />
+                                    <PasswordInput autoComplete="new-password" placeholder="The new password again" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

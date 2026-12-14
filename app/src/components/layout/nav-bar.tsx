@@ -97,7 +97,7 @@ const AccountMenu: FC<{ initial: string; name: string | null; email: string | nu
                     <DropdownMenuItem onSelect={() => navigate(Routes.groups.root)}>
                         <Users /> Travel groups
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate(Routes.agency.root)}>
+                    <DropdownMenuItem onSelect={() => navigate(Routes.console.root)}>
                         <Building2 /> Agency console
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => navigate(Routes.profile.offline)}>

@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ApiError } from "@/config/api/axios";
-import { useAgency, useDeleteTrip, useTrip } from "@/features/agencies/hooks/use-agencies";
+import { useActiveAgency, useAgency, useDeleteTrip, useSwitchAgency, useTrip } from "@/features/agencies/hooks/use-agencies";
 import { OrgRoles, type TripGroup } from "@/features/agencies/interfaces/agencies.interfaces";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,7 @@ import { AnnouncementsTab } from "../components/trip/announcements-tab";
 import { ItineraryTab } from "../components/trip/itinerary-tab";
 import { RecapTab } from "../components/trip/recap-tab";
 import { SafetyTab } from "../components/trip/safety-tab";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 const TABS = [
     { id: "groups", label: "Groups", icon: Users },
@@ -37,7 +38,8 @@ type Tab = (typeof TABS)[number]["id"];
 
 /** One trip, in tabs: groups (travellers, headcount, invites), itinerary, announcements, safety, AI notes and the recap. */
 const TripPage: FC = () => {
-    const { tripId = "", agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
+    const { tripId = "" } = useParams();
     const navigate = useNavigate();
     const [params, setParams] = useSearchParams();
     const tab: Tab = TABS.some((t) => t.id === params.get("tab")) ? (params.get("tab") as Tab) : "groups";
@@ -67,15 +69,23 @@ const TripPage: FC = () => {
         else if (!selected || !groups.some((g) => g.id === selected)) setSelected(groups[0].id);
     }, [groups, selected]);
 
+    // Open a trip in its own agency: switch the console when the trip belongs to another of mine.
+    const { agencies } = useActiveAgency();
+    const switchAgency = useSwitchAgency();
+    const tripAgency = trip.data?.organization.id;
+    useEffect(() => {
+        if (tripAgency && tripAgency !== agencyId && agencies.some((x) => x.id === tripAgency)) switchAgency(tripAgency);
+    }, [tripAgency, agencyId, agencies, switchAgency]);
+
     if (trip.isPending) return <PageSkeleton />;
     if (!trip.data) {
-        if (trip.error instanceof ApiError && trip.error.status === 404) return <Navigate to={Routes.agency.root} replace />;
+        if (trip.error instanceof ApiError && trip.error.status === 404) return <Navigate to={Routes.console.root} replace />;
         return <EmptyState icon={Users} title="Couldn't open this trip" description={trip.error?.message} action={<Button onClick={() => void trip.refetch()}>Retry</Button>} />;
     }
 
     const t = trip.data;
-    // A trip opened under another agency's address: move to its own.
-    if (t.organization.id !== agencyId) return <Navigate to={`${Routes.agency.agency_trip(t.organization.id, t.id)}${tab === "groups" ? "" : `?tab=${tab}`}`} replace />;
+    // A trip of another of my agencies (a link, a notification): the effect above switches the console to it.
+    if (t.organization.id !== agencyId && agencies.some((x) => x.id === t.organization.id)) return <PageSkeleton />;
     const current = groups.find((g) => g.id === selected) ?? null;
     const addGroup = () => setGroupDialog({ open: true, group: null });
 
@@ -83,7 +93,7 @@ const TripPage: FC = () => {
         <>
             <PageTitle
                 title={t.name}
-                back={{ to: Routes.agency.trips(t.organization.id), label: "Trips" }}
+                back={{ to: Routes.console.trips, label: "Trips" }}
                 subtitle={
                     <span className="flex flex-wrap items-center gap-2">
                         <TripStatusPill status={t.status} />
@@ -211,7 +221,7 @@ const TripPage: FC = () => {
                         confirmText="Delete trip"
                         variant="destructive"
                         isLoading={deleteTrip.isPending}
-                        onConfirm={() => deleteTrip.mutate(t.id, { onSuccess: () => navigate(Routes.agency.trips(t.organization.id), { replace: true }) })}
+                        onConfirm={() => deleteTrip.mutate(t.id, { onSuccess: () => navigate(Routes.console.trips, { replace: true }) })}
                     />
                 </>
             )}

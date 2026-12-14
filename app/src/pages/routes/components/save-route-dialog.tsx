@@ -59,7 +59,7 @@ export const SaveRouteDialog: FC<SaveRouteDialogProps> = ({ open, onOpenChange, 
                                     <FormItem>
                                         <FormLabel>Name</FormLabel>
                                         <FormControl>
-                                            <Input {...field} autoComplete="off" maxLength={100} />
+                                            <Input {...field} autoComplete="off" maxLength={100} placeholder="e.g. Old town walk" />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>

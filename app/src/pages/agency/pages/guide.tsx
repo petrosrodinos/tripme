@@ -1,12 +1,12 @@
 import type { FC } from "react";
-import { useParams } from "react-router-dom";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { KnowledgeList } from "../components/knowledge-list";
 import { PageTitle } from "../components/page-title";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 /** The AI guide's agency-wide knowledge (spec §12.9). Trip-specific notes live on each trip. */
 const GuidePage: FC = () => {
-    const { agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
     usePageMetadata({ title: "AI guide" });
     return (
         <>

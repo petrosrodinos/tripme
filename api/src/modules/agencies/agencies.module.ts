@@ -13,6 +13,7 @@ import { TripsController } from './trips.controller';
 import { AgenciesService } from './services/agencies.service';
 import { AnnouncementsService } from './services/announcements.service';
 import { BrandingService } from './services/branding.service';
+import { CustomDomainService } from './services/custom-domain.service';
 import { CustomersService } from './services/customers.service';
 import { EmergencyCardsService } from './services/emergency-cards.service';
 import { ItineraryService } from './services/itinerary.service';
@@ -36,6 +37,7 @@ import { TripsService } from './services/trips.service';
         CustomersService,
         OverviewService,
         BrandingService,
+        CustomDomainService,
         KnowledgeService,
         ItineraryService,
         AnnouncementsService,

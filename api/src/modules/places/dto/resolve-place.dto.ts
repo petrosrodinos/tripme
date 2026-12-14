@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class ResolvePlaceDto {
     @ApiProperty({ description: 'Google place id from an autocomplete suggestion' })
@@ -12,4 +12,11 @@ export class ResolvePlaceDto {
     @IsString()
     @MaxLength(5)
     lang?: string;
+}
+
+export class LookupAddressDto extends ResolvePlaceDto {
+    @ApiProperty({ required: false, description: "Also return the address in the country's own language" })
+    @IsOptional()
+    @IsBoolean()
+    local?: boolean;
 }

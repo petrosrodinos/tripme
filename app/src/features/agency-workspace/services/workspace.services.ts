@@ -3,6 +3,7 @@ import { ApiRoutes } from "@/config/api/routes";
 import type { Paginated, TripDetail } from "@/features/agencies/interfaces/agencies.interfaces";
 import type {
     AgencyBranding,
+    CustomDomainSetup,
     AgencyOverview,
     AlertStatus,
     Announcement,
@@ -55,6 +56,8 @@ export const exportCustomers = (agencyId: string) => call<string>(() => axiosIns
 // Branding
 export const getBranding = (agencyId: string) => call<AgencyBranding>(() => axiosInstance.get(R.branding(agencyId)), "Couldn't load the branding.");
 export const updateBranding = (agencyId: string, input: BrandingInput) => call<AgencyBranding>(() => axiosInstance.patch(R.branding(agencyId), input), "Couldn't save the branding.");
+export const getDomainSetup = (agencyId: string) => call<CustomDomainSetup>(() => axiosInstance.get(R.branding_domain(agencyId)), "Couldn't load the domain setup.");
+export const checkDomain = (agencyId: string) => call<CustomDomainSetup>(() => axiosInstance.post(R.branding_domain_check(agencyId)), "Couldn't check the domain.");
 export const uploadLogo = (agencyId: string, file: File) => {
     const form = new FormData();
     form.append("logo", file);

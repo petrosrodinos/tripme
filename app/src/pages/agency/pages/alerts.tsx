@@ -1,5 +1,4 @@
 import { useState, type FC } from "react";
-import { useParams } from "react-router-dom";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,10 +9,11 @@ import type { AlertStatus } from "@/features/agency-workspace/interfaces/workspa
 import { usePageMetadata } from "@/hooks/use-page-metadata";
 import { AlertCard } from "../components/alert-card";
 import { PageTitle } from "../components/page-title";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 /** SOS, travellers away from their group, missed meeting points and rain on the plan, across trips (spec §12.10). */
 const AlertsPage: FC = () => {
-    const { agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
     const [status, setStatus] = useState<AlertStatus>("open");
     const alerts = useAgencyAlerts(agencyId, status);
     usePageMetadata({ title: "Alerts" });
@@ -50,7 +50,7 @@ const AlertsPage: FC = () => {
             ) : (
                 <div className="flex flex-col gap-3">
                     {alerts.data.data.map((a) => (
-                        <AlertCard key={a.id} alert={a} agencyId={agencyId} />
+                        <AlertCard key={a.id} alert={a} />
                     ))}
                     {alerts.data.pagination.total > alerts.data.data.length && <p className="text-center text-[13px] text-muted-text">Showing the latest {alerts.data.data.length} of {alerts.data.pagination.total}.</p>}
                 </div>

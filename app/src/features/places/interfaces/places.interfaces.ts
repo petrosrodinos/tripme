@@ -200,6 +200,18 @@ export interface ResolvedPlace {
     google_place_id: string;
 }
 
+/** A place picked in a form (itinerary entry, partner place): what the agency stores. */
+export interface PlaceAddress {
+    google_place_id: string;
+    name: string;
+    address: string | null;
+    lat: number;
+    lng: number;
+    country_code: string | null;
+    /** The address in the country's own language (asked with `local`); null when unknown. */
+    local_address: string | null;
+}
+
 export interface IdentifyResult {
     result: "match" | "possible" | "none";
     confidence: number;

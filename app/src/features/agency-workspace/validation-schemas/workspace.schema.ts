@@ -1,3 +1,4 @@
+import { isValidPhoneNumber } from "react-phone-number-input";
 import { z } from "zod";
 
 const optionalUrl = z
@@ -5,10 +6,21 @@ const optionalUrl = z
     .trim()
     .max(500)
     .refine((v) => !v || /^https?:\/\/\S+\.\S+/.test(v), "Enter a full link (https://…)");
+/** Optional phone from the shared phone input (E.164, e.g. +302101234567); empty = none. */
 const optionalPhone = z
     .string()
     .trim()
-    .refine((v) => !v || /^\+?[\d\s()-]{7,20}$/.test(v), "Enter the phone in international format, e.g. +30 210 123 4567");
+    .refine((v) => !v || isValidPhoneNumber(v), "Enter a valid phone number");
+
+/** A place picked with the shared Places field (components/places/place-autocomplete). */
+const pickedPlace = z.object({
+    name: z.string().max(200),
+    address: z.string().max(300).nullable(),
+    lat: z.number().min(-90).max(90).nullable(),
+    lng: z.number().min(-180).max(180).nullable(),
+    google_place_id: z.string().nullable(),
+    local_address: z.string().nullable().optional(),
+});
 
 export const brandingSchema = z.object({
     app_name: z.string().trim().max(40, "At most 40 characters"),
@@ -65,27 +77,13 @@ export const itinerarySchema = z
         title: z.string().trim().min(1, "Give the entry a title").max(120),
         notes: z.string().max(2000),
         group_id: z.string(),
-        place_name: z.string().trim().max(120),
-        address: z.string().trim().max(200),
-        local_address: z.string().trim().max(200),
-        coords: z
-            .string()
-            .trim()
-            .refine((v) => !v || parseCoords(v) !== null, "Paste coordinates like 35.3387, 25.1442"),
+        place: pickedPlace.nullable(),
+        local_address: z.string().trim().max(300, "At most 300 characters"),
         outdoor: z.boolean(),
         notify: z.boolean(),
     })
     .refine((v) => !v.start_time || !v.end_time || v.end_time >= v.start_time, { message: "Ends before it starts", path: ["end_time"] });
 export type ItineraryFormValues = z.infer<typeof itinerarySchema>;
-
-/** "35.3387, 25.1442" (or a Google Maps link with @lat,lng) → { lat, lng } */
-export function parseCoords(v: string): { lat: number; lng: number } | null {
-    const m = v.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
-    if (!m) return null;
-    const lat = Number(m[1]);
-    const lng = Number(m[2]);
-    return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
-}
 
 export const partnerSchema = z.object({
     name: z.string().trim().min(1, "Name the place").max(120),
@@ -93,12 +91,7 @@ export const partnerSchema = z.object({
     description: z.string().max(500, "At most 500 characters"),
     price_text: z.string().trim().max(60),
     booking_url: optionalUrl,
-    coords: z
-        .string()
-        .trim()
-        .min(1, "Where is it? Paste coordinates like 35.3387, 25.1442")
-        .refine((v) => parseCoords(v) !== null, "Paste coordinates like 35.3387, 25.1442"),
-    address: z.string().trim().max(200),
+    place: pickedPlace.nullable().refine((v) => v != null && v.lat != null && v.lng != null, "Search the place or its address and pick it"),
     trip_id: z.string(),
     active: z.boolean(),
 });

@@ -235,7 +235,7 @@ export default function GroupDetailPage() {
                         </Button>
                     )}
                     {canInvite && (
-                        <Button className="flex-1" onClick={() => (isTrip ? navigate(Routes.agency.trip(g.trip!.id)) : setInviteOpen(true))} disabled={!online}>
+                        <Button className="flex-1" onClick={() => (isTrip ? navigate(Routes.console.trip(g.trip!.id)) : setInviteOpen(true))} disabled={!online}>
                             <UserPlus /> {isTrip ? "Travellers" : "Invite"}
                         </Button>
                     )}

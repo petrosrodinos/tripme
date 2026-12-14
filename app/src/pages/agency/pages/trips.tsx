@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { CalendarPlus, Map as MapIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,10 +13,11 @@ import { Routes } from "@/routes/routes";
 import { PageTitle } from "../components/page-title";
 import { TripCard } from "../components/trip-card";
 import { TripFormDialog } from "../components/trip-form-dialog";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 /** All the agency's trips, by status. Owners create trips. */
 const TripsPage: FC = () => {
-    const { agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
     const navigate = useNavigate();
     const agency = useAgency(agencyId);
     const [when, setWhen] = useState<TripFilter>("all");
@@ -64,12 +65,12 @@ const TripsPage: FC = () => {
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {trips.data.data.map((t) => (
                         <li key={t.id}>
-                            <TripCard agencyId={agencyId} trip={t} />
+                            <TripCard trip={t} />
                         </li>
                     ))}
                 </ul>
             )}
-            <TripFormDialog open={tripOpen} onOpenChange={setTripOpen} agencyId={agencyId} onCreated={(t) => navigate(Routes.agency.agency_trip(agencyId, t.id))} />
+            <TripFormDialog open={tripOpen} onOpenChange={setTripOpen} agencyId={agencyId} onCreated={(t) => navigate(Routes.console.trip(t.id))} />
         </>
     );
 };

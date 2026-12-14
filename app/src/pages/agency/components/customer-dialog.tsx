@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { DEFAULT_PHONE_COUNTRY, toE164 } from "@/lib/phone";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -20,7 +22,7 @@ interface Props {
     onSaved?: (c: CustomerDetail) => void;
 }
 
-const defaults = (c?: CustomerDetail | null): CustomerFormValues => ({ name: c?.name ?? "", email: c?.email ?? "", phone: c?.phone ?? "", notes: c?.notes ?? "", tags: c?.tags.join(", ") ?? "" });
+const defaults = (c?: CustomerDetail | null): CustomerFormValues => ({ name: c?.name ?? "", email: c?.email ?? "", phone: toE164(c?.phone), notes: c?.notes ?? "", tags: c?.tags.join(", ") ?? "" });
 
 export const CustomerDialog: FC<Props> = ({ open, onOpenChange, agencyId, customer, onSaved }) => {
     const save = useSaveCustomer(agencyId);
@@ -60,7 +62,7 @@ export const CustomerDialog: FC<Props> = ({ open, onOpenChange, agencyId, custom
                                     <FormItem>
                                         <FormLabel>Name</FormLabel>
                                         <FormControl>
-                                            <Input autoFocus maxLength={80} {...field} />
+                                            <Input autoFocus maxLength={80} placeholder="Maria Papadopoulou" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -74,7 +76,7 @@ export const CustomerDialog: FC<Props> = ({ open, onOpenChange, agencyId, custom
                                         <FormItem>
                                             <FormLabel>Email</FormLabel>
                                             <FormControl>
-                                                <Input type="email" inputMode="email" autoComplete="off" {...field} />
+                                                <Input type="email" inputMode="email" autoComplete="off" placeholder="maria@example.com" {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -87,7 +89,7 @@ export const CustomerDialog: FC<Props> = ({ open, onOpenChange, agencyId, custom
                                         <FormItem>
                                             <FormLabel>Phone</FormLabel>
                                             <FormControl>
-                                                <Input inputMode="tel" autoComplete="off" placeholder="+30 69…" {...field} />
+                                                <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="off" placeholder="Phone number" {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>

@@ -11,6 +11,7 @@ export const overviewKey = (agencyId: string) => [WS, "overview", agencyId] as c
 export const customersKey = (agencyId: string) => [WS, "customers", agencyId] as const;
 export const customerKey = (agencyId: string, id: string) => [WS, "customers", agencyId, "one", id] as const;
 export const brandingKey = (agencyId: string) => [WS, "branding", agencyId] as const;
+export const domainKey = (agencyId: string) => [WS, "domain", agencyId] as const;
 export const knowledgeKey = (agencyId: string, tripId?: string) => [WS, "knowledge", agencyId, tripId ?? "agency"] as const;
 export const partnersKey = (agencyId: string) => [WS, "partners", agencyId] as const;
 export const requestsKey = (agencyId: string) => [WS, "requests", agencyId] as const;
@@ -83,13 +84,38 @@ const useStoreBranding = (agencyId: string) => {
 };
 
 export const useUpdateBranding = (agencyId: string) => {
+    const qc = useQueryClient();
     const store = useStoreBranding(agencyId);
     return useMutation({
         mutationFn: (input: BrandingInput) => api.updateBranding(agencyId, input),
         onSuccess: (b) => {
             store(b);
+            // A new domain starts verification over (the API checks it at once).
+            void qc.invalidateQueries({ queryKey: domainKey(agencyId) });
             saved("Branding saved");
         },
+    });
+};
+
+/**
+ * The custom domain's DNS setup. The API polls DNS by itself; while the domain isn't live this re-reads
+ * the status every 20 s, so the page turns green without a reload.
+ */
+export const useDomainSetup = (agencyId: string) =>
+    useQuery({
+        queryKey: domainKey(agencyId),
+        queryFn: () => api.getDomainSetup(agencyId),
+        enabled: !!agencyId,
+        refetchInterval: (q) => (q.state.data && ["pending", "connecting"].includes(q.state.data.status) ? 20_000 : false),
+        refetchIntervalInBackground: false,
+    });
+
+export const useCheckDomain = (agencyId: string) => {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: () => api.checkDomain(agencyId),
+        onSuccess: (d) => qc.setQueryData(domainKey(agencyId), d),
+        onError: errorToast("Could not check the domain"),
     });
 };
 

@@ -7,13 +7,14 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PlaceAutocomplete } from "@/components/places/place-autocomplete";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import UnsavedChangesDialog from "@/components/ui/unsaved-changes-dialog";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useTrips } from "@/features/agencies/hooks/use-agencies";
 import { useSavePartner } from "@/features/agency-workspace/hooks/use-workspace";
 import { PartnerCategories, type Partner } from "@/features/agency-workspace/interfaces/workspace.interfaces";
-import { parseCoords, partnerSchema, type PartnerFormValues } from "@/features/agency-workspace/validation-schemas/workspace.schema";
+import { partnerSchema, type PartnerFormValues } from "@/features/agency-workspace/validation-schemas/workspace.schema";
 import { partnerCategoryLabel } from "../utils/labels";
 
 const ALL_TRIPS = "__all";
@@ -24,8 +25,7 @@ const defaults = (p?: Partner | null): PartnerFormValues => ({
     description: p?.description ?? "",
     price_text: p?.price_text ?? "",
     booking_url: p?.booking_url ?? "",
-    coords: p ? `${p.lat}, ${p.lng}` : "",
-    address: p?.address ?? "",
+    place: p ? { name: p.name, address: p.address, lat: p.lat, lng: p.lng, google_place_id: null } : null,
     trip_id: p?.trip_id ?? ALL_TRIPS,
     active: p?.active ?? true,
 });
@@ -41,7 +41,7 @@ export const PartnerDialog: FC<{ agencyId: string; open: boolean; partner: Partn
     const { requestClose, dialogProps } = useUnsavedChangesGuard({ isDirty: form.formState.isDirty, disabled: save.isPending, onClose: () => onOpenChange(false) });
 
     const onSubmit = (v: PartnerFormValues) => {
-        const { lat, lng } = parseCoords(v.coords)!;
+        const place = v.place!;
         save.mutate(
             {
                 id: partner?.id,
@@ -51,9 +51,9 @@ export const PartnerDialog: FC<{ agencyId: string; open: boolean; partner: Partn
                     description: v.description.trim() || null,
                     price_text: v.price_text || null,
                     booking_url: v.booking_url || null,
-                    address: v.address || null,
-                    lat,
-                    lng,
+                    address: place.address?.slice(0, 300) || null,
+                    lat: place.lat!,
+                    lng: place.lng!,
                     trip_id: v.trip_id === ALL_TRIPS ? null : v.trip_id,
                     active: v.active,
                 },
@@ -153,27 +153,23 @@ export const PartnerDialog: FC<{ agencyId: string; open: boolean; partner: Partn
                             </div>
                             <FormField
                                 control={form.control}
-                                name="coords"
+                                name="place"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Location</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="35.3387, 25.1442" {...field} />
+                                            <PlaceAutocomplete
+                                                value={field.value}
+                                                onChange={(place) => {
+                                                    field.onChange(place);
+                                                    // A name to start from when there is none yet.
+                                                    if (place && !form.getValues("name").trim()) form.setValue("name", place.name.slice(0, 120), { shouldValidate: true, shouldDirty: true });
+                                                }}
+                                                placeholder="Search the place or its address"
+                                                label="Location"
+                                            />
                                         </FormControl>
-                                        <FormDescription>Coordinates, or a Google Maps link to the place.</FormDescription>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="address"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Address (optional)</FormLabel>
-                                        <FormControl>
-                                            <Input maxLength={200} {...field} />
-                                        </FormControl>
+                                        <FormDescription>Pick it from the list: we keep its address and map pin.</FormDescription>
                                         <FormMessage />
                                     </FormItem>
                                 )}

@@ -1,5 +1,4 @@
 import { useState, type FC } from "react";
-import { useParams } from "react-router-dom";
 import { Check, ExternalLink, Pencil, Plus, Store, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,10 +13,11 @@ import { cn } from "@/lib/utils";
 import { PageTitle } from "../components/page-title";
 import { PartnerDialog } from "../components/partner-dialog";
 import { partnerCategoryLabel, requestStatusLabel } from "../utils/labels";
+import { useConsoleAgencyId } from "../layout/console-context";
 
 /** Paid extras (spec §12.11): partner places on the travellers' map, and their booking requests. */
 const PartnersPage: FC = () => {
-    const { agencyId = "" } = useParams();
+    const agencyId = useConsoleAgencyId();
     const partners = usePartners(agencyId);
     const requests = usePartnerRequests(agencyId);
     const updateRequest = useUpdatePartnerRequest(agencyId);

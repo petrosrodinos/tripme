@@ -6,6 +6,7 @@ import type {
     LatLng,
     NearbyQuery,
     NearbyResponse,
+    PlaceAddress,
     PlaceDetails,
     ResolvedPlace,
     SearchResult,
@@ -68,6 +69,15 @@ export const resolvePlace = async (google_place_id: string, lang: string): Promi
         return response.data;
     } catch (error) {
         throw toApiError(error, "Couldn't open that place.");
+    }
+};
+
+export const lookupPlaceAddress = async (google_place_id: string, lang: string, local = false): Promise<PlaceAddress> => {
+    try {
+        const response = await axiosInstance.post(ApiRoutes.places.address, { google_place_id, lang, local });
+        return response.data;
+    } catch (error) {
+        throw toApiError(error, "Couldn't get that place's address.");
     }
 };
 

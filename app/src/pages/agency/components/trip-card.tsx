@@ -5,9 +5,9 @@ import { Routes } from "@/routes/routes";
 import { TripStatusPill } from "./trip-status-pill";
 import { formatTripDates } from "../utils/trip-dates";
 
-export const TripCard: FC<{ agencyId: string; trip: TripSummary }> = ({ agencyId, trip: t }) => (
+export const TripCard: FC<{ trip: TripSummary }> = ({ trip: t }) => (
     <Link
-        to={Routes.agency.agency_trip(agencyId, t.id)}
+        to={Routes.console.trip(t.id)}
         className="flex h-full flex-col gap-1.5 rounded-lg border border-hairline p-4 outline-none transition-colors hover:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary"
     >
         <span className="flex items-start justify-between gap-2">

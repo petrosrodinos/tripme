@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { GooglePlacesService } from '@/integrations/google/places/google-places.service';
+import { PlacesFieldMasks } from '@/integrations/google/config/google.config';
+import { countryLanguage } from '@/shared/config/countries/country-languages.config';
 import type { GooglePlace } from '@/integrations/google/interfaces/google.interfaces';
 import { categoryFromGoogleTypes } from '@/shared/config/categories/categories.config';
 import { Limits } from '@/shared/config/limits/limits.config';
@@ -64,5 +66,32 @@ export class PlaceSearchService {
         if (!g) throw new NotFoundException('Place not found');
         const [stored] = await this.store.persist([{ name: g.name, location: g.location, category: categoryFromGoogleTypes(g.primary_type, g.types), google: g }]);
         return { id: stored.id, name: stored.name, lat: stored.lat, lng: stored.lng, category: stored.category, google_place_id: googlePlaceId };
+    }
+
+    /**
+     * A place picked in a form (itinerary entry, partner place): its name, postal address and coordinates, and
+     * with `local` its address in the country's own language (hotel card for a taxi driver). Agencies store
+     * these as their own trip data. One small Google details call per language, cached.
+     */
+    async lookupAddress(googlePlaceId: string, rawLang: string, local: boolean) {
+        const language = normalizeLanguage(rawLang);
+        const fetch = (lang: string) => this.cache.wrap(`addr:${googlePlaceId}:${lang}`, Limits.google.detailsTtlMs, () => this.google.details(googlePlaceId, lang, PlacesFieldMasks.address));
+        const g = await fetch(language);
+        if (!g) throw new NotFoundException('Place not found');
+        let localAddress: string | null = null;
+        if (local) {
+            const own = countryLanguage(g.country_code);
+            if (own === language) localAddress = g.address ?? null;
+            else if (own) localAddress = (await fetch(own).catch(() => null))?.address ?? null;
+        }
+        return {
+            google_place_id: googlePlaceId,
+            name: g.name,
+            address: g.address ?? g.short_address ?? null,
+            lat: g.location.lat,
+            lng: g.location.lng,
+            country_code: g.country_code ?? null,
+            local_address: localAddress,
+        };
     }
 }

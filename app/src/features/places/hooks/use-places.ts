@@ -5,6 +5,7 @@ import {
     getNearbyPlaces,
     getPlaceDetails,
     identifyPlace,
+    lookupPlaceAddress,
     resolvePlace,
     searchPlaces,
     type IdentifyInput,
@@ -178,6 +179,13 @@ export const useResolvePlace = () => {
         },
     });
 };
+
+/** Name, address and coordinates of a suggestion picked in a form. */
+export const useLookupPlaceAddress = () =>
+    useMutation({
+        mutationFn: ({ googlePlaceId, lang, local }: { googlePlaceId: string; lang: string; local?: boolean }) => lookupPlaceAddress(googlePlaceId, lang, local),
+        onError: (error: Error) => toast({ title: "Couldn't use that place", description: error.message, variant: "error" }),
+    });
 
 export const useIdentifyPlace = () => {
     return useMutation({

@@ -10,6 +10,7 @@ import { ErrorCodes } from '@/shared/config/error-codes';
 import { Limits } from '@/shared/config/limits/limits.config';
 import { CacheService } from '@/shared/services/cache/cache.service';
 import { AgenciesService } from './agencies.service';
+import { CustomDomainService, DomainStatuses } from './custom-domain.service';
 import type { UpdateBrandingDto } from '../dto/workspace.dto';
 import type { AgencyBranding } from '../interfaces/workspace.interface';
 
@@ -48,6 +49,7 @@ export class BrandingService {
         private readonly agencies: AgenciesService,
         private readonly gcs: GcsService,
         private readonly cache: CacheService,
+        private readonly domains: CustomDomainService,
     ) {}
 
     async get(userId: string, orgId: string) {
@@ -57,18 +59,41 @@ export class BrandingService {
 
     async update(userId: string, orgId: string, dto: UpdateBrandingDto) {
         await this.agencies.assertOwner(orgId, userId);
+        const before = await this.prisma.organization.findUniqueOrThrow({ where: { id: orgId } });
+        const domain = dto.custom_domain === undefined ? undefined : dto.custom_domain ? cleanHost(dto.custom_domain) : null;
+        const domainChanged = domain !== undefined && domain !== before.custom_domain;
         try {
-            const org = await this.prisma.organization.update({
-                where: { id: orgId },
-                data: {
-                    app_name: dto.app_name,
-                    brand_color: dto.brand_color?.toLowerCase() ?? dto.brand_color,
-                    custom_domain: dto.custom_domain,
-                    website: dto.website,
-                    support_phone: dto.support_phone,
-                    review_url: dto.review_url,
-                },
+            const org = await this.prisma.$transaction(async (tx) => {
+                if (domainChanged && domain) {
+                    const holder = await tx.organization.findUnique({ where: { custom_domain: domain } });
+                    if (holder && holder.id !== orgId) {
+                        // Taken by an agency that proved it owns it; an unproven claim never served anything and
+                        // must not block the real owner (the TXT record decides).
+                        if (holder.custom_domain_verified_at) throw new ConflictException({ message: 'Another agency already uses this domain', code: ErrorCodes.Agencies.DOMAIN_TAKEN });
+                        await tx.organization.update({ where: { id: holder.id }, data: this.domainReset(null) });
+                        this.logger.warn(`Custom domain ${domain} moved from unverified agency ${holder.id} to ${orgId}`);
+                    }
+                }
+                return tx.organization.update({
+                    where: { id: orgId },
+                    data: {
+                        app_name: dto.app_name,
+                        brand_color: dto.brand_color?.toLowerCase() ?? dto.brand_color,
+                        website: dto.website,
+                        support_phone: dto.support_phone,
+                        review_url: dto.review_url,
+                        ...(domainChanged ? this.domainReset(domain ?? null) : {}),
+                    },
+                });
             });
+            if (domainChanged) {
+                if (before.custom_domain) {
+                    this.origins.delete(before.custom_domain);
+                    void this.domains.disconnect(before.custom_domain);
+                }
+                // Look at once: the records may already be in place.
+                if (domain) void this.domains.check(orgId).catch(() => undefined);
+            }
             return this.of(org);
         } catch (e) {
             if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -76,6 +101,38 @@ export class BrandingService {
             }
             throw e;
         }
+    }
+
+    /** A new (or no) custom domain: a new ownership token, and verification starts over. */
+    private domainReset(domain: string | null) {
+        return {
+            custom_domain: domain,
+            custom_domain_status: domain ? DomainStatuses.PENDING : DomainStatuses.NONE,
+            custom_domain_token: domain ? this.domains.newToken() : null,
+            custom_domain_set_at: domain ? new Date() : null,
+            custom_domain_checked_at: null,
+            custom_domain_verified_at: null,
+            custom_domain_check: Prisma.DbNull,
+        };
+    }
+
+    /** The custom domain's setup: DNS records to add and where verification stands. */
+    async domain(userId: string, orgId: string) {
+        await this.agencies.assertStaff(orgId, userId);
+        return this.domains.view(await this.prisma.organization.findUniqueOrThrow({ where: { id: orgId } }));
+    }
+
+    /** "Check now" (the API also polls by itself). */
+    async checkDomain(userId: string, orgId: string) {
+        await this.agencies.assertOwner(orgId, userId);
+        const org = await this.domains.check(orgId);
+        if (org.custom_domain) this.origins.delete(org.custom_domain);
+        return this.domains.view(org);
+    }
+
+    /** The agency serving this host: only once its domain is verified (ownership + DNS). */
+    private byVerifiedHost(host: string) {
+        return host ? this.prisma.organization.findFirst({ where: { custom_domain: host, custom_domain_verified_at: { not: null } } }) : Promise.resolve(null);
     }
 
     /** Logo: re-encoded to a 512 px PNG (SVG is rasterised), stored privately and served by signed URL. */
@@ -119,7 +176,7 @@ export class BrandingService {
         const host = cleanHost(url.hostname);
         const hit = this.origins.get(host);
         if (hit && hit.until > Date.now()) return hit.ok;
-        const ok = !!(await this.prisma.organization.findUnique({ where: { custom_domain: host }, select: { id: true } }).catch(() => null));
+        const ok = !!(await this.byVerifiedHost(host).catch(() => null));
         if (this.origins.size > 1000) this.origins.clear();
         this.origins.set(host, { ok, until: Date.now() + Limits.agency.customDomainCorsCacheMs });
         return ok;
@@ -127,9 +184,7 @@ export class BrandingService {
 
     /** Public: the agency serving the app on this host (custom domain), or null. */
     async byHost(host: string): Promise<AgencyBranding | null> {
-        const clean = cleanHost(host);
-        if (!clean) return null;
-        const org = await this.prisma.organization.findUnique({ where: { custom_domain: clean } });
+        const org = await this.byVerifiedHost(cleanHost(host));
         return org ? this.of(org) : null;
     }
 
@@ -140,7 +195,7 @@ export class BrandingService {
      */
     async manifest(host: string) {
         const clean = cleanHost(host);
-        const org = clean ? await this.prisma.organization.findUnique({ where: { custom_domain: clean } }) : null;
+        const org = await this.byVerifiedHost(clean);
         if (!org) return null;
         const name = org.app_name ?? org.name;
         const color = org.brand_color ?? DEFAULT_THEME;
@@ -176,7 +231,7 @@ export class BrandingService {
      */
     async icon(host: string, size: number): Promise<Buffer | null> {
         const clean = cleanHost(host);
-        const org = clean ? await this.prisma.organization.findUnique({ where: { custom_domain: clean } }) : null;
+        const org = await this.byVerifiedHost(clean);
         if (!org) return null;
         // 192 / 512 for the web manifest; 1024 for native store icons (scripts/native-brand.mjs).
         const px = size <= 192 ? 192 : size <= 512 ? 512 : 1024;

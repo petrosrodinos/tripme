@@ -128,6 +128,7 @@ export const DayPlanForm: FC<DayPlanFormProps> = ({ defaultValues, lang, near, l
                                 <FormControl>
                                     <input
                                         type="time"
+                                        placeholder="09:00"
                                         {...field}
                                         className="h-11 w-full rounded-md border border-hairline bg-canvas px-3 text-base text-ink tabular-nums focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/20"
                                     />
@@ -167,6 +168,7 @@ export const DayPlanForm: FC<DayPlanFormProps> = ({ defaultValues, lang, near, l
                                 <FormControl>
                                     <input
                                         type="time"
+                                        placeholder="09:00"
                                         {...field}
                                         className="h-11 w-full rounded-md border border-hairline bg-canvas px-3 text-base text-ink tabular-nums focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/20"
                                     />

@@ -154,7 +154,7 @@ export class PartnersService {
                 {
                     title: `Booking request · ${partner.name}`,
                     body: `${nameOf(row.user)} (${trip.name})${dto.note ? `: ${dto.note}` : ''}`,
-                    url: `/agency/${trip.org_uuid}/partners`,
+                    url: `/console/partners?agency=${trip.org_uuid}`,
                     tag: `partner-${row.id}`,
                 },
             )

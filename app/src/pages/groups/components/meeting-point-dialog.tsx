@@ -176,7 +176,7 @@ export const MeetingPointDialog: FC<MeetingPointDialogProps> = ({ open, onOpenCh
                                     <FormItem>
                                         <FormLabel>Meet at (optional)</FormLabel>
                                         <FormControl>
-                                            <Input type="datetime-local" {...field} value={field.value ?? ""} />
+                                            <Input type="datetime-local" placeholder="Pick a day and time" {...field} value={field.value ?? ""} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import { Routes } from "@/routes/routes";
+import { getAgencyStoreState, useAgencyStore } from "@/stores/agency";
 import { deleteGroup } from "@/features/groups/services/groups.services";
 import {
     acceptAgencyInvite,
@@ -35,6 +36,29 @@ const errorToast = (title: string) => (error: Error) => toast({ title, descripti
 
 export const useAgencies = () => useQuery({ queryKey: AGENCIES_KEY, queryFn: getAgencies, staleTime: 60_000 });
 
+/**
+ * The agency the console works in: the one saved in the cookie when I still belong to it, else my first.
+ * `agencies` is every agency I own or work for (the switcher).
+ */
+export const useActiveAgency = () => {
+    const agencies = useAgencies();
+    const activeId = useAgencyStore((s) => s.activeAgencyId);
+    const list = agencies.data ?? [];
+    const agency = list.find((a) => a.id === activeId) ?? list[0] ?? null;
+    return { agency, agencies: list, query: agencies };
+};
+
+/** Work in another agency; its pages are cached per agency id, so nothing needs clearing. */
+export const useSwitchAgency = () => useAgencyStore((s) => s.setActiveAgencyId);
+
+/** After leaving or deleting an agency: drop it from the switcher now and fall back to another. */
+const forgetAgency = (qc: ReturnType<typeof useQueryClient>, id: string) => {
+    qc.removeQueries({ queryKey: agencyKey(id) });
+    qc.setQueryData<{ id: string }[]>(AGENCIES_KEY, (list) => list?.filter((a) => a.id !== id));
+    if (getAgencyStoreState().activeAgencyId === id) getAgencyStoreState().setActiveAgencyId(null);
+    void qc.invalidateQueries({ queryKey: AGENCIES_KEY });
+};
+
 export const useAgency = (id: string) => useQuery({ queryKey: agencyKey(id), queryFn: () => getAgency(id), enabled: !!id, staleTime: 30_000 });
 
 export const useTrips = (agencyId: string, when: TripFilter) => useQuery({ queryKey: tripsKey(agencyId, when), queryFn: () => getTrips(agencyId, when), enabled: !!agencyId, staleTime: 30_000 });
@@ -59,12 +83,15 @@ const useStoreTrip = () => {
     };
 };
 
+/** Creates an agency and makes it the console's active one (once it is in the switcher). */
 export const useCreateAgency = () => {
-    const store = useStoreAgency();
+    const qc = useQueryClient();
     return useMutation({
         mutationFn: (name: string) => createAgency(name),
-        onSuccess: (agency) => {
-            store(agency);
+        onSuccess: async (agency) => {
+            qc.setQueryData(agencyKey(agency.id), agency);
+            await qc.refetchQueries({ queryKey: AGENCIES_KEY, exact: true });
+            getAgencyStoreState().setActiveAgencyId(agency.id);
             toast({ title: `${agency.name} is ready`, description: "Add your guides, then create your first trip.", duration: 3000 });
         },
         onError: errorToast("Could not create the agency"),
@@ -83,13 +110,15 @@ export const useRenameAgency = () => {
     });
 };
 
+/** Deletes the agency; the console moves to another agency's overview (or "create your agency"). */
 export const useDeleteAgency = () => {
     const qc = useQueryClient();
+    const navigate = useNavigate();
     return useMutation({
         mutationFn: (id: string) => deleteAgency(id),
         onSuccess: (_r, id) => {
-            qc.removeQueries({ queryKey: agencyKey(id) });
-            void qc.invalidateQueries({ queryKey: AGENCIES_KEY });
+            forgetAgency(qc, id);
+            navigate(Routes.console.root, { replace: true });
             void qc.invalidateQueries({ queryKey: TRIPS_KEY });
             toast({ title: "Agency deleted", duration: 2000 });
         },
@@ -121,16 +150,17 @@ export const useRevokeStaffInvite = () => {
     });
 };
 
-/** Join an agency from its invite link with the signed-in account; opens the agency. */
+/** Join an agency from its invite link with the signed-in account; opens it in the console. */
 export const useAcceptAgencyInvite = () => {
     const qc = useQueryClient();
     const navigate = useNavigate();
     return useMutation({
         mutationFn: ({ token }: { token: string; agencyName: string }) => acceptAgencyInvite(token),
-        onSuccess: ({ agency_id, already_member }, { agencyName }) => {
-            void qc.invalidateQueries({ queryKey: AGENCIES_KEY });
+        onSuccess: async ({ agency_id, already_member }, { agencyName }) => {
+            await qc.refetchQueries({ queryKey: AGENCIES_KEY, exact: true });
             toast({ title: already_member ? `You're already on ${agencyName}'s team` : `You joined ${agencyName}`, duration: 2500 });
-            navigate(Routes.agency.detail(agency_id), { replace: true });
+            getAgencyStoreState().setActiveAgencyId(agency_id);
+            navigate(Routes.console.root, { replace: true });
         },
         onError: errorToast("Could not accept the invite"),
     });
@@ -154,13 +184,14 @@ export const useUpdateStaff = () => {
 
 export const useRemoveStaff = () => {
     const qc = useQueryClient();
+    const navigate = useNavigate();
     const store = useStoreAgency();
     return useMutation({
         mutationFn: ({ id, userId }: { id: string; userId: string }) => removeStaff(id, userId),
         onSuccess: (r, { id }) => {
             if ("left" in r) {
-                qc.removeQueries({ queryKey: agencyKey(id) });
-                void qc.invalidateQueries({ queryKey: AGENCIES_KEY });
+                forgetAgency(qc, id);
+                navigate(Routes.console.root, { replace: true });
                 toast({ title: "You left the agency", duration: 2000 });
             } else {
                 store(r);

@@ -51,7 +51,7 @@ export const DeleteAccountDialog: FC<DeleteAccountDialogProps> = ({ open, onOpen
                                     <FormItem>
                                         <FormLabel>Your password</FormLabel>
                                         <FormControl>
-                                            <PasswordInput autoComplete="current-password" {...field} />
+                                            <PasswordInput autoComplete="current-password" placeholder="Your password" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -66,7 +66,7 @@ export const DeleteAccountDialog: FC<DeleteAccountDialogProps> = ({ open, onOpen
                                             Type <b>{DELETE_CONFIRMATION_WORD}</b> to confirm
                                         </FormLabel>
                                         <FormControl>
-                                            <Input autoComplete="off" autoCapitalize="characters" spellCheck={false} {...field} />
+                                            <Input autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder={DELETE_CONFIRMATION_WORD} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>

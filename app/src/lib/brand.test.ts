@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readableOn, shade, tint } from "./brand";
-import { parseCoords, parseTags, brandingSchema, itinerarySchema } from "@/features/agency-workspace/validation-schemas/workspace.schema";
+import { parseTags, brandingSchema, itinerarySchema, partnerSchema } from "@/features/agency-workspace/validation-schemas/workspace.schema";
 import { formatTripDay, tripDays } from "@/pages/agency/utils/trip-dates";
 
 describe("brand colours", () => {
@@ -17,11 +17,12 @@ describe("brand colours", () => {
 });
 
 describe("agency form helpers", () => {
-    it("reads coordinates and map links", () => {
-        expect(parseCoords("35.3387, 25.1442")).toEqual({ lat: 35.3387, lng: 25.1442 });
-        expect(parseCoords("https://www.google.com/maps/@35.3387,25.1442,15z")).toEqual({ lat: 35.3387, lng: 25.1442 });
-        expect(parseCoords("95, 10")).toBeNull();
-        expect(parseCoords("Heraklion")).toBeNull();
+    it("needs a picked place with coordinates for a partner", () => {
+        const base = { name: "Winery", category: "TASTING", description: "", price_text: "", booking_url: "", trip_id: "__all", active: true };
+        const place = { name: "Lyrarakis", address: "Alagni 701 00, Greece", lat: 35.18, lng: 25.21, google_place_id: "ChIJabc", local_address: null };
+        expect(partnerSchema.safeParse({ ...base, place: null }).success).toBe(false);
+        expect(partnerSchema.safeParse({ ...base, place: { ...place, lat: null, lng: null } }).success).toBe(false);
+        expect(partnerSchema.safeParse({ ...base, place }).success).toBe(true);
     });
     it("normalises tags", () => {
         expect(parseTags(" VIP, wine lovers,vip ,, ")).toEqual(["vip", "wine lovers"]);
@@ -30,9 +31,11 @@ describe("agency form helpers", () => {
         expect(brandingSchema.safeParse({ app_name: "", brand_color: "#0F766E", custom_domain: "Trips.Acme.com", website: "", support_phone: "", review_url: "" }).success).toBe(true);
         expect(brandingSchema.safeParse({ app_name: "", brand_color: "teal", custom_domain: "", website: "", support_phone: "", review_url: "" }).success).toBe(false);
         expect(brandingSchema.safeParse({ app_name: "", brand_color: "", custom_domain: "https://acme.com", website: "", support_phone: "", review_url: "" }).success).toBe(false);
+        expect(brandingSchema.safeParse({ app_name: "", brand_color: "", custom_domain: "", website: "", support_phone: "+302101234567", review_url: "" }).success).toBe(true);
+        expect(brandingSchema.safeParse({ app_name: "", brand_color: "", custom_domain: "", website: "", support_phone: "+30210", review_url: "" }).success).toBe(false);
     });
     it("rejects an itinerary entry that ends before it starts", () => {
-        const base = { day: "2026-05-12", start_time: "13:00", end_time: "12:00", kind: "MEAL", title: "Lunch", notes: "", group_id: "x", place_name: "", address: "", local_address: "", coords: "", outdoor: false, notify: true };
+        const base = { day: "2026-05-12", start_time: "13:00", end_time: "12:00", kind: "MEAL", title: "Lunch", notes: "", group_id: "x", place: null, local_address: "", outdoor: false, notify: true };
         expect(itinerarySchema.safeParse(base).success).toBe(false);
         expect(itinerarySchema.safeParse({ ...base, end_time: "14:00" }).success).toBe(true);
     });

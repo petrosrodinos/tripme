@@ -7,13 +7,15 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PlaceAutocomplete } from "@/components/places/place-autocomplete";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import UnsavedChangesDialog from "@/components/ui/unsaved-changes-dialog";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useSaveItineraryItem } from "@/features/agency-workspace/hooks/use-workspace";
+import type { LatLng } from "@/features/places/interfaces/places.interfaces";
 import type { TripDetail } from "@/features/agencies/interfaces/agencies.interfaces";
 import type { ItineraryItem } from "@/features/agency-workspace/interfaces/workspace.interfaces";
-import { itinerarySchema, parseCoords, type ItineraryFormValues } from "@/features/agency-workspace/validation-schemas/workspace.schema";
+import { itinerarySchema, type ItineraryFormValues } from "@/features/agency-workspace/validation-schemas/workspace.schema";
 import { ITINERARY_KIND_OPTIONS } from "../utils/labels";
 import { formatTripDay, tripDays } from "../utils/trip-dates";
 
@@ -25,6 +27,8 @@ interface Props {
     item: ItineraryItem | null;
     /** Prefilled day for a new entry. */
     day?: string;
+    /** Where the trip goes (another entry's location): biases the place search. */
+    near?: LatLng | null;
     onOpenChange: (o: boolean) => void;
 }
 
@@ -36,16 +40,18 @@ const defaults = (trip: TripDetail, item: ItineraryItem | null, day?: string): I
     title: item?.title ?? "",
     notes: item?.notes ?? "",
     group_id: item?.group_id ?? ALL,
-    place_name: item?.place_name ?? "",
-    address: item?.address ?? "",
+    place:
+        item && (item.place_name || item.address || item.lat != null)
+            ? { name: item.place_name ?? item.address ?? "Pinned location", address: item.address, lat: item.lat, lng: item.lng, google_place_id: null }
+            : null,
     local_address: item?.local_address ?? "",
-    coords: item?.lat != null && item.lng != null ? `${item.lat}, ${item.lng}` : "",
     outdoor: item?.outdoor ?? false,
     notify: trip.status !== "past",
 });
 
 /** Add or change an itinerary entry; travellers get "Lunch moved to 13:30" unless told not to. */
-export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, onOpenChange }) => {
+export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, near: tripNear, onOpenChange }) => {
+    const near = item?.lat != null && item.lng != null ? { lat: item.lat, lng: item.lng } : (tripNear ?? null);
     const save = useSaveItineraryItem(trip.id);
     const form = useForm<ItineraryFormValues>({ resolver: zodResolver(itinerarySchema), defaultValues: defaults(trip, item, day) });
     useEffect(() => {
@@ -56,7 +62,7 @@ export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, onOpenChange
     const kind = form.watch("kind");
 
     const onSubmit = (v: ItineraryFormValues) => {
-        const c = v.coords ? parseCoords(v.coords) : null;
+        const p = v.place;
         save.mutate(
             {
                 id: item?.id,
@@ -68,11 +74,11 @@ export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, onOpenChange
                     title: v.title,
                     notes: v.notes.trim() || null,
                     group_id: v.group_id === ALL ? null : v.group_id,
-                    place_name: v.place_name || null,
-                    address: v.address || null,
+                    place_name: p?.name.slice(0, 200) || null,
+                    address: p?.address?.slice(0, 300) || null,
                     local_address: v.local_address || null,
-                    lat: c?.lat ?? null,
-                    lng: c?.lng ?? null,
+                    lat: p?.lat ?? null,
+                    lng: p?.lng ?? null,
                     outdoor: v.outdoor,
                     notify: v.notify,
                 },
@@ -167,7 +173,7 @@ export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, onOpenChange
                                         <FormItem>
                                             <FormLabel>{kind === "HOTEL" ? "Check-in" : "Starts"}</FormLabel>
                                             <FormControl>
-                                                <Input type="time" {...field} />
+                                                <Input type="time" placeholder="09:30" {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -180,35 +186,7 @@ export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, onOpenChange
                                         <FormItem>
                                             <FormLabel>Ends</FormLabel>
                                             <FormControl>
-                                                <Input type="time" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <FormField
-                                    control={form.control}
-                                    name="place_name"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Place</FormLabel>
-                                            <FormControl>
-                                                <Input maxLength={120} placeholder="Peskesi" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="coords"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Location</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="35.3387, 25.1442" {...field} />
+                                                <Input type="time" placeholder="09:30" {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -217,13 +195,25 @@ export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, onOpenChange
                             </div>
                             <FormField
                                 control={form.control}
-                                name="address"
+                                name="place"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Address</FormLabel>
+                                        <FormLabel>Place (optional)</FormLabel>
                                         <FormControl>
-                                            <Input maxLength={200} {...field} />
+                                            <PlaceAutocomplete
+                                                value={field.value}
+                                                local
+                                                near={near}
+                                                onChange={(place) => {
+                                                    field.onChange(place);
+                                                    // The hotel card's taxi address: the place's address in the local language.
+                                                    if (place?.local_address) form.setValue("local_address", place.local_address.slice(0, 300), { shouldValidate: true, shouldDirty: true });
+                                                }}
+                                                placeholder="Search a place or an address"
+                                                label="Place"
+                                            />
                                         </FormControl>
+                                        <FormDescription>Travellers get directions to it, and outdoor stops get the rain check.</FormDescription>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -236,9 +226,9 @@ export const ItineraryDialog: FC<Props> = ({ trip, open, item, day, onOpenChange
                                         <FormItem>
                                             <FormLabel>Address in the local language</FormLabel>
                                             <FormControl>
-                                                <Input maxLength={200} placeholder="Επιμενίδου 15, Ηράκλειο" {...field} />
+                                                <Input maxLength={300} placeholder="Επιμενίδου 15, Ηράκλειο" {...field} />
                                             </FormControl>
-                                            <FormDescription>Shown big on the traveller's hotel card, to show a taxi driver.</FormDescription>
+                                            <FormDescription>Filled in from the place you picked. Shown big on the traveller's hotel card, to show a taxi driver.</FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}
