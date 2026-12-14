@@ -1,6 +1,6 @@
 import { useState, type FC, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { Briefcase, CalendarCheck, CalendarClock, History, Languages, LayoutList, Mail, Pencil, Phone, ShieldCheck, StickyNote, Trash2, UserMinus, Users, type LucideIcon } from "lucide-react";
+import { Briefcase, CalendarCheck, CalendarClock, History, Languages, LayoutList, Mail, Pencil, Phone, ShieldCheck, StickyNote, Trash2, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Overline } from "@/components/ui/overline";
