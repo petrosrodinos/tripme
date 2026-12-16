@@ -177,6 +177,35 @@ describe('GroupsService', () => {
             await expect(service.assertEditor(GROUP, 'owner')).resolves.toMatchObject({ staffRole: 'OWNER' });
         });
 
+        it('agency staff who are also a traveller in the group see it as a traveller: guides and themselves only', async () => {
+            const { service, prisma } = setup();
+            // Same person: a guide of the agency (staff) and a traveller (MEMBER) in this very group.
+            prisma.travelGroup.findUnique.mockResolvedValue(accessRow(member('m-a', 'ana', 'MEMBER'), true));
+            prisma.organizationMember.findUnique.mockResolvedValue({ role: 'GUIDE' });
+            prisma.travelGroup.findUniqueOrThrow.mockResolvedValue(tripGroup(roster(), [{ user_uuid: 'ben', source: 'AUTO', arrived_at: new Date() }]));
+            const g = await service.get('ana', GROUP);
+            expect(g.members.map((m) => m.user_id)).toEqual(['guide', 'ana']);
+            expect(g.members.every((m) => m.phone === undefined && m.email === undefined)).toBe(true);
+            expect(g).toMatchObject({ access: 'MEMBER', can_manage: false, can_edit: false, headcount: null, join_url: null, invites: [] });
+        });
+
+        it('a traveller of a trip group cannot leave it, on their own or by removing themselves', async () => {
+            const { service, prisma } = setup();
+            prisma.groupMember.findUnique.mockResolvedValue(member('m-a', 'ana', 'MEMBER'));
+            prisma.travelGroup.findUnique.mockResolvedValue({ trip_uuid: TRIP });
+            await expect(service.leave('ana', GROUP)).rejects.toBeInstanceOf(ForbiddenException);
+            await expect(service.removeMember('ana', GROUP, 'ana')).rejects.toBeInstanceOf(ForbiddenException);
+            expect(prisma.groupMember.findMany).not.toHaveBeenCalled();
+        });
+
+        it('a guide of a trip group can still leave it', async () => {
+            const { service, prisma, tx } = setup();
+            prisma.groupMember.findUnique.mockResolvedValue({ ...member('m-g', 'guide', 'GUIDE'), group: { trip_uuid: TRIP } });
+            prisma.travelGroup.findUnique.mockResolvedValue({ trip_uuid: TRIP });
+            await expect(service.leave('guide', GROUP)).resolves.toEqual({ left: true });
+            expect(tx.groupMember.delete).toHaveBeenCalled();
+        });
+
         it("a traveller's events go to staff and the traveller only; a guide's to everyone", async () => {
             const { service, prisma } = setup();
             prisma.groupMember.findUnique.mockResolvedValue({ role: 'MEMBER', group: { trip_uuid: TRIP } });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Link2Off, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,22 @@ function JoinSignedIn() {
     const accept = useAcceptInvite();
     const [sharing, setSharing] = useState(false);
 
-    if (preview.isPending) {
+    // An agency trip invite needs no further choice: whoever opens it signed in joins right away (location
+    // sharing stays off until they switch it on in the group). Friends' groups still ask first.
+    const tripInvite = !!preview.data?.trip;
+    const started = useRef(false);
+    const joinNow = () =>
+        accept.mutate({ token, sharing: false }, { onSuccess: (r) => navigate(Routes.groups.detail(r.group_id), { replace: true }) });
+    useEffect(() => {
+        const d = preview.data;
+        if (!d?.trip || started.current) return;
+        started.current = true;
+        if (d.already_member) navigate(Routes.groups.detail(d.group.id), { replace: true });
+        else joinNow();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [preview.data]);
+
+    if (preview.isPending || (tripInvite && !accept.isError)) {
         return (
             <div className="flex flex-col gap-3 px-4 pt-6 md:px-6">
                 <Skeleton className="h-8 w-2/3" />
@@ -54,6 +69,24 @@ function JoinSignedIn() {
     }
 
     const { group, invited_by, already_member, trip } = preview.data;
+
+    if (tripInvite && accept.isError) {
+        return (
+            <>
+                <GroupsHeader title={group.name} subtitle={trip ? `${trip.organization_name} · ${trip.name}` : undefined} />
+                <EmptyState
+                    icon={Link2Off}
+                    title="Couldn't join the group"
+                    description={accept.error.message}
+                    action={
+                        <Button onClick={joinNow} loading={accept.isPending}>
+                            Try again
+                        </Button>
+                    }
+                />
+            </>
+        );
+    }
 
     return (
         <>

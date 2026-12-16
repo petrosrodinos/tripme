@@ -37,6 +37,8 @@ export const ErrorCodes = {
         /** The action exists only for agency trip groups. */
         TRIP_GROUP_ONLY: 'GROUP_TRIP_GROUP_ONLY',
         INVITE_CONTACT_REQUIRED: 'GROUP_INVITE_CONTACT_REQUIRED',
+        /** Travellers of an agency trip group can't leave it themselves. */
+        TRIP_TRAVELLER_CANNOT_LEAVE: 'GROUP_TRIP_TRAVELLER_CANNOT_LEAVE',
     },
     Agencies: {
         OWNER_ONLY: 'AGENCY_OWNER_ONLY',

@@ -38,22 +38,12 @@ export interface CustomerRow {
     updated_at: string;
 }
 
-/** What the agency keeps on a customer besides contact details. */
-export interface CustomerProfile {
-    /** YYYY-MM-DD */
-    date_of_birth: string | null;
-    nationality: string | null;
-    preferred_language: string | null;
-    emergency_contact_name: string | null;
-    emergency_contact_relation: string | null;
-    emergency_contact_phone: string | null;
-    allergies: string | null;
-    dietary: string | null;
-    medical_notes: string | null;
-}
-
-export interface CustomerDetail extends CustomerRow, CustomerProfile {
+export interface CustomerDetail extends CustomerRow {
     notes: string | null;
+    /** Emergency and health details: the same record as the traveller's own emergency card. */
+    profile: TravellerProfile;
+    /** The customer has an account, so the details are theirs: hidden until one of the agency's trips with them is running (adding or replacing is still possible). */
+    profile_locked: boolean;
     trips: CustomerTrip[];
     created_at: string;
 }
@@ -70,12 +60,14 @@ export interface CustomerFilter {
     page?: number;
 }
 
-export interface CustomerInput extends Partial<CustomerProfile> {
+export interface CustomerInput {
     name?: string | null;
     email?: string | null;
     phone?: string | null;
     notes?: string | null;
     tags?: string[];
+    /** Only the fields to set (left out = unchanged, null = cleared). */
+    profile?: TravellerProfileInput;
 }
 
 // ───────────── Overview ─────────────
@@ -279,28 +271,35 @@ export type AlertStatus = "open" | "resolved" | "all";
 
 // ───────────── Emergency cards ─────────────
 
-export interface EmergencyCard {
+/** A person's emergency and health details: one record, edited by the traveller in the app and by their agency on the customer. */
+export interface TravellerProfile {
     full_name: string | null;
+    /** YYYY-MM-DD */
+    date_of_birth: string | null;
+    nationality: string | null;
+    preferred_language: string | null;
+    blood_type: string | null;
+    allergies: string | null;
+    medications: string | null;
+    dietary: string | null;
+    medical_notes: string | null;
     insurance_provider: string | null;
     insurance_policy: string | null;
     insurance_phone: string | null;
-    allergies: string | null;
-    medications: string | null;
-    medical_notes: string | null;
-    blood_type: string | null;
     emergency_contact_name: string | null;
+    emergency_contact_relation: string | null;
     emergency_contact_phone: string | null;
     updated_at: string | null;
 }
 
-export type EmergencyCardInput = Partial<Omit<EmergencyCard, "updated_at">>;
+export type TravellerProfileInput = Partial<Omit<TravellerProfile, "updated_at">>;
 
 export interface TravellerCard {
     user_id: string;
     name: string;
     phone: string | null;
     group_name: string;
-    card: EmergencyCard | null;
+    card: TravellerProfile | null;
 }
 
 // ───────────── Partners ─────────────

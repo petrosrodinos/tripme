@@ -198,6 +198,10 @@ export type TripAlert = $Result.DefaultSelection<Prisma.$TripAlertPayload>
 /**
  * Model EmergencyCard
  * A traveller's emergency card (§12.10); their trips' staff can read it while the trip runs.
+ * A traveller's profile: the one record of their emergency and health details. It belongs to their account
+ * (`user_uuid`) and is what they edit in the app; an agency's customer points at it (`AgencyCustomer.profile_uuid`)
+ * and edits the same fields. A customer without an account gets a profile with no `user_uuid`, which the account
+ * adopts when the person signs up.
  */
 export type EmergencyCard = $Result.DefaultSelection<Prisma.$EmergencyCardPayload>
 /**
@@ -5338,6 +5342,37 @@ export namespace Prisma {
    */
   export type TripCountOutputTypeCountQuestionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TripQuestionWhereInput
+  }
+
+
+  /**
+   * Count Type EmergencyCardCountOutputType
+   */
+
+  export type EmergencyCardCountOutputType = {
+    customers: number
+  }
+
+  export type EmergencyCardCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customers?: boolean | EmergencyCardCountOutputTypeCountCustomersArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * EmergencyCardCountOutputType without action
+   */
+  export type EmergencyCardCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmergencyCardCountOutputType
+     */
+    select?: EmergencyCardCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * EmergencyCardCountOutputType without action
+   */
+  export type EmergencyCardCountOutputTypeCountCustomersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AgencyCustomerWhereInput
   }
 
 
@@ -42641,15 +42676,7 @@ export namespace Prisma {
     email: string | null
     phone: string | null
     notes: string | null
-    date_of_birth: Date | null
-    nationality: string | null
-    preferred_language: string | null
-    emergency_contact_name: string | null
-    emergency_contact_relation: string | null
-    emergency_contact_phone: string | null
-    allergies: string | null
-    dietary: string | null
-    medical_notes: string | null
+    profile_uuid: string | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -42662,15 +42689,7 @@ export namespace Prisma {
     email: string | null
     phone: string | null
     notes: string | null
-    date_of_birth: Date | null
-    nationality: string | null
-    preferred_language: string | null
-    emergency_contact_name: string | null
-    emergency_contact_relation: string | null
-    emergency_contact_phone: string | null
-    allergies: string | null
-    dietary: string | null
-    medical_notes: string | null
+    profile_uuid: string | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -42684,15 +42703,7 @@ export namespace Prisma {
     phone: number
     notes: number
     tags: number
-    date_of_birth: number
-    nationality: number
-    preferred_language: number
-    emergency_contact_name: number
-    emergency_contact_relation: number
-    emergency_contact_phone: number
-    allergies: number
-    dietary: number
-    medical_notes: number
+    profile_uuid: number
     created_at: number
     updated_at: number
     _all: number
@@ -42707,15 +42718,7 @@ export namespace Prisma {
     email?: true
     phone?: true
     notes?: true
-    date_of_birth?: true
-    nationality?: true
-    preferred_language?: true
-    emergency_contact_name?: true
-    emergency_contact_relation?: true
-    emergency_contact_phone?: true
-    allergies?: true
-    dietary?: true
-    medical_notes?: true
+    profile_uuid?: true
     created_at?: true
     updated_at?: true
   }
@@ -42728,15 +42731,7 @@ export namespace Prisma {
     email?: true
     phone?: true
     notes?: true
-    date_of_birth?: true
-    nationality?: true
-    preferred_language?: true
-    emergency_contact_name?: true
-    emergency_contact_relation?: true
-    emergency_contact_phone?: true
-    allergies?: true
-    dietary?: true
-    medical_notes?: true
+    profile_uuid?: true
     created_at?: true
     updated_at?: true
   }
@@ -42750,15 +42745,7 @@ export namespace Prisma {
     phone?: true
     notes?: true
     tags?: true
-    date_of_birth?: true
-    nationality?: true
-    preferred_language?: true
-    emergency_contact_name?: true
-    emergency_contact_relation?: true
-    emergency_contact_phone?: true
-    allergies?: true
-    dietary?: true
-    medical_notes?: true
+    profile_uuid?: true
     created_at?: true
     updated_at?: true
     _all?: true
@@ -42845,15 +42832,7 @@ export namespace Prisma {
     phone: string | null
     notes: string | null
     tags: string[]
-    date_of_birth: Date | null
-    nationality: string | null
-    preferred_language: string | null
-    emergency_contact_name: string | null
-    emergency_contact_relation: string | null
-    emergency_contact_phone: string | null
-    allergies: string | null
-    dietary: string | null
-    medical_notes: string | null
+    profile_uuid: string | null
     created_at: Date
     updated_at: Date
     _count: AgencyCustomerCountAggregateOutputType | null
@@ -42884,19 +42863,12 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
-    date_of_birth?: boolean
-    nationality?: boolean
-    preferred_language?: boolean
-    emergency_contact_name?: boolean
-    emergency_contact_relation?: boolean
-    emergency_contact_phone?: boolean
-    allergies?: boolean
-    dietary?: boolean
-    medical_notes?: boolean
+    profile_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | AgencyCustomer$userArgs<ExtArgs>
+    profile?: boolean | AgencyCustomer$profileArgs<ExtArgs>
   }, ExtArgs["result"]["agencyCustomer"]>
 
   export type AgencyCustomerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -42908,19 +42880,12 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
-    date_of_birth?: boolean
-    nationality?: boolean
-    preferred_language?: boolean
-    emergency_contact_name?: boolean
-    emergency_contact_relation?: boolean
-    emergency_contact_phone?: boolean
-    allergies?: boolean
-    dietary?: boolean
-    medical_notes?: boolean
+    profile_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | AgencyCustomer$userArgs<ExtArgs>
+    profile?: boolean | AgencyCustomer$profileArgs<ExtArgs>
   }, ExtArgs["result"]["agencyCustomer"]>
 
   export type AgencyCustomerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -42932,19 +42897,12 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
-    date_of_birth?: boolean
-    nationality?: boolean
-    preferred_language?: boolean
-    emergency_contact_name?: boolean
-    emergency_contact_relation?: boolean
-    emergency_contact_phone?: boolean
-    allergies?: boolean
-    dietary?: boolean
-    medical_notes?: boolean
+    profile_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | AgencyCustomer$userArgs<ExtArgs>
+    profile?: boolean | AgencyCustomer$profileArgs<ExtArgs>
   }, ExtArgs["result"]["agencyCustomer"]>
 
   export type AgencyCustomerSelectScalar = {
@@ -42956,31 +42914,26 @@ export namespace Prisma {
     phone?: boolean
     notes?: boolean
     tags?: boolean
-    date_of_birth?: boolean
-    nationality?: boolean
-    preferred_language?: boolean
-    emergency_contact_name?: boolean
-    emergency_contact_relation?: boolean
-    emergency_contact_phone?: boolean
-    allergies?: boolean
-    dietary?: boolean
-    medical_notes?: boolean
+    profile_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type AgencyCustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "user_uuid" | "name" | "email" | "phone" | "notes" | "tags" | "date_of_birth" | "nationality" | "preferred_language" | "emergency_contact_name" | "emergency_contact_relation" | "emergency_contact_phone" | "allergies" | "dietary" | "medical_notes" | "created_at" | "updated_at", ExtArgs["result"]["agencyCustomer"]>
+  export type AgencyCustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "org_uuid" | "user_uuid" | "name" | "email" | "phone" | "notes" | "tags" | "profile_uuid" | "created_at" | "updated_at", ExtArgs["result"]["agencyCustomer"]>
   export type AgencyCustomerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | AgencyCustomer$userArgs<ExtArgs>
+    profile?: boolean | AgencyCustomer$profileArgs<ExtArgs>
   }
   export type AgencyCustomerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | AgencyCustomer$userArgs<ExtArgs>
+    profile?: boolean | AgencyCustomer$profileArgs<ExtArgs>
   }
   export type AgencyCustomerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | AgencyCustomer$userArgs<ExtArgs>
+    profile?: boolean | AgencyCustomer$profileArgs<ExtArgs>
   }
 
   export type $AgencyCustomerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -42988,6 +42941,7 @@ export namespace Prisma {
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
       user: Prisma.$UserPayload<ExtArgs> | null
+      profile: Prisma.$EmergencyCardPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -42999,17 +42953,9 @@ export namespace Prisma {
       notes: string | null
       tags: string[]
       /**
-       * Entered by the agency (its own records, not the traveller's emergency card).
+       * Their emergency and health details: one record shared with the traveller's own emergency card.
        */
-      date_of_birth: Date | null
-      nationality: string | null
-      preferred_language: string | null
-      emergency_contact_name: string | null
-      emergency_contact_relation: string | null
-      emergency_contact_phone: string | null
-      allergies: string | null
-      dietary: string | null
-      medical_notes: string | null
+      profile_uuid: string | null
       created_at: Date
       updated_at: Date
     }, ExtArgs["result"]["agencyCustomer"]>
@@ -43408,6 +43354,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     user<T extends AgencyCustomer$userArgs<ExtArgs> = {}>(args?: Subset<T, AgencyCustomer$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    profile<T extends AgencyCustomer$profileArgs<ExtArgs> = {}>(args?: Subset<T, AgencyCustomer$profileArgs<ExtArgs>>): Prisma__EmergencyCardClient<$Result.GetResult<Prisma.$EmergencyCardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -43445,15 +43392,7 @@ export namespace Prisma {
     readonly phone: FieldRef<"AgencyCustomer", 'String'>
     readonly notes: FieldRef<"AgencyCustomer", 'String'>
     readonly tags: FieldRef<"AgencyCustomer", 'String[]'>
-    readonly date_of_birth: FieldRef<"AgencyCustomer", 'DateTime'>
-    readonly nationality: FieldRef<"AgencyCustomer", 'String'>
-    readonly preferred_language: FieldRef<"AgencyCustomer", 'String'>
-    readonly emergency_contact_name: FieldRef<"AgencyCustomer", 'String'>
-    readonly emergency_contact_relation: FieldRef<"AgencyCustomer", 'String'>
-    readonly emergency_contact_phone: FieldRef<"AgencyCustomer", 'String'>
-    readonly allergies: FieldRef<"AgencyCustomer", 'String'>
-    readonly dietary: FieldRef<"AgencyCustomer", 'String'>
-    readonly medical_notes: FieldRef<"AgencyCustomer", 'String'>
+    readonly profile_uuid: FieldRef<"AgencyCustomer", 'String'>
     readonly created_at: FieldRef<"AgencyCustomer", 'DateTime'>
     readonly updated_at: FieldRef<"AgencyCustomer", 'DateTime'>
   }
@@ -43873,6 +43812,25 @@ export namespace Prisma {
      */
     include?: UserInclude<ExtArgs> | null
     where?: UserWhereInput
+  }
+
+  /**
+   * AgencyCustomer.profile
+   */
+  export type AgencyCustomer$profileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmergencyCard
+     */
+    select?: EmergencyCardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmergencyCard
+     */
+    omit?: EmergencyCardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmergencyCardInclude<ExtArgs> | null
+    where?: EmergencyCardWhereInput
   }
 
   /**
@@ -48821,46 +48779,64 @@ export namespace Prisma {
   }
 
   export type EmergencyCardMinAggregateOutputType = {
+    id: string | null
     user_uuid: string | null
     full_name: string | null
+    date_of_birth: Date | null
+    nationality: string | null
+    preferred_language: string | null
+    blood_type: string | null
+    allergies: string | null
+    medications: string | null
+    dietary: string | null
+    medical_notes: string | null
     insurance_provider: string | null
     insurance_policy: string | null
     insurance_phone: string | null
-    allergies: string | null
-    medications: string | null
-    medical_notes: string | null
-    blood_type: string | null
     emergency_contact_name: string | null
+    emergency_contact_relation: string | null
     emergency_contact_phone: string | null
     updated_at: Date | null
   }
 
   export type EmergencyCardMaxAggregateOutputType = {
+    id: string | null
     user_uuid: string | null
     full_name: string | null
+    date_of_birth: Date | null
+    nationality: string | null
+    preferred_language: string | null
+    blood_type: string | null
+    allergies: string | null
+    medications: string | null
+    dietary: string | null
+    medical_notes: string | null
     insurance_provider: string | null
     insurance_policy: string | null
     insurance_phone: string | null
-    allergies: string | null
-    medications: string | null
-    medical_notes: string | null
-    blood_type: string | null
     emergency_contact_name: string | null
+    emergency_contact_relation: string | null
     emergency_contact_phone: string | null
     updated_at: Date | null
   }
 
   export type EmergencyCardCountAggregateOutputType = {
+    id: number
     user_uuid: number
     full_name: number
+    date_of_birth: number
+    nationality: number
+    preferred_language: number
+    blood_type: number
+    allergies: number
+    medications: number
+    dietary: number
+    medical_notes: number
     insurance_provider: number
     insurance_policy: number
     insurance_phone: number
-    allergies: number
-    medications: number
-    medical_notes: number
-    blood_type: number
     emergency_contact_name: number
+    emergency_contact_relation: number
     emergency_contact_phone: number
     updated_at: number
     _all: number
@@ -48868,46 +48844,64 @@ export namespace Prisma {
 
 
   export type EmergencyCardMinAggregateInputType = {
+    id?: true
     user_uuid?: true
     full_name?: true
+    date_of_birth?: true
+    nationality?: true
+    preferred_language?: true
+    blood_type?: true
+    allergies?: true
+    medications?: true
+    dietary?: true
+    medical_notes?: true
     insurance_provider?: true
     insurance_policy?: true
     insurance_phone?: true
-    allergies?: true
-    medications?: true
-    medical_notes?: true
-    blood_type?: true
     emergency_contact_name?: true
+    emergency_contact_relation?: true
     emergency_contact_phone?: true
     updated_at?: true
   }
 
   export type EmergencyCardMaxAggregateInputType = {
+    id?: true
     user_uuid?: true
     full_name?: true
+    date_of_birth?: true
+    nationality?: true
+    preferred_language?: true
+    blood_type?: true
+    allergies?: true
+    medications?: true
+    dietary?: true
+    medical_notes?: true
     insurance_provider?: true
     insurance_policy?: true
     insurance_phone?: true
-    allergies?: true
-    medications?: true
-    medical_notes?: true
-    blood_type?: true
     emergency_contact_name?: true
+    emergency_contact_relation?: true
     emergency_contact_phone?: true
     updated_at?: true
   }
 
   export type EmergencyCardCountAggregateInputType = {
+    id?: true
     user_uuid?: true
     full_name?: true
+    date_of_birth?: true
+    nationality?: true
+    preferred_language?: true
+    blood_type?: true
+    allergies?: true
+    medications?: true
+    dietary?: true
+    medical_notes?: true
     insurance_provider?: true
     insurance_policy?: true
     insurance_phone?: true
-    allergies?: true
-    medications?: true
-    medical_notes?: true
-    blood_type?: true
     emergency_contact_name?: true
+    emergency_contact_relation?: true
     emergency_contact_phone?: true
     updated_at?: true
     _all?: true
@@ -48986,16 +48980,22 @@ export namespace Prisma {
   }
 
   export type EmergencyCardGroupByOutputType = {
-    user_uuid: string
+    id: string
+    user_uuid: string | null
     full_name: string | null
+    date_of_birth: Date | null
+    nationality: string | null
+    preferred_language: string | null
+    blood_type: string | null
+    allergies: string | null
+    medications: string | null
+    dietary: string | null
+    medical_notes: string | null
     insurance_provider: string | null
     insurance_policy: string | null
     insurance_phone: string | null
-    allergies: string | null
-    medications: string | null
-    medical_notes: string | null
-    blood_type: string | null
     emergency_contact_name: string | null
+    emergency_contact_relation: string | null
     emergency_contact_phone: string | null
     updated_at: Date
     _count: EmergencyCardCountAggregateOutputType | null
@@ -49018,95 +49018,130 @@ export namespace Prisma {
 
 
   export type EmergencyCardSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
     user_uuid?: boolean
     full_name?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    blood_type?: boolean
+    allergies?: boolean
+    medications?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     insurance_provider?: boolean
     insurance_policy?: boolean
     insurance_phone?: boolean
-    allergies?: boolean
-    medications?: boolean
-    medical_notes?: boolean
-    blood_type?: boolean
     emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
     emergency_contact_phone?: boolean
     updated_at?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
+    user?: boolean | EmergencyCard$userArgs<ExtArgs>
+    customers?: boolean | EmergencyCard$customersArgs<ExtArgs>
+    _count?: boolean | EmergencyCardCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["emergencyCard"]>
 
   export type EmergencyCardSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
     user_uuid?: boolean
     full_name?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    blood_type?: boolean
+    allergies?: boolean
+    medications?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     insurance_provider?: boolean
     insurance_policy?: boolean
     insurance_phone?: boolean
-    allergies?: boolean
-    medications?: boolean
-    medical_notes?: boolean
-    blood_type?: boolean
     emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
     emergency_contact_phone?: boolean
     updated_at?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
+    user?: boolean | EmergencyCard$userArgs<ExtArgs>
   }, ExtArgs["result"]["emergencyCard"]>
 
   export type EmergencyCardSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
     user_uuid?: boolean
     full_name?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    blood_type?: boolean
+    allergies?: boolean
+    medications?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     insurance_provider?: boolean
     insurance_policy?: boolean
     insurance_phone?: boolean
-    allergies?: boolean
-    medications?: boolean
-    medical_notes?: boolean
-    blood_type?: boolean
     emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
     emergency_contact_phone?: boolean
     updated_at?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
+    user?: boolean | EmergencyCard$userArgs<ExtArgs>
   }, ExtArgs["result"]["emergencyCard"]>
 
   export type EmergencyCardSelectScalar = {
+    id?: boolean
     user_uuid?: boolean
     full_name?: boolean
+    date_of_birth?: boolean
+    nationality?: boolean
+    preferred_language?: boolean
+    blood_type?: boolean
+    allergies?: boolean
+    medications?: boolean
+    dietary?: boolean
+    medical_notes?: boolean
     insurance_provider?: boolean
     insurance_policy?: boolean
     insurance_phone?: boolean
-    allergies?: boolean
-    medications?: boolean
-    medical_notes?: boolean
-    blood_type?: boolean
     emergency_contact_name?: boolean
+    emergency_contact_relation?: boolean
     emergency_contact_phone?: boolean
     updated_at?: boolean
   }
 
-  export type EmergencyCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"user_uuid" | "full_name" | "insurance_provider" | "insurance_policy" | "insurance_phone" | "allergies" | "medications" | "medical_notes" | "blood_type" | "emergency_contact_name" | "emergency_contact_phone" | "updated_at", ExtArgs["result"]["emergencyCard"]>
+  export type EmergencyCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "user_uuid" | "full_name" | "date_of_birth" | "nationality" | "preferred_language" | "blood_type" | "allergies" | "medications" | "dietary" | "medical_notes" | "insurance_provider" | "insurance_policy" | "insurance_phone" | "emergency_contact_name" | "emergency_contact_relation" | "emergency_contact_phone" | "updated_at", ExtArgs["result"]["emergencyCard"]>
   export type EmergencyCardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
+    user?: boolean | EmergencyCard$userArgs<ExtArgs>
+    customers?: boolean | EmergencyCard$customersArgs<ExtArgs>
+    _count?: boolean | EmergencyCardCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EmergencyCardIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
+    user?: boolean | EmergencyCard$userArgs<ExtArgs>
   }
   export type EmergencyCardIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
+    user?: boolean | EmergencyCard$userArgs<ExtArgs>
   }
 
   export type $EmergencyCardPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "EmergencyCard"
     objects: {
-      user: Prisma.$UserPayload<ExtArgs>
+      user: Prisma.$UserPayload<ExtArgs> | null
+      customers: Prisma.$AgencyCustomerPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
-      user_uuid: string
+      id: string
+      user_uuid: string | null
       full_name: string | null
+      date_of_birth: Date | null
+      nationality: string | null
+      preferred_language: string | null
+      blood_type: string | null
+      allergies: string | null
+      medications: string | null
+      dietary: string | null
+      medical_notes: string | null
       insurance_provider: string | null
       insurance_policy: string | null
       insurance_phone: string | null
-      allergies: string | null
-      medications: string | null
-      medical_notes: string | null
-      blood_type: string | null
       emergency_contact_name: string | null
+      emergency_contact_relation: string | null
       emergency_contact_phone: string | null
       updated_at: Date
     }, ExtArgs["result"]["emergencyCard"]>
@@ -49192,8 +49227,8 @@ export namespace Prisma {
      * // Get first 10 EmergencyCards
      * const emergencyCards = await prisma.emergencyCard.findMany({ take: 10 })
      * 
-     * // Only select the `user_uuid`
-     * const emergencyCardWithUser_uuidOnly = await prisma.emergencyCard.findMany({ select: { user_uuid: true } })
+     * // Only select the `id`
+     * const emergencyCardWithIdOnly = await prisma.emergencyCard.findMany({ select: { id: true } })
      * 
      */
     findMany<T extends EmergencyCardFindManyArgs>(args?: SelectSubset<T, EmergencyCardFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmergencyCardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -49237,9 +49272,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Create many EmergencyCards and only return the `user_uuid`
-     * const emergencyCardWithUser_uuidOnly = await prisma.emergencyCard.createManyAndReturn({
-     *   select: { user_uuid: true },
+     * // Create many EmergencyCards and only return the `id`
+     * const emergencyCardWithIdOnly = await prisma.emergencyCard.createManyAndReturn({
+     *   select: { id: true },
      *   data: [
      *     // ... provide data here
      *   ]
@@ -49328,9 +49363,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more EmergencyCards and only return the `user_uuid`
-     * const emergencyCardWithUser_uuidOnly = await prisma.emergencyCard.updateManyAndReturn({
-     *   select: { user_uuid: true },
+     * // Update zero or more EmergencyCards and only return the `id`
+     * const emergencyCardWithIdOnly = await prisma.emergencyCard.updateManyAndReturn({
+     *   select: { id: true },
      *   where: {
      *     // ... provide filter here
      *   },
@@ -49503,7 +49538,8 @@ export namespace Prisma {
    */
   export interface Prisma__EmergencyCardClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    user<T extends EmergencyCard$userArgs<ExtArgs> = {}>(args?: Subset<T, EmergencyCard$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    customers<T extends EmergencyCard$customersArgs<ExtArgs> = {}>(args?: Subset<T, EmergencyCard$customersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgencyCustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -49533,16 +49569,22 @@ export namespace Prisma {
    * Fields of the EmergencyCard model
    */
   interface EmergencyCardFieldRefs {
+    readonly id: FieldRef<"EmergencyCard", 'String'>
     readonly user_uuid: FieldRef<"EmergencyCard", 'String'>
     readonly full_name: FieldRef<"EmergencyCard", 'String'>
+    readonly date_of_birth: FieldRef<"EmergencyCard", 'DateTime'>
+    readonly nationality: FieldRef<"EmergencyCard", 'String'>
+    readonly preferred_language: FieldRef<"EmergencyCard", 'String'>
+    readonly blood_type: FieldRef<"EmergencyCard", 'String'>
+    readonly allergies: FieldRef<"EmergencyCard", 'String'>
+    readonly medications: FieldRef<"EmergencyCard", 'String'>
+    readonly dietary: FieldRef<"EmergencyCard", 'String'>
+    readonly medical_notes: FieldRef<"EmergencyCard", 'String'>
     readonly insurance_provider: FieldRef<"EmergencyCard", 'String'>
     readonly insurance_policy: FieldRef<"EmergencyCard", 'String'>
     readonly insurance_phone: FieldRef<"EmergencyCard", 'String'>
-    readonly allergies: FieldRef<"EmergencyCard", 'String'>
-    readonly medications: FieldRef<"EmergencyCard", 'String'>
-    readonly medical_notes: FieldRef<"EmergencyCard", 'String'>
-    readonly blood_type: FieldRef<"EmergencyCard", 'String'>
     readonly emergency_contact_name: FieldRef<"EmergencyCard", 'String'>
+    readonly emergency_contact_relation: FieldRef<"EmergencyCard", 'String'>
     readonly emergency_contact_phone: FieldRef<"EmergencyCard", 'String'>
     readonly updated_at: FieldRef<"EmergencyCard", 'DateTime'>
   }
@@ -49943,6 +49985,49 @@ export namespace Prisma {
      * Limit how many EmergencyCards to delete.
      */
     limit?: number
+  }
+
+  /**
+   * EmergencyCard.user
+   */
+  export type EmergencyCard$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * EmergencyCard.customers
+   */
+  export type EmergencyCard$customersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AgencyCustomer
+     */
+    select?: AgencyCustomerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AgencyCustomer
+     */
+    omit?: AgencyCustomerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AgencyCustomerInclude<ExtArgs> | null
+    where?: AgencyCustomerWhereInput
+    orderBy?: AgencyCustomerOrderByWithRelationInput | AgencyCustomerOrderByWithRelationInput[]
+    cursor?: AgencyCustomerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AgencyCustomerScalarFieldEnum | AgencyCustomerScalarFieldEnum[]
   }
 
   /**
@@ -53992,15 +54077,7 @@ export namespace Prisma {
     phone: 'phone',
     notes: 'notes',
     tags: 'tags',
-    date_of_birth: 'date_of_birth',
-    nationality: 'nationality',
-    preferred_language: 'preferred_language',
-    emergency_contact_name: 'emergency_contact_name',
-    emergency_contact_relation: 'emergency_contact_relation',
-    emergency_contact_phone: 'emergency_contact_phone',
-    allergies: 'allergies',
-    dietary: 'dietary',
-    medical_notes: 'medical_notes',
+    profile_uuid: 'profile_uuid',
     created_at: 'created_at',
     updated_at: 'updated_at'
   };
@@ -54083,16 +54160,22 @@ export namespace Prisma {
 
 
   export const EmergencyCardScalarFieldEnum: {
+    id: 'id',
     user_uuid: 'user_uuid',
     full_name: 'full_name',
+    date_of_birth: 'date_of_birth',
+    nationality: 'nationality',
+    preferred_language: 'preferred_language',
+    blood_type: 'blood_type',
+    allergies: 'allergies',
+    medications: 'medications',
+    dietary: 'dietary',
+    medical_notes: 'medical_notes',
     insurance_provider: 'insurance_provider',
     insurance_policy: 'insurance_policy',
     insurance_phone: 'insurance_phone',
-    allergies: 'allergies',
-    medications: 'medications',
-    medical_notes: 'medical_notes',
-    blood_type: 'blood_type',
     emergency_contact_name: 'emergency_contact_name',
+    emergency_contact_relation: 'emergency_contact_relation',
     emergency_contact_phone: 'emergency_contact_phone',
     updated_at: 'updated_at'
   };
@@ -57380,19 +57463,12 @@ export namespace Prisma {
     phone?: StringNullableFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
-    date_of_birth?: DateTimeNullableFilter<"AgencyCustomer"> | Date | string | null
-    nationality?: StringNullableFilter<"AgencyCustomer"> | string | null
-    preferred_language?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_name?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_relation?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_phone?: StringNullableFilter<"AgencyCustomer"> | string | null
-    allergies?: StringNullableFilter<"AgencyCustomer"> | string | null
-    dietary?: StringNullableFilter<"AgencyCustomer"> | string | null
-    medical_notes?: StringNullableFilter<"AgencyCustomer"> | string | null
+    profile_uuid?: StringNullableFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    profile?: XOR<EmergencyCardNullableScalarRelationFilter, EmergencyCardWhereInput> | null
   }
 
   export type AgencyCustomerOrderByWithRelationInput = {
@@ -57404,19 +57480,12 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     tags?: SortOrder
-    date_of_birth?: SortOrderInput | SortOrder
-    nationality?: SortOrderInput | SortOrder
-    preferred_language?: SortOrderInput | SortOrder
-    emergency_contact_name?: SortOrderInput | SortOrder
-    emergency_contact_relation?: SortOrderInput | SortOrder
-    emergency_contact_phone?: SortOrderInput | SortOrder
-    allergies?: SortOrderInput | SortOrder
-    dietary?: SortOrderInput | SortOrder
-    medical_notes?: SortOrderInput | SortOrder
+    profile_uuid?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
     user?: UserOrderByWithRelationInput
+    profile?: EmergencyCardOrderByWithRelationInput
   }
 
   export type AgencyCustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -57434,19 +57503,12 @@ export namespace Prisma {
     phone?: StringNullableFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
-    date_of_birth?: DateTimeNullableFilter<"AgencyCustomer"> | Date | string | null
-    nationality?: StringNullableFilter<"AgencyCustomer"> | string | null
-    preferred_language?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_name?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_relation?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_phone?: StringNullableFilter<"AgencyCustomer"> | string | null
-    allergies?: StringNullableFilter<"AgencyCustomer"> | string | null
-    dietary?: StringNullableFilter<"AgencyCustomer"> | string | null
-    medical_notes?: StringNullableFilter<"AgencyCustomer"> | string | null
+    profile_uuid?: StringNullableFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    profile?: XOR<EmergencyCardNullableScalarRelationFilter, EmergencyCardWhereInput> | null
   }, "id" | "org_uuid_user_uuid" | "org_uuid_email" | "org_uuid_phone">
 
   export type AgencyCustomerOrderByWithAggregationInput = {
@@ -57458,15 +57520,7 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     tags?: SortOrder
-    date_of_birth?: SortOrderInput | SortOrder
-    nationality?: SortOrderInput | SortOrder
-    preferred_language?: SortOrderInput | SortOrder
-    emergency_contact_name?: SortOrderInput | SortOrder
-    emergency_contact_relation?: SortOrderInput | SortOrder
-    emergency_contact_phone?: SortOrderInput | SortOrder
-    allergies?: SortOrderInput | SortOrder
-    dietary?: SortOrderInput | SortOrder
-    medical_notes?: SortOrderInput | SortOrder
+    profile_uuid?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     _count?: AgencyCustomerCountOrderByAggregateInput
@@ -57486,15 +57540,7 @@ export namespace Prisma {
     phone?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
-    date_of_birth?: DateTimeNullableWithAggregatesFilter<"AgencyCustomer"> | Date | string | null
-    nationality?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
-    preferred_language?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
-    emergency_contact_name?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
-    emergency_contact_relation?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
-    emergency_contact_phone?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
-    allergies?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
-    dietary?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
-    medical_notes?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
+    profile_uuid?: StringNullableWithAggregatesFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"AgencyCustomer"> | Date | string
   }
@@ -57894,67 +57940,94 @@ export namespace Prisma {
     AND?: EmergencyCardWhereInput | EmergencyCardWhereInput[]
     OR?: EmergencyCardWhereInput[]
     NOT?: EmergencyCardWhereInput | EmergencyCardWhereInput[]
-    user_uuid?: StringFilter<"EmergencyCard"> | string
+    id?: StringFilter<"EmergencyCard"> | string
+    user_uuid?: StringNullableFilter<"EmergencyCard"> | string | null
     full_name?: StringNullableFilter<"EmergencyCard"> | string | null
+    date_of_birth?: DateTimeNullableFilter<"EmergencyCard"> | Date | string | null
+    nationality?: StringNullableFilter<"EmergencyCard"> | string | null
+    preferred_language?: StringNullableFilter<"EmergencyCard"> | string | null
+    blood_type?: StringNullableFilter<"EmergencyCard"> | string | null
+    allergies?: StringNullableFilter<"EmergencyCard"> | string | null
+    medications?: StringNullableFilter<"EmergencyCard"> | string | null
+    dietary?: StringNullableFilter<"EmergencyCard"> | string | null
+    medical_notes?: StringNullableFilter<"EmergencyCard"> | string | null
     insurance_provider?: StringNullableFilter<"EmergencyCard"> | string | null
     insurance_policy?: StringNullableFilter<"EmergencyCard"> | string | null
     insurance_phone?: StringNullableFilter<"EmergencyCard"> | string | null
-    allergies?: StringNullableFilter<"EmergencyCard"> | string | null
-    medications?: StringNullableFilter<"EmergencyCard"> | string | null
-    medical_notes?: StringNullableFilter<"EmergencyCard"> | string | null
-    blood_type?: StringNullableFilter<"EmergencyCard"> | string | null
     emergency_contact_name?: StringNullableFilter<"EmergencyCard"> | string | null
+    emergency_contact_relation?: StringNullableFilter<"EmergencyCard"> | string | null
     emergency_contact_phone?: StringNullableFilter<"EmergencyCard"> | string | null
     updated_at?: DateTimeFilter<"EmergencyCard"> | Date | string
-    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    customers?: AgencyCustomerListRelationFilter
   }
 
   export type EmergencyCardOrderByWithRelationInput = {
-    user_uuid?: SortOrder
+    id?: SortOrder
+    user_uuid?: SortOrderInput | SortOrder
     full_name?: SortOrderInput | SortOrder
+    date_of_birth?: SortOrderInput | SortOrder
+    nationality?: SortOrderInput | SortOrder
+    preferred_language?: SortOrderInput | SortOrder
+    blood_type?: SortOrderInput | SortOrder
+    allergies?: SortOrderInput | SortOrder
+    medications?: SortOrderInput | SortOrder
+    dietary?: SortOrderInput | SortOrder
+    medical_notes?: SortOrderInput | SortOrder
     insurance_provider?: SortOrderInput | SortOrder
     insurance_policy?: SortOrderInput | SortOrder
     insurance_phone?: SortOrderInput | SortOrder
-    allergies?: SortOrderInput | SortOrder
-    medications?: SortOrderInput | SortOrder
-    medical_notes?: SortOrderInput | SortOrder
-    blood_type?: SortOrderInput | SortOrder
     emergency_contact_name?: SortOrderInput | SortOrder
+    emergency_contact_relation?: SortOrderInput | SortOrder
     emergency_contact_phone?: SortOrderInput | SortOrder
     updated_at?: SortOrder
     user?: UserOrderByWithRelationInput
+    customers?: AgencyCustomerOrderByRelationAggregateInput
   }
 
   export type EmergencyCardWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
     user_uuid?: string
     AND?: EmergencyCardWhereInput | EmergencyCardWhereInput[]
     OR?: EmergencyCardWhereInput[]
     NOT?: EmergencyCardWhereInput | EmergencyCardWhereInput[]
     full_name?: StringNullableFilter<"EmergencyCard"> | string | null
+    date_of_birth?: DateTimeNullableFilter<"EmergencyCard"> | Date | string | null
+    nationality?: StringNullableFilter<"EmergencyCard"> | string | null
+    preferred_language?: StringNullableFilter<"EmergencyCard"> | string | null
+    blood_type?: StringNullableFilter<"EmergencyCard"> | string | null
+    allergies?: StringNullableFilter<"EmergencyCard"> | string | null
+    medications?: StringNullableFilter<"EmergencyCard"> | string | null
+    dietary?: StringNullableFilter<"EmergencyCard"> | string | null
+    medical_notes?: StringNullableFilter<"EmergencyCard"> | string | null
     insurance_provider?: StringNullableFilter<"EmergencyCard"> | string | null
     insurance_policy?: StringNullableFilter<"EmergencyCard"> | string | null
     insurance_phone?: StringNullableFilter<"EmergencyCard"> | string | null
-    allergies?: StringNullableFilter<"EmergencyCard"> | string | null
-    medications?: StringNullableFilter<"EmergencyCard"> | string | null
-    medical_notes?: StringNullableFilter<"EmergencyCard"> | string | null
-    blood_type?: StringNullableFilter<"EmergencyCard"> | string | null
     emergency_contact_name?: StringNullableFilter<"EmergencyCard"> | string | null
+    emergency_contact_relation?: StringNullableFilter<"EmergencyCard"> | string | null
     emergency_contact_phone?: StringNullableFilter<"EmergencyCard"> | string | null
     updated_at?: DateTimeFilter<"EmergencyCard"> | Date | string
-    user?: XOR<UserScalarRelationFilter, UserWhereInput>
-  }, "user_uuid">
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    customers?: AgencyCustomerListRelationFilter
+  }, "id" | "user_uuid">
 
   export type EmergencyCardOrderByWithAggregationInput = {
-    user_uuid?: SortOrder
+    id?: SortOrder
+    user_uuid?: SortOrderInput | SortOrder
     full_name?: SortOrderInput | SortOrder
+    date_of_birth?: SortOrderInput | SortOrder
+    nationality?: SortOrderInput | SortOrder
+    preferred_language?: SortOrderInput | SortOrder
+    blood_type?: SortOrderInput | SortOrder
+    allergies?: SortOrderInput | SortOrder
+    medications?: SortOrderInput | SortOrder
+    dietary?: SortOrderInput | SortOrder
+    medical_notes?: SortOrderInput | SortOrder
     insurance_provider?: SortOrderInput | SortOrder
     insurance_policy?: SortOrderInput | SortOrder
     insurance_phone?: SortOrderInput | SortOrder
-    allergies?: SortOrderInput | SortOrder
-    medications?: SortOrderInput | SortOrder
-    medical_notes?: SortOrderInput | SortOrder
-    blood_type?: SortOrderInput | SortOrder
     emergency_contact_name?: SortOrderInput | SortOrder
+    emergency_contact_relation?: SortOrderInput | SortOrder
     emergency_contact_phone?: SortOrderInput | SortOrder
     updated_at?: SortOrder
     _count?: EmergencyCardCountOrderByAggregateInput
@@ -57966,16 +58039,22 @@ export namespace Prisma {
     AND?: EmergencyCardScalarWhereWithAggregatesInput | EmergencyCardScalarWhereWithAggregatesInput[]
     OR?: EmergencyCardScalarWhereWithAggregatesInput[]
     NOT?: EmergencyCardScalarWhereWithAggregatesInput | EmergencyCardScalarWhereWithAggregatesInput[]
-    user_uuid?: StringWithAggregatesFilter<"EmergencyCard"> | string
+    id?: StringWithAggregatesFilter<"EmergencyCard"> | string
+    user_uuid?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
     full_name?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    date_of_birth?: DateTimeNullableWithAggregatesFilter<"EmergencyCard"> | Date | string | null
+    nationality?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    preferred_language?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    blood_type?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    allergies?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    medications?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    dietary?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    medical_notes?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
     insurance_provider?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
     insurance_policy?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
     insurance_phone?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
-    allergies?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
-    medications?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
-    medical_notes?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
-    blood_type?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
     emergency_contact_name?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
+    emergency_contact_relation?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
     emergency_contact_phone?: StringNullableWithAggregatesFilter<"EmergencyCard"> | string | null
     updated_at?: DateTimeWithAggregatesFilter<"EmergencyCard"> | Date | string
   }
@@ -61353,19 +61432,11 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutCustomersInput
     user?: UserCreateNestedOneWithoutAgency_customersInput
+    profile?: EmergencyCardCreateNestedOneWithoutCustomersInput
   }
 
   export type AgencyCustomerUncheckedCreateInput = {
@@ -61377,15 +61448,7 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
+    profile_uuid?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -61397,19 +61460,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutCustomersNestedInput
     user?: UserUpdateOneWithoutAgency_customersNestedInput
+    profile?: EmergencyCardUpdateOneWithoutCustomersNestedInput
   }
 
   export type AgencyCustomerUncheckedUpdateInput = {
@@ -61421,15 +61476,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61443,15 +61490,7 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
+    profile_uuid?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -61463,15 +61502,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61485,15 +61515,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61924,105 +61946,151 @@ export namespace Prisma {
   }
 
   export type EmergencyCardCreateInput = {
+    id?: string
     full_name?: string | null
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    blood_type?: string | null
+    allergies?: string | null
+    medications?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     insurance_provider?: string | null
     insurance_policy?: string | null
     insurance_phone?: string | null
-    allergies?: string | null
-    medications?: string | null
-    medical_notes?: string | null
-    blood_type?: string | null
     emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
     emergency_contact_phone?: string | null
     updated_at?: Date | string
-    user: UserCreateNestedOneWithoutEmergency_cardInput
+    user?: UserCreateNestedOneWithoutEmergency_cardInput
+    customers?: AgencyCustomerCreateNestedManyWithoutProfileInput
   }
 
   export type EmergencyCardUncheckedCreateInput = {
-    user_uuid: string
+    id?: string
+    user_uuid?: string | null
     full_name?: string | null
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    blood_type?: string | null
+    allergies?: string | null
+    medications?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     insurance_provider?: string | null
     insurance_policy?: string | null
     insurance_phone?: string | null
-    allergies?: string | null
-    medications?: string | null
-    medical_notes?: string | null
-    blood_type?: string | null
     emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
     emergency_contact_phone?: string | null
     updated_at?: Date | string
+    customers?: AgencyCustomerUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EmergencyCardUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    medications?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
-    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutEmergency_cardNestedInput
+    user?: UserUpdateOneWithoutEmergency_cardNestedInput
+    customers?: AgencyCustomerUpdateManyWithoutProfileNestedInput
   }
 
   export type EmergencyCardUncheckedUpdateInput = {
-    user_uuid?: StringFieldUpdateOperationsInput | string
+    id?: StringFieldUpdateOperationsInput | string
+    user_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    medications?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
-    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    customers?: AgencyCustomerUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EmergencyCardCreateManyInput = {
-    user_uuid: string
+    id?: string
+    user_uuid?: string | null
     full_name?: string | null
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    blood_type?: string | null
+    allergies?: string | null
+    medications?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     insurance_provider?: string | null
     insurance_policy?: string | null
     insurance_phone?: string | null
-    allergies?: string | null
-    medications?: string | null
-    medical_notes?: string | null
-    blood_type?: string | null
     emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
     emergency_contact_phone?: string | null
     updated_at?: Date | string
   }
 
   export type EmergencyCardUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    medications?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
-    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type EmergencyCardUncheckedUpdateManyInput = {
-    user_uuid?: StringFieldUpdateOperationsInput | string
+    id?: StringFieldUpdateOperationsInput | string
+    user_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    medications?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
-    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -64814,15 +64882,7 @@ export namespace Prisma {
     phone?: SortOrder
     notes?: SortOrder
     tags?: SortOrder
-    date_of_birth?: SortOrder
-    nationality?: SortOrder
-    preferred_language?: SortOrder
-    emergency_contact_name?: SortOrder
-    emergency_contact_relation?: SortOrder
-    emergency_contact_phone?: SortOrder
-    allergies?: SortOrder
-    dietary?: SortOrder
-    medical_notes?: SortOrder
+    profile_uuid?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -64835,15 +64895,7 @@ export namespace Prisma {
     email?: SortOrder
     phone?: SortOrder
     notes?: SortOrder
-    date_of_birth?: SortOrder
-    nationality?: SortOrder
-    preferred_language?: SortOrder
-    emergency_contact_name?: SortOrder
-    emergency_contact_relation?: SortOrder
-    emergency_contact_phone?: SortOrder
-    allergies?: SortOrder
-    dietary?: SortOrder
-    medical_notes?: SortOrder
+    profile_uuid?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -64856,15 +64908,7 @@ export namespace Prisma {
     email?: SortOrder
     phone?: SortOrder
     notes?: SortOrder
-    date_of_birth?: SortOrder
-    nationality?: SortOrder
-    preferred_language?: SortOrder
-    emergency_contact_name?: SortOrder
-    emergency_contact_relation?: SortOrder
-    emergency_contact_phone?: SortOrder
-    allergies?: SortOrder
-    dietary?: SortOrder
-    medical_notes?: SortOrder
+    profile_uuid?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -65132,46 +65176,64 @@ export namespace Prisma {
   }
 
   export type EmergencyCardCountOrderByAggregateInput = {
+    id?: SortOrder
     user_uuid?: SortOrder
     full_name?: SortOrder
+    date_of_birth?: SortOrder
+    nationality?: SortOrder
+    preferred_language?: SortOrder
+    blood_type?: SortOrder
+    allergies?: SortOrder
+    medications?: SortOrder
+    dietary?: SortOrder
+    medical_notes?: SortOrder
     insurance_provider?: SortOrder
     insurance_policy?: SortOrder
     insurance_phone?: SortOrder
-    allergies?: SortOrder
-    medications?: SortOrder
-    medical_notes?: SortOrder
-    blood_type?: SortOrder
     emergency_contact_name?: SortOrder
+    emergency_contact_relation?: SortOrder
     emergency_contact_phone?: SortOrder
     updated_at?: SortOrder
   }
 
   export type EmergencyCardMaxOrderByAggregateInput = {
+    id?: SortOrder
     user_uuid?: SortOrder
     full_name?: SortOrder
+    date_of_birth?: SortOrder
+    nationality?: SortOrder
+    preferred_language?: SortOrder
+    blood_type?: SortOrder
+    allergies?: SortOrder
+    medications?: SortOrder
+    dietary?: SortOrder
+    medical_notes?: SortOrder
     insurance_provider?: SortOrder
     insurance_policy?: SortOrder
     insurance_phone?: SortOrder
-    allergies?: SortOrder
-    medications?: SortOrder
-    medical_notes?: SortOrder
-    blood_type?: SortOrder
     emergency_contact_name?: SortOrder
+    emergency_contact_relation?: SortOrder
     emergency_contact_phone?: SortOrder
     updated_at?: SortOrder
   }
 
   export type EmergencyCardMinOrderByAggregateInput = {
+    id?: SortOrder
     user_uuid?: SortOrder
     full_name?: SortOrder
+    date_of_birth?: SortOrder
+    nationality?: SortOrder
+    preferred_language?: SortOrder
+    blood_type?: SortOrder
+    allergies?: SortOrder
+    medications?: SortOrder
+    dietary?: SortOrder
+    medical_notes?: SortOrder
     insurance_provider?: SortOrder
     insurance_policy?: SortOrder
     insurance_phone?: SortOrder
-    allergies?: SortOrder
-    medications?: SortOrder
-    medical_notes?: SortOrder
-    blood_type?: SortOrder
     emergency_contact_name?: SortOrder
+    emergency_contact_relation?: SortOrder
     emergency_contact_phone?: SortOrder
     updated_at?: SortOrder
   }
@@ -68251,6 +68313,12 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type EmergencyCardCreateNestedOneWithoutCustomersInput = {
+    create?: XOR<EmergencyCardCreateWithoutCustomersInput, EmergencyCardUncheckedCreateWithoutCustomersInput>
+    connectOrCreate?: EmergencyCardCreateOrConnectWithoutCustomersInput
+    connect?: EmergencyCardWhereUniqueInput
+  }
+
   export type AgencyCustomerUpdatetagsInput = {
     set?: string[]
     push?: string | string[]
@@ -68272,6 +68340,16 @@ export namespace Prisma {
     delete?: UserWhereInput | boolean
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAgency_customersInput, UserUpdateWithoutAgency_customersInput>, UserUncheckedUpdateWithoutAgency_customersInput>
+  }
+
+  export type EmergencyCardUpdateOneWithoutCustomersNestedInput = {
+    create?: XOR<EmergencyCardCreateWithoutCustomersInput, EmergencyCardUncheckedCreateWithoutCustomersInput>
+    connectOrCreate?: EmergencyCardCreateOrConnectWithoutCustomersInput
+    upsert?: EmergencyCardUpsertWithoutCustomersInput
+    disconnect?: EmergencyCardWhereInput | boolean
+    delete?: EmergencyCardWhereInput | boolean
+    connect?: EmergencyCardWhereUniqueInput
+    update?: XOR<XOR<EmergencyCardUpdateToOneWithWhereWithoutCustomersInput, EmergencyCardUpdateWithoutCustomersInput>, EmergencyCardUncheckedUpdateWithoutCustomersInput>
   }
 
   export type OrganizationCreateNestedOneWithoutKnowledgeInput = {
@@ -68424,12 +68502,56 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
-  export type UserUpdateOneRequiredWithoutEmergency_cardNestedInput = {
+  export type AgencyCustomerCreateNestedManyWithoutProfileInput = {
+    create?: XOR<AgencyCustomerCreateWithoutProfileInput, AgencyCustomerUncheckedCreateWithoutProfileInput> | AgencyCustomerCreateWithoutProfileInput[] | AgencyCustomerUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: AgencyCustomerCreateOrConnectWithoutProfileInput | AgencyCustomerCreateOrConnectWithoutProfileInput[]
+    createMany?: AgencyCustomerCreateManyProfileInputEnvelope
+    connect?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+  }
+
+  export type AgencyCustomerUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<AgencyCustomerCreateWithoutProfileInput, AgencyCustomerUncheckedCreateWithoutProfileInput> | AgencyCustomerCreateWithoutProfileInput[] | AgencyCustomerUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: AgencyCustomerCreateOrConnectWithoutProfileInput | AgencyCustomerCreateOrConnectWithoutProfileInput[]
+    createMany?: AgencyCustomerCreateManyProfileInputEnvelope
+    connect?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneWithoutEmergency_cardNestedInput = {
     create?: XOR<UserCreateWithoutEmergency_cardInput, UserUncheckedCreateWithoutEmergency_cardInput>
     connectOrCreate?: UserCreateOrConnectWithoutEmergency_cardInput
     upsert?: UserUpsertWithoutEmergency_cardInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutEmergency_cardInput, UserUpdateWithoutEmergency_cardInput>, UserUncheckedUpdateWithoutEmergency_cardInput>
+  }
+
+  export type AgencyCustomerUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<AgencyCustomerCreateWithoutProfileInput, AgencyCustomerUncheckedCreateWithoutProfileInput> | AgencyCustomerCreateWithoutProfileInput[] | AgencyCustomerUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: AgencyCustomerCreateOrConnectWithoutProfileInput | AgencyCustomerCreateOrConnectWithoutProfileInput[]
+    upsert?: AgencyCustomerUpsertWithWhereUniqueWithoutProfileInput | AgencyCustomerUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: AgencyCustomerCreateManyProfileInputEnvelope
+    set?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    disconnect?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    delete?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    connect?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    update?: AgencyCustomerUpdateWithWhereUniqueWithoutProfileInput | AgencyCustomerUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: AgencyCustomerUpdateManyWithWhereWithoutProfileInput | AgencyCustomerUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: AgencyCustomerScalarWhereInput | AgencyCustomerScalarWhereInput[]
+  }
+
+  export type AgencyCustomerUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<AgencyCustomerCreateWithoutProfileInput, AgencyCustomerUncheckedCreateWithoutProfileInput> | AgencyCustomerCreateWithoutProfileInput[] | AgencyCustomerUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: AgencyCustomerCreateOrConnectWithoutProfileInput | AgencyCustomerCreateOrConnectWithoutProfileInput[]
+    upsert?: AgencyCustomerUpsertWithWhereUniqueWithoutProfileInput | AgencyCustomerUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: AgencyCustomerCreateManyProfileInputEnvelope
+    set?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    disconnect?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    delete?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    connect?: AgencyCustomerWhereUniqueInput | AgencyCustomerWhereUniqueInput[]
+    update?: AgencyCustomerUpdateWithWhereUniqueWithoutProfileInput | AgencyCustomerUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: AgencyCustomerUpdateManyWithWhereWithoutProfileInput | AgencyCustomerUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: AgencyCustomerScalarWhereInput | AgencyCustomerScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutPartnersInput = {
@@ -69874,18 +69996,10 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutCustomersInput
+    profile?: EmergencyCardCreateNestedOneWithoutCustomersInput
   }
 
   export type AgencyCustomerUncheckedCreateWithoutUserInput = {
@@ -69896,15 +70010,7 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
+    profile_uuid?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -70018,31 +70124,45 @@ export namespace Prisma {
   }
 
   export type EmergencyCardCreateWithoutUserInput = {
+    id?: string
     full_name?: string | null
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    blood_type?: string | null
+    allergies?: string | null
+    medications?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     insurance_provider?: string | null
     insurance_policy?: string | null
     insurance_phone?: string | null
-    allergies?: string | null
-    medications?: string | null
-    medical_notes?: string | null
-    blood_type?: string | null
     emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
     emergency_contact_phone?: string | null
     updated_at?: Date | string
+    customers?: AgencyCustomerCreateNestedManyWithoutProfileInput
   }
 
   export type EmergencyCardUncheckedCreateWithoutUserInput = {
+    id?: string
     full_name?: string | null
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    blood_type?: string | null
+    allergies?: string | null
+    medications?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
     insurance_provider?: string | null
     insurance_policy?: string | null
     insurance_phone?: string | null
-    allergies?: string | null
-    medications?: string | null
-    medical_notes?: string | null
-    blood_type?: string | null
     emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
     emergency_contact_phone?: string | null
     updated_at?: Date | string
+    customers?: AgencyCustomerUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EmergencyCardCreateOrConnectWithoutUserInput = {
@@ -70664,15 +70784,7 @@ export namespace Prisma {
     phone?: StringNullableFilter<"AgencyCustomer"> | string | null
     notes?: StringNullableFilter<"AgencyCustomer"> | string | null
     tags?: StringNullableListFilter<"AgencyCustomer">
-    date_of_birth?: DateTimeNullableFilter<"AgencyCustomer"> | Date | string | null
-    nationality?: StringNullableFilter<"AgencyCustomer"> | string | null
-    preferred_language?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_name?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_relation?: StringNullableFilter<"AgencyCustomer"> | string | null
-    emergency_contact_phone?: StringNullableFilter<"AgencyCustomer"> | string | null
-    allergies?: StringNullableFilter<"AgencyCustomer"> | string | null
-    dietary?: StringNullableFilter<"AgencyCustomer"> | string | null
-    medical_notes?: StringNullableFilter<"AgencyCustomer"> | string | null
+    profile_uuid?: StringNullableFilter<"AgencyCustomer"> | string | null
     created_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
     updated_at?: DateTimeFilter<"AgencyCustomer"> | Date | string
   }
@@ -70783,31 +70895,45 @@ export namespace Prisma {
   }
 
   export type EmergencyCardUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    medications?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
-    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    customers?: AgencyCustomerUpdateManyWithoutProfileNestedInput
   }
 
   export type EmergencyCardUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
     insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    medications?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
-    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
     emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    customers?: AgencyCustomerUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type UserCreateWithoutPassword_reset_tokensInput = {
@@ -75680,18 +75806,10 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     user?: UserCreateNestedOneWithoutAgency_customersInput
+    profile?: EmergencyCardCreateNestedOneWithoutCustomersInput
   }
 
   export type AgencyCustomerUncheckedCreateWithoutOrganizationInput = {
@@ -75702,15 +75820,7 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
+    profile_uuid?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -77389,6 +77499,53 @@ export namespace Prisma {
     create: XOR<UserCreateWithoutAgency_customersInput, UserUncheckedCreateWithoutAgency_customersInput>
   }
 
+  export type EmergencyCardCreateWithoutCustomersInput = {
+    id?: string
+    full_name?: string | null
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    blood_type?: string | null
+    allergies?: string | null
+    medications?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
+    insurance_provider?: string | null
+    insurance_policy?: string | null
+    insurance_phone?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    updated_at?: Date | string
+    user?: UserCreateNestedOneWithoutEmergency_cardInput
+  }
+
+  export type EmergencyCardUncheckedCreateWithoutCustomersInput = {
+    id?: string
+    user_uuid?: string | null
+    full_name?: string | null
+    date_of_birth?: Date | string | null
+    nationality?: string | null
+    preferred_language?: string | null
+    blood_type?: string | null
+    allergies?: string | null
+    medications?: string | null
+    dietary?: string | null
+    medical_notes?: string | null
+    insurance_provider?: string | null
+    insurance_policy?: string | null
+    insurance_phone?: string | null
+    emergency_contact_name?: string | null
+    emergency_contact_relation?: string | null
+    emergency_contact_phone?: string | null
+    updated_at?: Date | string
+  }
+
+  export type EmergencyCardCreateOrConnectWithoutCustomersInput = {
+    where: EmergencyCardWhereUniqueInput
+    create: XOR<EmergencyCardCreateWithoutCustomersInput, EmergencyCardUncheckedCreateWithoutCustomersInput>
+  }
+
   export type OrganizationUpsertWithoutCustomersInput = {
     update: XOR<OrganizationUpdateWithoutCustomersInput, OrganizationUncheckedUpdateWithoutCustomersInput>
     create: XOR<OrganizationCreateWithoutCustomersInput, OrganizationUncheckedCreateWithoutCustomersInput>
@@ -77527,6 +77684,59 @@ export namespace Prisma {
     partner_requests?: PartnerRequestUncheckedUpdateManyWithoutUserNestedInput
     trip_questions?: TripQuestionUncheckedUpdateManyWithoutUserNestedInput
     emergency_card?: EmergencyCardUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type EmergencyCardUpsertWithoutCustomersInput = {
+    update: XOR<EmergencyCardUpdateWithoutCustomersInput, EmergencyCardUncheckedUpdateWithoutCustomersInput>
+    create: XOR<EmergencyCardCreateWithoutCustomersInput, EmergencyCardUncheckedCreateWithoutCustomersInput>
+    where?: EmergencyCardWhereInput
+  }
+
+  export type EmergencyCardUpdateToOneWithWhereWithoutCustomersInput = {
+    where?: EmergencyCardWhereInput
+    data: XOR<EmergencyCardUpdateWithoutCustomersInput, EmergencyCardUncheckedUpdateWithoutCustomersInput>
+  }
+
+  export type EmergencyCardUpdateWithoutCustomersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
+    insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
+    insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutEmergency_cardNestedInput
+  }
+
+  export type EmergencyCardUncheckedUpdateWithoutCustomersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    full_name?: NullableStringFieldUpdateOperationsInput | string | null
+    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
+    blood_type?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableStringFieldUpdateOperationsInput | string | null
+    medications?: NullableStringFieldUpdateOperationsInput | string | null
+    dietary?: NullableStringFieldUpdateOperationsInput | string | null
+    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    insurance_provider?: NullableStringFieldUpdateOperationsInput | string | null
+    insurance_policy?: NullableStringFieldUpdateOperationsInput | string | null
+    insurance_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrganizationCreateWithoutKnowledgeInput = {
@@ -78558,6 +78768,42 @@ export namespace Prisma {
     create: XOR<UserCreateWithoutEmergency_cardInput, UserUncheckedCreateWithoutEmergency_cardInput>
   }
 
+  export type AgencyCustomerCreateWithoutProfileInput = {
+    id?: string
+    name?: string | null
+    email?: string | null
+    phone?: string | null
+    notes?: string | null
+    tags?: AgencyCustomerCreatetagsInput | string[]
+    created_at?: Date | string
+    updated_at?: Date | string
+    organization: OrganizationCreateNestedOneWithoutCustomersInput
+    user?: UserCreateNestedOneWithoutAgency_customersInput
+  }
+
+  export type AgencyCustomerUncheckedCreateWithoutProfileInput = {
+    id?: string
+    org_uuid: string
+    user_uuid?: string | null
+    name?: string | null
+    email?: string | null
+    phone?: string | null
+    notes?: string | null
+    tags?: AgencyCustomerCreatetagsInput | string[]
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type AgencyCustomerCreateOrConnectWithoutProfileInput = {
+    where: AgencyCustomerWhereUniqueInput
+    create: XOR<AgencyCustomerCreateWithoutProfileInput, AgencyCustomerUncheckedCreateWithoutProfileInput>
+  }
+
+  export type AgencyCustomerCreateManyProfileInputEnvelope = {
+    data: AgencyCustomerCreateManyProfileInput | AgencyCustomerCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutEmergency_cardInput = {
     update: XOR<UserUpdateWithoutEmergency_cardInput, UserUncheckedUpdateWithoutEmergency_cardInput>
     create: XOR<UserCreateWithoutEmergency_cardInput, UserUncheckedCreateWithoutEmergency_cardInput>
@@ -78635,6 +78881,22 @@ export namespace Prisma {
     trip_alerts?: TripAlertUncheckedUpdateManyWithoutUserNestedInput
     partner_requests?: PartnerRequestUncheckedUpdateManyWithoutUserNestedInput
     trip_questions?: TripQuestionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type AgencyCustomerUpsertWithWhereUniqueWithoutProfileInput = {
+    where: AgencyCustomerWhereUniqueInput
+    update: XOR<AgencyCustomerUpdateWithoutProfileInput, AgencyCustomerUncheckedUpdateWithoutProfileInput>
+    create: XOR<AgencyCustomerCreateWithoutProfileInput, AgencyCustomerUncheckedCreateWithoutProfileInput>
+  }
+
+  export type AgencyCustomerUpdateWithWhereUniqueWithoutProfileInput = {
+    where: AgencyCustomerWhereUniqueInput
+    data: XOR<AgencyCustomerUpdateWithoutProfileInput, AgencyCustomerUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type AgencyCustomerUpdateManyWithWhereWithoutProfileInput = {
+    where: AgencyCustomerScalarWhereInput
+    data: XOR<AgencyCustomerUpdateManyMutationInput, AgencyCustomerUncheckedUpdateManyWithoutProfileInput>
   }
 
   export type OrganizationCreateWithoutPartnersInput = {
@@ -79727,15 +79989,7 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
+    profile_uuid?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -80387,18 +80641,10 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutCustomersNestedInput
+    profile?: EmergencyCardUpdateOneWithoutCustomersNestedInput
   }
 
   export type AgencyCustomerUncheckedUpdateWithoutUserInput = {
@@ -80409,15 +80655,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80430,15 +80668,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81275,15 +81505,7 @@ export namespace Prisma {
     phone?: string | null
     notes?: string | null
     tags?: AgencyCustomerCreatetagsInput | string[]
-    date_of_birth?: Date | string | null
-    nationality?: string | null
-    preferred_language?: string | null
-    emergency_contact_name?: string | null
-    emergency_contact_relation?: string | null
-    emergency_contact_phone?: string | null
-    allergies?: string | null
-    dietary?: string | null
-    medical_notes?: string | null
+    profile_uuid?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -81445,18 +81667,10 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutAgency_customersNestedInput
+    profile?: EmergencyCardUpdateOneWithoutCustomersNestedInput
   }
 
   export type AgencyCustomerUncheckedUpdateWithoutOrganizationInput = {
@@ -81467,15 +81681,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81488,15 +81694,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: AgencyCustomerUpdatetagsInput | string[]
-    date_of_birth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    nationality?: NullableStringFieldUpdateOperationsInput | string | null
-    preferred_language?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_name?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_relation?: NullableStringFieldUpdateOperationsInput | string | null
-    emergency_contact_phone?: NullableStringFieldUpdateOperationsInput | string | null
-    allergies?: NullableStringFieldUpdateOperationsInput | string | null
-    dietary?: NullableStringFieldUpdateOperationsInput | string | null
-    medical_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    profile_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -82003,6 +82201,58 @@ export namespace Prisma {
     answer?: StringFieldUpdateOperationsInput | string
     failed?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgencyCustomerCreateManyProfileInput = {
+    id?: string
+    org_uuid: string
+    user_uuid?: string | null
+    name?: string | null
+    email?: string | null
+    phone?: string | null
+    notes?: string | null
+    tags?: AgencyCustomerCreatetagsInput | string[]
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type AgencyCustomerUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    tags?: AgencyCustomerUpdatetagsInput | string[]
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutCustomersNestedInput
+    user?: UserUpdateOneWithoutAgency_customersNestedInput
+  }
+
+  export type AgencyCustomerUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    org_uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    tags?: AgencyCustomerUpdatetagsInput | string[]
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgencyCustomerUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    org_uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    tags?: AgencyCustomerUpdatetagsInput | string[]
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PartnerRequestCreateManyPartnerInput = {

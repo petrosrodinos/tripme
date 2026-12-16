@@ -9,7 +9,8 @@ import { EmergencyCardsService } from './services/emergency-cards.service';
 import { MyTripsService } from './services/my-trips.service';
 import { PartnersService } from './services/partners.service';
 import { TripAlertsService } from './services/trip-alerts.service';
-import { EmergencyCardDto, PartnerInterestDto, SosDto, TripQuestionDto } from './dto/workspace.dto';
+import { PartnerInterestDto, SosDto, TripQuestionDto } from './dto/workspace.dto';
+import { TravellerProfileDto } from './dto/traveller-profile.dto';
 
 /** The traveller's agency trips (spec §12.8–12.11). */
 @ApiTags('My trips')
@@ -87,7 +88,7 @@ export class MyTripsController {
 
     @Put('emergency-card')
     @ApiOperation({ summary: "Save my emergency card (my trips' staff can read it while a trip runs)" })
-    saveCard(@CurrentUser('id') userId: string, @Body() dto: EmergencyCardDto) {
+    saveCard(@CurrentUser('id') userId: string, @Body() dto: TravellerProfileDto) {
         return this.cards.save(userId, dto);
     }
 }

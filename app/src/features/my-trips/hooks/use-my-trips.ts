@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
 import * as api from "../services/my-trips.services";
 import type { MyTrip, SosInput } from "../interfaces/my-trips.interfaces";
-import type { EmergencyCardInput } from "@/features/agency-workspace/interfaces/workspace.interfaces";
+import type { TravellerProfileInput } from "@/features/agency-workspace/interfaces/workspace.interfaces";
 
 /** Kept in the persisted cache: the itinerary, hotel and guides' phones work offline (spec §12.8). */
 export const MY_TRIPS_KEY = ["my-trips"] as const;
@@ -64,7 +64,7 @@ export const useMyEmergencyCard = () => useQuery({ queryKey: EMERGENCY_CARD_KEY,
 export const useSaveEmergencyCard = () => {
     const qc = useQueryClient();
     return useMutation({
-        mutationFn: (input: EmergencyCardInput) => api.saveMyEmergencyCard(input),
+        mutationFn: (input: TravellerProfileInput) => api.saveMyEmergencyCard(input),
         onSuccess: (card) => {
             qc.setQueryData(EMERGENCY_CARD_KEY, card);
             void qc.invalidateQueries({ queryKey: MY_TRIPS_KEY });

@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building2, Mail, MapPinned, Plus, Users } from "lucide-react";
 import { useGroups, useMyInvites } from "@/features/groups/hooks/use-groups";
+import { useHasAgency } from "@/features/agencies/hooks/use-agencies";
 import { Routes } from "@/routes/routes";
 import { SettingButton, SettingGroup } from "./setting-row";
 
@@ -13,6 +14,7 @@ export const TravelGroupsSection: FC = () => {
     const navigate = useNavigate();
     const groups = useGroups().data ?? [];
     const invites = useMyInvites().data ?? [];
+    const hasAgency = useHasAgency();
     const toList = () => navigate(Routes.groups.root);
 
     return (
@@ -52,7 +54,7 @@ export const TravelGroupsSection: FC = () => {
                     onClick={toList}
                 />
             )}
-            <SettingButton icon={Building2} label="Agency console" hint="For travel agencies: run group trips, guides and headcounts" onClick={() => navigate(Routes.console.root)} />
+            {hasAgency && <SettingButton icon={Building2} label="Agency console" hint="For travel agencies: run group trips, guides and headcounts" onClick={() => navigate(Routes.console.root)} />}
         </SettingGroup>
     );
 };

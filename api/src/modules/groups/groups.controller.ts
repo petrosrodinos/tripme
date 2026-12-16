@@ -5,7 +5,7 @@ import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { PerMinute } from '@/shared/decorators/rate-limit.decorator';
 import { openSse } from '@/shared/utils/sse/sse.utils';
-import { GroupsService } from './services/groups.service';
+import { GroupsService, seesAsStaff } from './services/groups.service';
 import { InvitesService } from './services/invites.service';
 import { GroupRealtimeService } from './services/group-realtime.service';
 import { MeetingPointsService } from './services/meeting-points.service';
@@ -140,7 +140,7 @@ export class GroupsController {
     async stream(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Req() req: Request, @Res() res: Response) {
         const access = await this.groups.access(id, userId);
         const sse = openSse(req, res);
-        this.realtime.subscribe(id, userId, sse, !!access.staffRole);
+        this.realtime.subscribe(id, userId, sse, seesAsStaff(access));
         sse.send(GroupStreamEvents.SNAPSHOT, await this.groups.snapshot(userId, id));
     }
 }

@@ -879,34 +879,28 @@ model GroupArrival {
 
 /// A traveller in the agency's CRM: everyone it invited or took on a trip, linked to their account when they have one.
 model AgencyCustomer {
-  id                         String    @id @default(uuid())
-  org_uuid                   String
-  user_uuid                  String?
-  name                       String?
-  email                      String?
-  phone                      String?
-  notes                      String?   @db.Text
-  tags                       String[]  @default([])
-  /// Entered by the agency (its own records, not the traveller's emergency card).
-  date_of_birth              DateTime? @db.Date
-  nationality                String?
-  preferred_language         String?
-  emergency_contact_name     String?
-  emergency_contact_relation String?
-  emergency_contact_phone    String?
-  allergies                  String?   @db.Text
-  dietary                    String?   @db.Text
-  medical_notes              String?   @db.Text
-  created_at                 DateTime  @default(now())
-  updated_at                 DateTime  @updatedAt
+  id           String   @id @default(uuid())
+  org_uuid     String
+  user_uuid    String?
+  name         String?
+  email        String?
+  phone        String?
+  notes        String?  @db.Text
+  tags         String[] @default([])
+  /// Their emergency and health details: one record shared with the traveller's own emergency card.
+  profile_uuid String?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
 
-  organization Organization @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
-  user         User?        @relation(fields: [user_uuid], references: [id], onDelete: SetNull)
+  organization Organization   @relation(fields: [org_uuid], references: [id], onDelete: Cascade)
+  user         User?          @relation(fields: [user_uuid], references: [id], onDelete: SetNull)
+  profile      EmergencyCard? @relation(fields: [profile_uuid], references: [id], onDelete: SetNull)
 
   @@unique([org_uuid, user_uuid])
   @@unique([org_uuid, email])
   @@unique([org_uuid, phone])
   @@index([org_uuid, updated_at])
+  @@index([profile_uuid])
   @@map("agency_customers")
 }
 
@@ -1010,21 +1004,32 @@ model TripAlert {
 }
 
 /// A traveller's emergency card (§12.10); their trips' staff can read it while the trip runs.
+/// A traveller's profile: the one record of their emergency and health details. It belongs to their account
+/// (`user_uuid`) and is what they edit in the app; an agency's customer points at it (`AgencyCustomer.profile_uuid`)
+/// and edits the same fields. A customer without an account gets a profile with no `user_uuid`, which the account
+/// adopts when the person signs up.
 model EmergencyCard {
-  user_uuid               String   @id
-  full_name               String?
-  insurance_provider      String?
-  insurance_policy        String?
-  insurance_phone         String?
-  allergies               String?
-  medications             String?
-  medical_notes           String?
-  blood_type              String?
-  emergency_contact_name  String?
-  emergency_contact_phone String?
-  updated_at              DateTime @updatedAt
+  id                         String    @id @default(uuid())
+  user_uuid                  String?   @unique
+  full_name                  String?
+  date_of_birth              DateTime? @db.Date
+  nationality                String?
+  preferred_language         String?
+  blood_type                 String?
+  allergies                  String?
+  medications                String?
+  dietary                    String?
+  medical_notes              String?
+  insurance_provider         String?
+  insurance_policy           String?
+  insurance_phone            String?
+  emergency_contact_name     String?
+  emergency_contact_relation String?
+  emergency_contact_phone    String?
+  updated_at                 DateTime  @updatedAt
 
-  user User @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+  user      User?            @relation(fields: [user_uuid], references: [id], onDelete: Cascade)
+  customers AgencyCustomer[]
 
   @@map("emergency_cards")
 }

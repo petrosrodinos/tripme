@@ -37,6 +37,9 @@ const errorToast = (title: string) => (error: Error) => toast({ title, descripti
 
 export const useAgencies = () => useQuery({ queryKey: AGENCIES_KEY, queryFn: getAgencies, staleTime: 60_000 });
 
+/** Whether I own or work for an agency (so the console is worth showing). False while that is still loading. */
+export const useHasAgency = () => (useAgencies().data?.length ?? 0) > 0;
+
 /**
  * The agency the console works in: the one saved in the cookie when I still belong to it, else my first.
  * `agencies` is every agency I own or work for (the switcher).

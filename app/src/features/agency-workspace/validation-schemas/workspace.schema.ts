@@ -2,7 +2,7 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import { z } from "zod";
 import { isBareDomain } from "@/lib/domain";
 
-const optionalUrl = z
+export const optionalUrl = z
     .string()
     .trim()
     .max(500)
@@ -41,6 +41,29 @@ export const brandingSchema = z.object({
 });
 export type BrandingFormValues = z.infer<typeof brandingSchema>;
 
+/**
+ * A person's emergency and health details: the one form shape for both places they are edited, the traveller's
+ * emergency card in the app and the customer in the agency console (see components/traveller-profile).
+ */
+export const travellerProfileSchema = z.object({
+    full_name: z.string().trim().max(200),
+    date_of_birth: z.string().refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), "Use the format YYYY-MM-DD"),
+    nationality: z.string().trim().max(80),
+    preferred_language: z.string().trim().max(60),
+    blood_type: z.string().trim().max(10),
+    allergies: z.string().trim().max(1000, "At most 1000 characters"),
+    medications: z.string().trim().max(1000, "At most 1000 characters"),
+    dietary: z.string().trim().max(1000, "At most 1000 characters"),
+    medical_notes: z.string().trim().max(2000, "At most 2000 characters"),
+    insurance_provider: z.string().trim().max(120),
+    insurance_policy: z.string().trim().max(120),
+    insurance_phone: optionalPhone,
+    emergency_contact_name: z.string().trim().max(120),
+    emergency_contact_relation: z.string().trim().max(60),
+    emergency_contact_phone: optionalPhone,
+});
+export type TravellerProfileFormValues = z.infer<typeof travellerProfileSchema>;
+
 export const customerSchema = z
     .object({
         name: z.string().trim().max(80),
@@ -52,15 +75,7 @@ export const customerSchema = z
         phone: optionalPhone,
         notes: z.string().max(4000, "At most 4000 characters"),
         tags: z.string().max(400),
-        date_of_birth: z.string().refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), "Use the format YYYY-MM-DD"),
-        nationality: z.string().trim().max(80),
-        preferred_language: z.string().trim().max(60),
-        emergency_contact_name: z.string().trim().max(120),
-        emergency_contact_relation: z.string().trim().max(60),
-        emergency_contact_phone: optionalPhone,
-        allergies: z.string().trim().max(1000, "At most 1000 characters"),
-        dietary: z.string().trim().max(1000, "At most 1000 characters"),
-        medical_notes: z.string().trim().max(2000, "At most 2000 characters"),
+        profile: travellerProfileSchema,
     })
     .refine((v) => !!(v.email || v.phone), { message: "Add an email or a phone", path: ["email"] });
 export type CustomerFormValues = z.infer<typeof customerSchema>;
@@ -129,20 +144,6 @@ export const tripSettingsSchema = z.object({
     next_trip_url: optionalUrl,
 });
 export type TripSettingsFormValues = z.infer<typeof tripSettingsSchema>;
-
-export const emergencyCardSchema = z.object({
-    full_name: z.string().trim().max(200),
-    blood_type: z.string().trim().max(10),
-    allergies: z.string().max(500, "At most 500 characters"),
-    medications: z.string().max(500, "At most 500 characters"),
-    medical_notes: z.string().max(1000, "At most 1000 characters"),
-    insurance_provider: z.string().trim().max(120),
-    insurance_policy: z.string().trim().max(120),
-    insurance_phone: optionalPhone,
-    emergency_contact_name: z.string().trim().max(120),
-    emergency_contact_phone: optionalPhone,
-});
-export type EmergencyCardFormValues = z.infer<typeof emergencyCardSchema>;
 
 /** Empty strings → null for the API (clears the field). */
 export const nullify = <T extends Record<string, unknown>>(v: T) =>

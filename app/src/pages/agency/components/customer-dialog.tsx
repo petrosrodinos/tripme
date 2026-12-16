@@ -1,10 +1,12 @@
 import { useEffect, type FC } from "react";
-import { useForm, type UseFormReturn } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { DEFAULT_PHONE_COUNTRY, toE164 } from "@/lib/phone";
+import { TravellerProfileFields } from "@/components/traveller-profile/profile-fields";
+import { profileDefaults, profileInput } from "@/components/traveller-profile/profile-form";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -29,46 +31,12 @@ const defaults = (c?: CustomerDetail | null): CustomerFormValues => ({
     phone: toE164(c?.phone),
     notes: c?.notes ?? "",
     tags: c?.tags.join(", ") ?? "",
-    date_of_birth: c?.date_of_birth ?? "",
-    nationality: c?.nationality ?? "",
-    preferred_language: c?.preferred_language ?? "",
-    emergency_contact_name: c?.emergency_contact_name ?? "",
-    emergency_contact_relation: c?.emergency_contact_relation ?? "",
-    emergency_contact_phone: toE164(c?.emergency_contact_phone),
-    allergies: c?.allergies ?? "",
-    dietary: c?.dietary ?? "",
-    medical_notes: c?.medical_notes ?? "",
+    profile: profileDefaults(c?.profile),
 });
-
-/** Plain text field bound to the form. */
-const TextField: FC<{
-    form: UseFormReturn<CustomerFormValues>;
-    name: Exclude<keyof CustomerFormValues, "phone" | "emergency_contact_phone">;
-    label: string;
-    placeholder?: string;
-    type?: string;
-    maxLength?: number;
-    multiline?: boolean;
-    hint?: string;
-}> = ({ form, name, label, placeholder, type, maxLength, multiline, hint }) => (
-    <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-            <FormItem>
-                <FormLabel>{label}</FormLabel>
-                <FormControl>
-                    {multiline ? <Textarea rows={3} maxLength={maxLength} placeholder={placeholder} {...field} /> : <Input type={type} maxLength={maxLength} placeholder={placeholder} {...field} />}
-                </FormControl>
-                {hint && <FormDescription>{hint}</FormDescription>}
-                <FormMessage />
-            </FormItem>
-        )}
-    />
-);
 
 export const CustomerDialog: FC<Props> = ({ open, onOpenChange, agencyId, customer, onSaved }) => {
     const save = useSaveCustomer(agencyId);
+    const locked = !!customer?.profile_locked;
     const form = useForm<CustomerFormValues>({ resolver: zodResolver(customerSchema), defaultValues: defaults(customer) });
     useEffect(() => {
         if (open) form.reset(defaults(customer));
@@ -86,15 +54,8 @@ export const CustomerDialog: FC<Props> = ({ open, onOpenChange, agencyId, custom
                     phone: v.phone || null,
                     notes: v.notes.trim() || null,
                     tags: parseTags(v.tags),
-                    date_of_birth: v.date_of_birth || null,
-                    nationality: v.nationality || null,
-                    preferred_language: v.preferred_language || null,
-                    emergency_contact_name: v.emergency_contact_name || null,
-                    emergency_contact_relation: v.emergency_contact_relation || null,
-                    emergency_contact_phone: v.emergency_contact_phone || null,
-                    allergies: v.allergies || null,
-                    dietary: v.dietary || null,
-                    medical_notes: v.medical_notes || null,
+                    // Only what was touched: the details may be the traveller's own, which this form may not even show.
+                    profile: profileInput(v.profile, form.formState.dirtyFields.profile),
                 },
             },
             {
@@ -194,42 +155,19 @@ export const CustomerDialog: FC<Props> = ({ open, onOpenChange, agencyId, custom
                                             </FormItem>
                                         )}
                                     />
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <TextField form={form} name="date_of_birth" label="Date of birth" type="date" />
-                                        <TextField form={form} name="nationality" label="Nationality" placeholder="Greek" maxLength={80} />
-                                    </div>
-                                    <TextField form={form} name="preferred_language" label="Preferred language" placeholder="English" maxLength={60} />
                                 </TabsContent>
-                                <TabsContent value="emergency" className="flex flex-col gap-4">
-                                    <p className="text-[13px] text-muted-text">
-                                        Kept by you, for you and your guides. Travellers fill in their own emergency card in the app; this is what you know from the booking.
-                                    </p>
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <TextField form={form} name="emergency_contact_name" label="Emergency contact" placeholder="Nikos Papadopoulos" maxLength={120} />
-                                        <TextField form={form} name="emergency_contact_relation" label="Relationship" placeholder="Husband" maxLength={60} />
-                                    </div>
-                                    <FormField
+                                <TabsContent value="emergency" className="mt-0">
+                                    <TravellerProfileFields
                                         control={form.control}
-                                        name="emergency_contact_phone"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Emergency contact phone</FormLabel>
-                                                <FormControl>
-                                                    <PhoneInput defaultCountry={DEFAULT_PHONE_COUNTRY} autoComplete="off" placeholder="Phone number" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <TextField form={form} name="allergies" label="Allergies" multiline maxLength={1000} placeholder="Peanuts, shellfish, bee stings…" />
-                                    <TextField form={form} name="dietary" label="Dietary needs" multiline maxLength={1000} placeholder="Vegetarian, halal, gluten-free…" />
-                                    <TextField
-                                        form={form}
-                                        name="medical_notes"
-                                        label="Medical and mobility notes"
-                                        multiline
-                                        maxLength={2000}
-                                        placeholder="Medication, conditions, mobility aids, anything a guide should know"
+                                        path="profile"
+                                        placeholderOverride={locked ? "Private to them" : undefined}
+                                        intro={
+                                            <p className="text-[13px] text-muted-text">
+                                                {locked
+                                                    ? "This customer has a TripMe account, so these details are theirs: they fill them in themselves and you can read them while one of your trips with them is running. Anything you type here is added to their emergency card."
+                                                    : "The same details a traveller keeps on their emergency card in the app. If this customer creates an account, they become one record that you and they both edit."}
+                                            </p>
+                                        }
                                     />
                                 </TabsContent>
                             </Tabs>

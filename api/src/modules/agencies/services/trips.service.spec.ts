@@ -25,7 +25,9 @@ describe('TripsService', () => {
     it('stores the days as dates and checks they make sense', async () => {
         const { service, prisma } = setup();
         await service.create('me', ORG, { name: 'Crete', starts_on: '2026-05-12', ends_on: '2026-05-18' });
-        expect(prisma.trip.create).toHaveBeenCalledWith({ data: { org_uuid: ORG, name: 'Crete', description: null, starts_on: new Date('2026-05-12T00:00:00Z'), ends_on: new Date('2026-05-18T00:00:00Z') } });
+        expect(prisma.trip.create).toHaveBeenCalledWith({
+            data: { org_uuid: ORG, name: 'Crete', description: null, starts_on: new Date('2026-05-12T00:00:00Z'), ends_on: new Date('2026-05-18T00:00:00Z') },
+        });
         await expect(service.create('me', ORG, { name: 'X', starts_on: '2026-05-18', ends_on: '2026-05-12' })).rejects.toBeInstanceOf(BadRequestException);
         await expect(service.create('me', ORG, { name: 'X', starts_on: '2026-01-01', ends_on: '2026-12-31' })).rejects.toBeInstanceOf(BadRequestException);
     });

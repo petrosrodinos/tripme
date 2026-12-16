@@ -32,16 +32,13 @@ export interface CustomerRow {
 
 export interface CustomerDetail extends CustomerRow {
     notes: string | null;
-    /** YYYY-MM-DD */
-    date_of_birth: string | null;
-    nationality: string | null;
-    preferred_language: string | null;
-    emergency_contact_name: string | null;
-    emergency_contact_relation: string | null;
-    emergency_contact_phone: string | null;
-    allergies: string | null;
-    dietary: string | null;
-    medical_notes: string | null;
+    /** Emergency and health details: the same record as the traveller's own emergency card. */
+    profile: TravellerProfileView;
+    /**
+     * The customer has an account, so the details are theirs: hidden (and `profile` empty) until one of the
+     * agency's trips with them is running. The agency can still add or replace details.
+     */
+    profile_locked: boolean;
     trips: CustomerTrip[];
     created_at: Date;
 }
@@ -159,16 +156,23 @@ export interface TripAlertView {
 
 // ───────────── Emergency cards ─────────────
 
-export interface EmergencyCardView {
+/** A person's emergency and health details: one record, edited by the traveller and by their agency. */
+export interface TravellerProfileView {
     full_name: string | null;
+    /** YYYY-MM-DD */
+    date_of_birth: string | null;
+    nationality: string | null;
+    preferred_language: string | null;
+    blood_type: string | null;
+    allergies: string | null;
+    medications: string | null;
+    dietary: string | null;
+    medical_notes: string | null;
     insurance_provider: string | null;
     insurance_policy: string | null;
     insurance_phone: string | null;
-    allergies: string | null;
-    medications: string | null;
-    medical_notes: string | null;
-    blood_type: string | null;
     emergency_contact_name: string | null;
+    emergency_contact_relation: string | null;
     emergency_contact_phone: string | null;
     updated_at: Date | null;
 }
@@ -178,7 +182,7 @@ export interface TravellerCardView {
     name: string;
     phone: string | null;
     group_name: string;
-    card: EmergencyCardView | null;
+    card: TravellerProfileView | null;
 }
 
 // ───────────── Partners ─────────────

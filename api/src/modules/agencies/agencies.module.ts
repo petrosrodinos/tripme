@@ -16,6 +16,7 @@ import { BrandingService } from './services/branding.service';
 import { CustomDomainService } from './services/custom-domain.service';
 import { CustomersService } from './services/customers.service';
 import { EmergencyCardsService } from './services/emergency-cards.service';
+import { TravellerProfilesService } from './services/traveller-profiles.service';
 import { ItineraryService } from './services/itinerary.service';
 import { KnowledgeService } from './services/knowledge.service';
 import { MyTripsService } from './services/my-trips.service';
@@ -43,6 +44,7 @@ import { TripsService } from './services/trips.service';
         AnnouncementsService,
         TripAlertsService,
         EmergencyCardsService,
+        TravellerProfilesService,
         PartnersService,
         MyTripsService,
     ],

@@ -32,7 +32,17 @@ export function useSignin() {
     });
 }
 
-export function useSignup({ onError, redirectTo }: { onError?: (error: Error) => boolean | void; /** Overrides where to go after signing up. */ redirectTo?: string } = {}) {
+export function useSignup({
+    onError,
+    redirectTo,
+    afterSignup,
+}: {
+    onError?: (error: Error) => boolean | void;
+    /** Overrides where to go after signing up. */
+    redirectTo?: string;
+    /** Runs once the new account is signed in, before navigating (e.g. creating its agency). */
+    afterSignup?: () => Promise<void>;
+} = {}) {
     const setSession = useAuthStore((s) => s.setSession);
     const navigate = useNavigate();
     const returnTo = useReturnTo();
@@ -42,6 +52,7 @@ export function useSignup({ onError, redirectTo }: { onError?: (error: Error) =>
             await clearPersistedCache();
             setSession(session);
             toast({ title: "Account created", description: "Welcome to TripMe.", duration: 2500 });
+            await afterSignup?.();
             navigate(redirectTo ?? returnTo, { replace: true });
         },
         onError: (error: Error) => {

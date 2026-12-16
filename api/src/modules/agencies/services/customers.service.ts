@@ -6,25 +6,13 @@ import { ErrorCodes } from '@/shared/config/error-codes';
 import { InvitesService } from '@/modules/groups/services/invites.service';
 import { TripGroupEvents, type TravellerInvitedEvent, type TravellerJoinedEvent } from '@/modules/groups/groups.events';
 import { AgenciesService } from './agencies.service';
-import { statusOf, toDay } from '../utils/trip-dates.utils';
+import { isRunning, statusOf, toDate, toDay } from '../utils/trip-dates.utils';
+import { EMPTY_PROFILE, TravellerProfilesService } from './traveller-profiles.service';
 import type { AddCustomerToTripDto, CreateCustomerDto, UpdateCustomerDto } from '../dto/workspace.dto';
 import type { CustomerQueryType } from '../dto/workspace-query.schema';
 import type { CustomerDetail, CustomerRow, CustomerTrip } from '../interfaces/workspace.interface';
 
 type Participation = Map<string, CustomerTrip>;
-
-/** The profile fields of a create/update (undefined = leave as is, null = clear). */
-const profileData = (dto: UpdateCustomerDto) => ({
-    date_of_birth: dto.date_of_birth === undefined ? undefined : dto.date_of_birth === null ? null : new Date(`${dto.date_of_birth}T00:00:00.000Z`),
-    nationality: dto.nationality,
-    preferred_language: dto.preferred_language,
-    emergency_contact_name: dto.emergency_contact_name,
-    emergency_contact_relation: dto.emergency_contact_relation,
-    emergency_contact_phone: dto.emergency_contact_phone,
-    allergies: dto.allergies,
-    dietary: dto.dietary,
-    medical_notes: dto.medical_notes,
-});
 
 /**
  * The agency's CRM (spec §12.7): every traveller it invited or took on a trip, kept in step with trip
@@ -38,6 +26,7 @@ export class CustomersService {
         private readonly prisma: PrismaService,
         private readonly agencies: AgenciesService,
         private readonly invites: InvitesService,
+        private readonly profiles: TravellerProfilesService,
     ) {}
 
     async list(userId: string, orgId: string, q: CustomerQueryType) {
@@ -71,18 +60,14 @@ export class CustomersService {
         await this.agencies.assertStaff(orgId, userId);
         const c = await this.find(orgId, customerId);
         const trips = (await this.participation(orgId, [c])).get(c.id) ?? new Map();
+        // With an account the details are the traveller's own: the agency reads them only while one of its trips with them runs.
+        const running = [...trips.values()].some((t) => t.state === 'joined' && isRunning({ starts_on: toDate(t.starts_on), ends_on: toDate(t.ends_on) }));
+        const locked = !!c.user_uuid && !running;
         return {
             ...this.toRow(c, trips),
             notes: c.notes,
-            date_of_birth: c.date_of_birth ? c.date_of_birth.toISOString().slice(0, 10) : null,
-            nationality: c.nationality,
-            preferred_language: c.preferred_language,
-            emergency_contact_name: c.emergency_contact_name,
-            emergency_contact_relation: c.emergency_contact_relation,
-            emergency_contact_phone: c.emergency_contact_phone,
-            allergies: c.allergies,
-            dietary: c.dietary,
-            medical_notes: c.medical_notes,
+            profile: locked ? EMPTY_PROFILE : await this.profiles.forCustomer(c),
+            profile_locked: locked,
             trips: [...trips.values()].sort((a, b) => b.starts_on.localeCompare(a.starts_on)),
             created_at: c.created_at,
         };
@@ -102,10 +87,11 @@ export class CustomersService {
                     phone: dto.phone ?? null,
                     notes: dto.notes ?? null,
                     tags: dto.tags ?? [],
-                    ...profileData(dto),
                 },
             }),
         );
+        if (user) await this.profiles.link(customer.id, user.id);
+        await this.profiles.saveForCustomer({ id: customer.id, user_uuid: customer.user_uuid, profile_uuid: null }, dto.profile);
         return this.get(userId, orgId, customer.id);
     }
 
@@ -115,12 +101,8 @@ export class CustomersService {
         const email = dto.email === undefined ? c.email : dto.email;
         const phone = dto.phone === undefined ? c.phone : dto.phone;
         if (!email && !phone && !c.user_uuid) throw new BadRequestException({ message: 'Keep an email or a phone number', code: ErrorCodes.Agencies.CUSTOMER_CONTACT_REQUIRED });
-        await this.write(() =>
-            this.prisma.agencyCustomer.update({
-                where: { id: c.id },
-                data: { name: dto.name, email: dto.email, phone: dto.phone, notes: dto.notes, tags: dto.tags, ...profileData(dto) },
-            }),
-        );
+        await this.write(() => this.prisma.agencyCustomer.update({ where: { id: c.id }, data: { name: dto.name, email: dto.email, phone: dto.phone, notes: dto.notes, tags: dto.tags } }));
+        await this.profiles.saveForCustomer(c, dto.profile);
         return this.get(userId, orgId, customerId);
     }
 
@@ -207,7 +189,7 @@ export class CustomersService {
             return;
         }
         const taken = (field: 'email' | 'phone' | 'user_uuid', value?: string) => !value || matches.some((m) => m.id !== existing.id && m[field] === value);
-        await this.prisma.agencyCustomer
+        const updated = await this.prisma.agencyCustomer
             .update({
                 where: { id: existing.id },
                 data: {
@@ -218,6 +200,9 @@ export class CustomersService {
                 },
             })
             .catch(() => undefined);
+        // The person now has an account: their profile and the account's card become one record.
+        if (updated?.user_uuid && !existing.user_uuid)
+            await this.profiles.link(updated.id, updated.user_uuid).catch((e: Error) => this.logger.warn(`Linking a customer's profile failed: ${e.message}`));
     }
 
     // ───────────── Internals ─────────────

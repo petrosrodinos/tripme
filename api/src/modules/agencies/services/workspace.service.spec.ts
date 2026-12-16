@@ -222,8 +222,11 @@ describe('AgencyContextService (AI guide grounding)', () => {
 
 describe('CustomersService CRM sync', () => {
     function setup(existing: object[]) {
-        const prisma = { agencyCustomer: { findMany: jest.fn().mockResolvedValue(existing), create: jest.fn(), update: jest.fn().mockResolvedValue({}) } };
-        return { service: new CustomersService(prisma as never, {} as never, {} as never), prisma };
+        const prisma = {
+            agencyCustomer: { findMany: jest.fn().mockResolvedValue(existing), create: jest.fn(), update: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: 'c1', ...data })) },
+        };
+        const profiles = { link: jest.fn().mockResolvedValue(undefined) };
+        return { service: new CustomersService(prisma as never, {} as never, {} as never, profiles as never), prisma, profiles };
     }
 
     it('creates a customer the first time someone is invited', async () => {
@@ -233,9 +236,11 @@ describe('CustomersService CRM sync', () => {
     });
 
     it('links the account to the invited customer when they join, without overwriting', async () => {
-        const { service, prisma } = setup([{ id: 'c1', user_uuid: null, email: 'ana@example.com', phone: null, name: 'Ana P.' }]);
+        const { service, prisma, profiles } = setup([{ id: 'c1', user_uuid: null, email: 'ana@example.com', phone: null, name: 'Ana P.' }]);
         await service.upsert('o1', { userId: 'u1', email: 'ana@example.com', phone: '+3069', name: 'Ana' });
         expect(prisma.agencyCustomer.create).not.toHaveBeenCalled();
+        // Their profile and the new account's emergency card become one record.
+        expect(profiles.link).toHaveBeenCalledWith('c1', 'u1');
         expect(prisma.agencyCustomer.update).toHaveBeenCalledWith({ where: { id: 'c1' }, data: { user_uuid: 'u1', email: 'ana@example.com', phone: '+3069', name: 'Ana P.' } });
     });
 

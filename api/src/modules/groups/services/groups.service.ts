@@ -58,6 +58,12 @@ const toTripRef = (t: TripRow | null | undefined): TripRef | null =>
 /** Travellers of a trip group (guides are not counted or hidden). */
 export const isTraveller = (role: GroupRole) => role === GroupRole.MEMBER;
 
+/**
+ * Whether the caller gets the staff view of a trip group (every traveller, contact details, headcount).
+ * Staff who are also a traveller in this very group see it like any traveller: only the guides and themselves.
+ */
+export const seesAsStaff = (a: Pick<GroupAccess, 'staffRole' | 'member'>) => !!a.staffRole && !(a.member && isTraveller(a.member.role));
+
 /** How the caller reaches a group: as a member, as agency staff of its trip, or both. */
 export interface GroupAccess {
     groupId: string;
@@ -170,7 +176,7 @@ export class GroupsService {
 
     async get(userId: string, groupId: string): Promise<GroupDetail> {
         const a = await this.access(groupId, userId);
-        const staff = !!a.staffRole;
+        const staff = seesAsStaff(a);
         const isTrip = !!a.tripId;
         const group = await this.prisma.travelGroup.findUniqueOrThrow({
             where: { id: groupId },
@@ -212,7 +218,7 @@ export class GroupsService {
             trip: toTripRef(group.trip),
             access: staff ? 'STAFF' : 'MEMBER',
             can_manage,
-            can_edit: isTrip ? a.staffRole === OrgRole.OWNER : a.member?.role === GroupRole.OWNER,
+            can_edit: isTrip ? staff && a.staffRole === OrgRole.OWNER : a.member?.role === GroupRole.OWNER,
             sharing_enabled: a.member?.sharing_enabled ?? false,
             member_count: group.members.length,
             sharing_count: group.members.filter((m) => m.sharing_enabled).length,
@@ -259,6 +265,10 @@ export class GroupsService {
     /** Leaving as owner hands ownership to the longest-standing member; the last one out deletes the group (not a trip group). */
     async leave(userId: string, groupId: string) {
         const me = await this.assertMember(groupId, userId);
+        // Travellers stay in their trip group; the agency takes them out (and they can't rejoin without a new invite).
+        if (isTraveller(me.role) && (await this.prisma.travelGroup.findUnique({ where: { id: groupId }, select: { trip_uuid: true } }))?.trip_uuid) {
+            throw new ForbiddenException({ message: "You can't leave a trip group. Ask your agency if you need to be taken out.", code: ErrorCodes.Groups.TRIP_TRAVELLER_CANNOT_LEAVE });
+        }
         await this.dropMember(groupId, me, 'left');
         return { left: true };
     }

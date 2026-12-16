@@ -105,7 +105,10 @@ export class TripsService {
     async update(userId: string, tripId: string, dto: UpdateTripDto) {
         const trip = await this.findOwned(userId, tripId);
         const dates = dto.starts_on || dto.ends_on ? this.dates(dto.starts_on ?? toDay(trip.starts_on), dto.ends_on ?? toDay(trip.ends_on)) : {};
-        await this.prisma.trip.update({ where: { id: tripId }, data: { ...(dto.name ? { name: dto.name } : {}), ...(dto.description !== undefined ? { description: dto.description || null } : {}), ...dates } });
+        await this.prisma.trip.update({
+            where: { id: tripId },
+            data: { ...(dto.name ? { name: dto.name } : {}), ...(dto.description !== undefined ? { description: dto.description || null } : {}), ...dates },
+        });
         return this.get(userId, tripId);
     }
 

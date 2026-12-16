@@ -20,10 +20,12 @@ import {
     MaxLength,
     Min,
     MinLength,
+    ValidateNested,
 } from 'class-validator';
 import { ItineraryKind, PartnerRequestStatus } from 'generated/prisma';
 import { Limits } from '@/shared/config/limits/limits.config';
 import { E164_REGEX, normalizePhone } from '@/shared/utils/phone/phone.utils';
+import { TravellerProfileDto } from './traveller-profile.dto';
 
 const L = Limits.agency;
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -121,66 +123,11 @@ export class CreateCustomerDto {
     @MaxLength(L.customerTagMax, { each: true })
     tags?: string[];
 
-    @ApiPropertyOptional({ example: '1985-04-23' })
+    @ApiPropertyOptional({ type: TravellerProfileDto, description: "Emergency and health details (the traveller's emergency card, shared with the app)" })
     @IsOptional()
-    @Transform(trimOrNull)
-    @Matches(DATE, { message: 'Use the format YYYY-MM-DD' })
-    date_of_birth?: string | null;
-
-    @ApiPropertyOptional({ example: 'Greek' })
-    @IsOptional()
-    @Transform(trimOrNull)
-    @IsString()
-    @MaxLength(80)
-    nationality?: string | null;
-
-    @ApiPropertyOptional({ example: 'English' })
-    @IsOptional()
-    @Transform(trimOrNull)
-    @IsString()
-    @MaxLength(60)
-    preferred_language?: string | null;
-
-    @ApiPropertyOptional({ example: 'Nikos Papadopoulos' })
-    @IsOptional()
-    @Transform(trimOrNull)
-    @IsString()
-    @MaxLength(120)
-    emergency_contact_name?: string | null;
-
-    @ApiPropertyOptional({ example: 'Husband' })
-    @IsOptional()
-    @Transform(trimOrNull)
-    @IsString()
-    @MaxLength(60)
-    emergency_contact_relation?: string | null;
-
-    @ApiPropertyOptional({ example: '+306912345678' })
-    @IsOptional()
-    @Transform(phone)
-    @Matches(E164_REGEX, { message: 'Enter the phone in international format, e.g. +306912345678' })
-    emergency_contact_phone?: string | null;
-
-    @ApiPropertyOptional({ example: 'Peanuts, shellfish' })
-    @IsOptional()
-    @Transform(trimOrNull)
-    @IsString()
-    @MaxLength(1000)
-    allergies?: string | null;
-
-    @ApiPropertyOptional({ example: 'Vegetarian, no pork' })
-    @IsOptional()
-    @Transform(trimOrNull)
-    @IsString()
-    @MaxLength(1000)
-    dietary?: string | null;
-
-    @ApiPropertyOptional({ example: 'Uses a walking stick; carries an inhaler' })
-    @IsOptional()
-    @Transform(trimOrNull)
-    @IsString()
-    @MaxLength(2000)
-    medical_notes?: string | null;
+    @ValidateNested()
+    @Type(() => TravellerProfileDto)
+    profile?: TravellerProfileDto;
 }
 
 export class UpdateCustomerDto extends PartialType(CreateCustomerDto) {}
@@ -487,20 +434,4 @@ export class TripQuestionDto {
     @MinLength(2)
     @MaxLength(L.tripQuestionMax)
     question: string;
-}
-
-const card = () => [IsOptional(), Transform(trimOrNull), IsString(), MaxLength(200)];
-const apply = (decorators: PropertyDecorator[]) => (target: object, key: string) => decorators.forEach((d) => d(target, key));
-
-export class EmergencyCardDto {
-    @ApiPropertyOptional() @apply(card()) full_name?: string | null;
-    @ApiPropertyOptional() @apply(card()) insurance_provider?: string | null;
-    @ApiPropertyOptional() @apply(card()) insurance_policy?: string | null;
-    @ApiPropertyOptional() @apply(card()) insurance_phone?: string | null;
-    @ApiPropertyOptional() @apply([IsOptional(), Transform(trimOrNull), IsString(), MaxLength(500)]) allergies?: string | null;
-    @ApiPropertyOptional() @apply([IsOptional(), Transform(trimOrNull), IsString(), MaxLength(500)]) medications?: string | null;
-    @ApiPropertyOptional() @apply([IsOptional(), Transform(trimOrNull), IsString(), MaxLength(1000)]) medical_notes?: string | null;
-    @ApiPropertyOptional() @apply([IsOptional(), Transform(trimOrNull), IsString(), MaxLength(10)]) blood_type?: string | null;
-    @ApiPropertyOptional() @apply(card()) emergency_contact_name?: string | null;
-    @ApiPropertyOptional() @apply(card()) emergency_contact_phone?: string | null;
 }

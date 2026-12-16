@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/config/api/axios";
 import { useEmergencyCards, useTripAlerts, useUpdateTripSettings } from "@/features/agency-workspace/hooks/use-workspace";
 import { OrgRoles, type TripDetail } from "@/features/agencies/interfaces/agencies.interfaces";
-import type { AlertStatus, EmergencyCard } from "@/features/agency-workspace/interfaces/workspace.interfaces";
+import type { AlertStatus, TravellerProfile } from "@/features/agency-workspace/interfaces/workspace.interfaces";
 import { AlertCard } from "../alert-card";
 
 /** The trip's alerts, the drift-alert distance, and travellers' emergency cards while it runs (spec §12.10). */
@@ -93,15 +93,16 @@ export const SafetyTab: FC<{ trip: TripDetail }> = ({ trip }) => {
     );
 };
 
-const CardFields: FC<{ card: EmergencyCard }> = ({ card: c }) => {
+const CardFields: FC<{ card: TravellerProfile }> = ({ card: c }) => {
     const rows: [string, string | null][] = [
         ["Blood type", c.blood_type],
         ["Allergies", c.allergies],
         ["Medication", c.medications],
+        ["Dietary needs", c.dietary],
         ["Medical notes", c.medical_notes],
         ["Insurance", [c.insurance_provider, c.insurance_policy].filter(Boolean).join(" · ") || null],
         ["Insurance phone", c.insurance_phone],
-        ["Emergency contact", [c.emergency_contact_name, c.emergency_contact_phone].filter(Boolean).join(" · ") || null],
+        ["Emergency contact", [c.emergency_contact_name, c.emergency_contact_relation, c.emergency_contact_phone].filter(Boolean).join(" · ") || null],
     ];
     return (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[14px]">

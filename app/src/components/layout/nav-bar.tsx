@@ -7,6 +7,7 @@ import { useSignout } from "@/features/auth/hooks/use-auth";
 import { useOfflinePacks } from "@/features/offline-packs/hooks/use-offline-packs";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useMyInvites } from "@/features/groups/hooks/use-groups";
+import { useHasAgency } from "@/features/agencies/hooks/use-agencies";
 import { Routes } from "@/routes/routes";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -80,6 +81,7 @@ const AccountMenu: FC<{ initial: string; name: string | null; email: string | nu
     const navigate = useNavigate();
     const install = useInstallPrompt();
     const signout = useSignout();
+    const hasAgency = useHasAgency();
     const packs = useOfflinePacks();
     const [logoutOpen, setLogoutOpen] = useState(false);
     const localPacks = packs.data?.entries.filter((e) => e.local).length ?? 0;
@@ -103,9 +105,11 @@ const AccountMenu: FC<{ initial: string; name: string | null; email: string | nu
                     <DropdownMenuItem onSelect={() => navigate(Routes.profile.root)}>
                         <Settings /> Profile & settings
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate(Routes.console.root)}>
-                        <Building2 /> Agency console
-                    </DropdownMenuItem>
+                    {hasAgency && (
+                        <DropdownMenuItem onSelect={() => navigate(Routes.console.root)}>
+                            <Building2 /> Agency console
+                        </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem onSelect={() => navigate(Routes.profile.offline)}>
                         <CloudDownload /> Offline areas
                     </DropdownMenuItem>

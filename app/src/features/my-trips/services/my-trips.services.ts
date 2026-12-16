@@ -1,6 +1,6 @@
 import axiosInstance, { toApiError } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
-import type { AgencyBranding, EmergencyCard, EmergencyCardInput } from "@/features/agency-workspace/interfaces/workspace.interfaces";
+import type { AgencyBranding, TravellerProfile, TravellerProfileInput } from "@/features/agency-workspace/interfaces/workspace.interfaces";
 import type { MyTrip, MyTripSummary, SosInput, TripQuestion, TripRecap } from "../interfaces/my-trips.interfaces";
 
 const call = async <T>(request: () => Promise<{ data: T }>, fallback: string): Promise<T> => {
@@ -23,6 +23,6 @@ export const askTripGuide = (id: string, question: string) => call<TripQuestion>
 export const requestPartner = (id: string, partnerId: string, note?: string) =>
     call<{ booking_url: string | null }>(() => axiosInstance.post(R.partner_request(id, partnerId), { note: note || null }), "Couldn't send the request.");
 export const cancelPartnerRequest = (id: string, partnerId: string) => call<unknown>(() => axiosInstance.delete(R.partner_request(id, partnerId)), "Couldn't cancel the request.");
-export const getMyEmergencyCard = () => call<EmergencyCard>(() => axiosInstance.get(R.emergency_card), "Couldn't load your emergency card.");
-export const saveMyEmergencyCard = (input: EmergencyCardInput) => call<EmergencyCard>(() => axiosInstance.put(R.emergency_card, input), "Couldn't save your emergency card.");
+export const getMyEmergencyCard = () => call<TravellerProfile>(() => axiosInstance.get(R.emergency_card), "Couldn't load your emergency card.");
+export const saveMyEmergencyCard = (input: TravellerProfileInput) => call<TravellerProfile>(() => axiosInstance.put(R.emergency_card, input), "Couldn't save your emergency card.");
 export const getBrandingByHost = (host: string) => call<{ branding: AgencyBranding | null }>(() => axiosInstance.get(R.branding, { params: { host } }), "Couldn't load the branding.");

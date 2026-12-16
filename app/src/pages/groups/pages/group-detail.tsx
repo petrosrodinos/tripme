@@ -103,6 +103,8 @@ export default function GroupDetailPage() {
     // Agency staff who aren't in the group (owners) see it but have no sharing or "Leave".
     const inGroup = members.some((m) => m.user_id === me);
     const isStaff = g.access === GroupAccessTypes.STAFF;
+    // Travellers of an agency trip stay in their group; the agency takes them out.
+    const canLeave = inGroup && !(isTrip && g.role === GroupRoles.MEMBER);
     // Own groups: any member invites, the owner removes; trip groups: the agency's staff.
     const isOwner = g.role === GroupRoles.OWNER;
     const canInvite = isTrip ? g.can_manage : true;
@@ -168,7 +170,7 @@ export default function GroupDetailPage() {
                                     <Pencil /> Rename
                                 </DropdownMenuItem>
                             )}
-                            {inGroup && (
+                            {canLeave && (
                                 <DropdownMenuItem onSelect={() => setConfirm({ kind: "leave" })}>
                                     <LogOut /> Leave group
                                 </DropdownMenuItem>

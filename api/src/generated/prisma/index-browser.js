@@ -548,15 +548,7 @@ exports.Prisma.AgencyCustomerScalarFieldEnum = {
   phone: 'phone',
   notes: 'notes',
   tags: 'tags',
-  date_of_birth: 'date_of_birth',
-  nationality: 'nationality',
-  preferred_language: 'preferred_language',
-  emergency_contact_name: 'emergency_contact_name',
-  emergency_contact_relation: 'emergency_contact_relation',
-  emergency_contact_phone: 'emergency_contact_phone',
-  allergies: 'allergies',
-  dietary: 'dietary',
-  medical_notes: 'medical_notes',
+  profile_uuid: 'profile_uuid',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -624,16 +616,22 @@ exports.Prisma.TripAlertScalarFieldEnum = {
 };
 
 exports.Prisma.EmergencyCardScalarFieldEnum = {
+  id: 'id',
   user_uuid: 'user_uuid',
   full_name: 'full_name',
+  date_of_birth: 'date_of_birth',
+  nationality: 'nationality',
+  preferred_language: 'preferred_language',
+  blood_type: 'blood_type',
+  allergies: 'allergies',
+  medications: 'medications',
+  dietary: 'dietary',
+  medical_notes: 'medical_notes',
   insurance_provider: 'insurance_provider',
   insurance_policy: 'insurance_policy',
   insurance_phone: 'insurance_phone',
-  allergies: 'allergies',
-  medications: 'medications',
-  medical_notes: 'medical_notes',
-  blood_type: 'blood_type',
   emergency_contact_name: 'emergency_contact_name',
+  emergency_contact_relation: 'emergency_contact_relation',
   emergency_contact_phone: 'emergency_contact_phone',
   updated_at: 'updated_at'
 };

@@ -79,8 +79,11 @@ const CustomerPage: FC = () => {
     }
     const c = customer.data;
     const isOwner = agency.data?.role === OrgRoles.OWNER;
-    const hasHealth = !!(c.emergency_contact_name || c.emergency_contact_phone || c.allergies || c.dietary || c.medical_notes);
-    const hasAlert = !!(c.allergies || c.medical_notes);
+    // Emergency and health details: one record, shared with the traveller's own emergency card.
+    const p = c.profile;
+    const locked = c.profile_locked;
+    const hasHealth = !!(p.emergency_contact_name || p.emergency_contact_phone || p.allergies || p.medications || p.dietary || p.medical_notes || p.blood_type || p.insurance_provider || p.insurance_policy || p.insurance_phone);
+    const hasAlert = !!(p.allergies || p.medical_notes);
 
     return (
         <>
@@ -134,15 +137,15 @@ const CustomerPage: FC = () => {
                                 )}
                             </Row>
                             <Row icon={Languages} label="Language">
-                                {c.preferred_language}
+                                {p.preferred_language}
                             </Row>
                         </Card>
                         <Card title="About">
                             <Row icon={Cake} label="Date of birth">
-                                {c.date_of_birth && `${formatDate(new Date(`${c.date_of_birth}T00:00:00`), { day: "numeric", month: "long", year: "numeric" })} · ${ageOf(c.date_of_birth)} years old`}
+                                {p.date_of_birth && `${formatDate(new Date(`${p.date_of_birth}T00:00:00`), { day: "numeric", month: "long", year: "numeric" })} · ${ageOf(p.date_of_birth)} years old`}
                             </Row>
                             <Row icon={Flag} label="Nationality">
-                                {c.nationality}
+                                {p.nationality}
                             </Row>
                             <Row icon={Tag} label="Tags">
                                 {c.tags.length > 0 && <Tags tags={c.tags} />}
@@ -157,7 +160,18 @@ const CustomerPage: FC = () => {
                 </TabsContent>
 
                 <TabsContent value="health" className="mt-0">
-                    {!hasHealth ? (
+                    {locked ? (
+                        <EmptyState
+                            icon={HeartPulse}
+                            title="Private until a trip is running"
+                            description={`${c.name ?? "This customer"} has a TripMe account, so their emergency and health details are theirs. You can read them while one of your trips with them is running. You can still add or replace details.`}
+                            action={
+                                <Button onClick={() => setEditOpen(true)}>
+                                    <Pencil /> Add details
+                                </Button>
+                            }
+                        />
+                    ) : !hasHealth ? (
                         <EmptyState
                             icon={HeartPulse}
                             title="No emergency or health details yet"
@@ -171,15 +185,15 @@ const CustomerPage: FC = () => {
                     ) : (
                         <div className="grid gap-4 md:grid-cols-2">
                             <Card title="Emergency contact">
-                                {c.emergency_contact_name || c.emergency_contact_phone ? (
+                                {p.emergency_contact_name || p.emergency_contact_phone ? (
                                     <div className="flex flex-wrap items-center gap-3">
                                         <div className="min-w-0 flex-1">
-                                            <div className="font-semibold">{c.emergency_contact_name ?? "Unnamed contact"}</div>
-                                            <div className="text-[13px] text-muted-text">{[c.emergency_contact_relation, c.emergency_contact_phone].filter(Boolean).join(" · ")}</div>
+                                            <div className="font-semibold">{p.emergency_contact_name ?? "Unnamed contact"}</div>
+                                            <div className="text-[13px] text-muted-text">{[p.emergency_contact_relation, p.emergency_contact_phone].filter(Boolean).join(" · ")}</div>
                                         </div>
-                                        {c.emergency_contact_phone && (
+                                        {p.emergency_contact_phone && (
                                             <Button size="sm" variant="secondary" asChild>
-                                                <a href={`tel:${c.emergency_contact_phone}`}>
+                                                <a href={`tel:${p.emergency_contact_phone}`}>
                                                     <Phone /> Call
                                                 </a>
                                             </Button>
@@ -189,19 +203,25 @@ const CustomerPage: FC = () => {
                                     <p className="text-[15px] text-muted-text">Not added.</p>
                                 )}
                             </Card>
-                            <Card title="Allergies" tone={c.allergies ? "warning" : undefined}>
-                                <Text value={c.allergies} empty="None recorded." />
+                            <Card title="Allergies" tone={p.allergies ? "warning" : undefined}>
+                                <Text value={p.allergies} empty="None recorded." />
+                            </Card>
+                            <Card title="Medication">
+                                <Text value={p.medications} empty="None recorded." />
                             </Card>
                             <Card title="Dietary needs">
-                                <Text value={c.dietary} empty="None recorded." />
+                                <Text value={p.dietary} empty="None recorded." />
                             </Card>
-                            <Card title="Medical and mobility notes" tone={c.medical_notes ? "warning" : undefined}>
-                                <Text value={c.medical_notes} empty="None recorded." />
+                            <Card title="Medical and mobility notes" tone={p.medical_notes ? "warning" : undefined}>
+                                <Text value={[p.blood_type && `Blood type ${p.blood_type}`, p.medical_notes].filter(Boolean).join("\n") || null} empty="None recorded." />
+                            </Card>
+                            <Card title="Travel insurance">
+                                <Text value={[p.insurance_provider, p.insurance_policy && `Policy ${p.insurance_policy}`, p.insurance_phone].filter(Boolean).join("\n") || null} empty="Not added." />
                             </Card>
                         </div>
                     )}
                     <p className="mt-4 max-w-2xl text-[13px] text-muted-text">
-                        Entered by your team. Travellers' own emergency cards stay private and only appear on a trip's Safety tab while the trip runs.
+                        The same record the traveller keeps as their emergency card in the app: what you save here appears there, and what they save appears here. With a TripMe account it stays private to them until one of your trips with them is running.
                     </p>
                 </TabsContent>
 
