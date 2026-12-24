@@ -1,6 +1,6 @@
 import { useEffect, useState, type FC, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Bell, Building2, Check, ChevronsUpDown, Contact, LayoutDashboard, Map as MapIcon, Menu, Plus, RotateCw, Settings, Sparkles, Store, Users } from "lucide-react";
+import { Bell, Building2, Check, ChevronsUpDown, Compass, Contact, LayoutDashboard, Map as MapIcon, Menu, Plus, RotateCw, Settings, Sparkles, Store, Users } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -150,8 +150,7 @@ const Frame: FC<{ children: ReactNode }> = ({ children }) => (
                 </Link>
                 <Button variant="ghost" asChild className="-mr-2 gap-1.5 px-3">
                     <Link to={Routes.explore}>
-                        <ArrowLeft className="size-[18px]" /> <span className="hidden sm:inline">Back to app</span>
-                        <span className="sm:hidden">App</span>
+                        <Compass className="size-[18px]" /> Explore
                     </Link>
                 </Button>
             </div>
@@ -301,7 +300,7 @@ const SidebarContent: FC<{ agencyId: string; agencies: { id: string; name: strin
             <div className="border-t border-hairline p-3 pb-safe">
                 <Button variant="ghost" asChild className="w-full justify-start gap-3 px-3">
                     <Link to={Routes.explore} onClick={onNavigate}>
-                        <ArrowLeft className="size-[18px]" /> Back to the app
+                        <Compass className="size-[18px]" /> Explore
                     </Link>
                 </Button>
             </div>

@@ -10,6 +10,7 @@ import { clearPersistedCache } from "@/lib/query-client";
 import { clearOfflineData } from "@/lib/offline-store";
 import { unregisterNativePush } from "@/features/native/native-push";
 import { getAgencyStoreState } from "@/stores/agency";
+import { getAgencies } from "@/features/agencies/services/agencies.services";
 
 /** Where to go after signing in / up (see returnPathFrom). */
 export const useReturnTo = (): string => returnPathFrom(useLocation().state);
@@ -24,7 +25,9 @@ export function useSignin() {
             await clearPersistedCache();
             setSession(session);
             toast({ title: "Welcome back", duration: 2000 });
-            navigate(returnTo, { replace: true });
+            // Nowhere specific to go back to: people with an agency start in its console (it links to Explore).
+            const agencies = returnTo === Routes.explore ? await getAgencies().catch(() => []) : [];
+            navigate(agencies.length > 0 ? Routes.console.root : returnTo, { replace: true });
         },
         onError: (error: Error) => {
             toast({ title: "Could not sign in", description: error.message, variant: "error" });
